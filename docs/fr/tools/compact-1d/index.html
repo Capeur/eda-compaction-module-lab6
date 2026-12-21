@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Compactage 1-D (passe X) — EDA Algorithms Platform</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../../assets/tools-shared.css">
+  <link rel="stylesheet" href="../../assets/clustering-lab.css">
+<script>
+try { var __t = localStorage.getItem("site-theme"); if (__t === "dark" || __t === "light") document.documentElement.dataset.theme = __t; } catch (e) {}
+window.addEventListener("storage", function (e) { if (e.key === "site-theme") document.documentElement.dataset.theme = (e.newValue === "dark" || e.newValue === "light") ? e.newValue : ""; });
+</script>
+<style>
+:root[data-theme="dark"] { color-scheme: dark; --bg: #12100c; --surface: #1b1915; --surface2: #26231d;
+  --ink: #ece7dc; --muted: #a8a294; --line: #37332b; --accent: #4ec3ae; --accent-hover: #6fd4c1;
+  --ok: #5fce93; --err: #ef8f8f; --warn: #e8c36a; --signal: #e8c36a;
+  --ok-bg: #0f2318; --err-bg: #2c1515; --warn-bg: #2a2313; }
+html[data-theme="dark"] body { background: var(--bg); color: var(--ink); }
+html[data-theme="dark"] .site-header, html[data-theme="dark"] .site-footer { background: var(--surface); border-color: var(--line); color: var(--muted); }
+html[data-theme="dark"] .panel, html[data-theme="dark"] .card, html[data-theme="dark"] .challenge { background: var(--surface); border-color: var(--line); }
+html[data-theme="dark"] .panel-head { background: var(--surface2); border-color: var(--line); }
+html[data-theme="dark"] .btn { background: var(--surface2); border-color: var(--line); color: var(--ink); }
+html[data-theme="dark"] .btn-primary { background: var(--accent); border-color: var(--accent); color: #12100c; }
+html[data-theme="dark"] input, html[data-theme="dark"] select { background: var(--surface2); border-color: var(--line); color: var(--ink); }
+html[data-theme="dark"] canvas { background: var(--surface); }
+</style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Aller au contenu</a>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <p class="brand"><a href="../../index.html">Compactage de layout pour l'EDA · Lab 06</a></p>
+      <nav class="site-nav" aria-label="Site">
+        <a href="../../index.html">Accueil du Lab 06</a>
+        <a href="../../index.html#lessons">Leçons animées</a>
+      </nav>
+      <div class="lab-controls">
+        <nav class="langs" aria-label="Langue">
+          <a href="../../../tools/compact-1d/index.html" data-lang="en" data-base="../../../tools/compact-1d/index.html" hreflang="en" lang="en">EN</a>
+          <a href="index.html" data-lang="fr" data-base="index.html" hreflang="fr" lang="fr" class="on" aria-current="true">FR</a>
+          <a href="../../../zh/tools/compact-1d/index.html" data-lang="zh" data-base="../../../zh/tools/compact-1d/index.html" hreflang="zh" lang="zh">中文</a>
+        </nav>
+        <button type="button" id="theme-toggle" class="theme-toggle" data-dark="Sombre" data-light="Clair" aria-label="Changer de thème clair / sombre" title="Thème clair / sombre (mémorisé ; s&#x27;applique aussi aux leçons et au lab)">Sombre</button>
+      </div>
+    </div>
+  </header>
+  <main id="main">
+    <div class="eyebrow">Outil interactif</div>
+    <section class="hero">
+      <h1>Compactage 1-D (passe X)</h1>
+      <p class="lead">Reconstruisez la passe de compactage 1-D en X à la main : faites glisser les cellules et le fil le long de X jusqu'à ce que l'envergure passe de 20 → 14 tandis que chaque écart reste exactement au min_gap — neuf défis, et rien ne passe au chargement, depuis un préréglage ou depuis la révélation d'étude tant que vous ne l'avez pas construit vous-même.</p>
+    </section>
+    <div id="lab-root"></div>
+  </main>
+  <footer class="site-footer">Lab 06 · Compactage 1-D (passe X) — fait partie du cours de compactage de layout de l'<a href="https://github.com/yongfu-li/eda-learning">EDA Algorithms Platform</a> (CC BY 4.0).</footer>
+  <script type="module" src="compact-1d.js"></script>
+<script>
+// EN | FR | 中文: each link already points at the same page in the other language (the URL language
+// segment changes on navigation); keep the reader's #hash, and the theme survives because it lives
+// in localStorage["site-theme"] and every page applies it on load.
+document.querySelectorAll("nav.langs a[data-lang]").forEach((a) =>
+  a.addEventListener("click", () => { a.href = a.dataset.base + location.hash; })
+);
+</script>
+<script>
+// Light/Dark theme: persisted in localStorage ("site-theme") and synced live into the same-origin
+// lesson player, the lesson pages and the lab via the "storage" event (they carry the same bootstrap).
+(function () {
+  var KEY = "site-theme", root = document.documentElement, btn = document.getElementById("theme-toggle");
+  function sysDark() { return window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches; }
+  function apply(t) {
+    root.dataset.theme = t;
+    if (btn) btn.textContent = t === "dark" ? btn.dataset.light : btn.dataset.dark;
+  }
+  var t = null; try { t = localStorage.getItem(KEY); } catch (e) {}
+  apply(t === "dark" || t === "light" ? t : (sysDark() ? "dark" : "light"));
+  if (btn) btn.addEventListener("click", function () {
+    var next = root.dataset.theme === "dark" ? "light" : "dark";
+    try { localStorage.setItem(KEY, next); } catch (e) {}
+    apply(next);   // the storage event flips the iframes; this page flips here
+  });
+  window.addEventListener("storage", function (e) {
+    if (e.key !== KEY) return;
+    var v = e.newValue;
+    apply(v === "dark" || v === "light" ? v : (sysDark() ? "dark" : "light"));
+  });
+})();
+</script>
+</body>
+</html>

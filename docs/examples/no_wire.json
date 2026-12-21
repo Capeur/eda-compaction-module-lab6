@@ -1,0 +1,11 @@
+{
+  "name": "no_wire",
+  "chip": {"x0": 0, "y0": 0, "x1": 24, "y1": 10},
+  "min_gap": 1,
+  "objects": [
+    {"id": "A", "x0": 0, "y0": 2, "x1": 4, "y1": 5, "kind": "cell"},
+    {"id": "B", "x0": 8, "y0": 2, "x1": 12, "y1": 5, "kind": "cell"},
+    {"id": "C", "x0": 16, "y0": 1, "x1": 20, "y1": 6, "kind": "cell"}
+  ],
+  "notes": "The canonical cells WITHOUT wire W. The X pass still gives 20 -> 14 (improved true), but the bbox height flips 6 -> 5 and object_area 56 -> 44, whitespace 184 -> 196: the bbox spans ALL objects including wires (rule R1), so removing the wire changes the measured height. The x graph also drops to 8 edges (no L_W/R_W size edge, no W anchor)."
+}

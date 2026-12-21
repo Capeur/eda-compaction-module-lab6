@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第06实验 — 一维紧凑化（X 方向）· EDA 版图紧凑化</title>
+  <meta name="description" content="EDA 版图紧凑化课程的第06实验：在小芯片上进行一维 X 方向紧凑化，用五段简短动画课讲解，并配有浏览器交互实验、Python 检查程序和测验。">
+  <link rel="alternate" hreflang="en" href="../index.html">
+  <link rel="alternate" hreflang="fr" href="../fr/index.html">
+  <link rel="alternate" hreflang="zh" href="../zh/index.html">
+  <script>
+try { var __t = localStorage.getItem("site-theme"); if (__t === "dark" || __t === "light") document.documentElement.dataset.theme = __t; } catch (e) {}
+window.addEventListener("storage", function (e) { if (e.key === "site-theme") document.documentElement.dataset.theme = (e.newValue === "dark" || e.newValue === "light") ? e.newValue : ""; });
+</script>
+
+  <link rel="preload" href="../fonts/source-sans-3-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../page.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <span class="crumb">EDA 版图紧凑化 · <strong>第06实验</strong></span>
+      <nav class="toc" aria-label="本页内容">
+        <a href="#lessons">动画课</a>
+        <a href="#lab">交互实验</a>
+        <a href="#implement">实现</a>
+        <a href="#quiz">测验</a>
+        <a href="#transcript">文字稿</a>
+      </nav>
+      <div class="controls">
+        <nav class="langs" aria-label="语言">
+          <a href="../index.html" data-lang="en" data-base="../index.html" hreflang="en" lang="en">EN</a>
+          <a href="../fr/index.html" data-lang="fr" data-base="../fr/index.html" hreflang="fr" lang="fr">FR</a>
+          <a href="index.html" data-lang="zh" data-base="index.html" hreflang="zh" lang="zh" class="on" aria-current="true">中文</a>
+        </nav>
+        <button type="button" id="theme-toggle" class="theme-toggle" data-dark="深色" data-light="浅色" aria-label="切换浅色 / 深色主题" title="浅色 / 深色主题（会记住；也应用于动画课和实验）">深色</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <div class="hero">
+        <p class="eyebrow">第06实验 · 一维紧凑化</p>
+        <h1>一维紧凑化（X 方向）</h1>
+        <p class="lead">三个单元和一根导线放在一块小芯片上，彼此之间留有很宽的空隙。紧凑化过程构建约束图、求最长路径，并重写真实的 X 坐标：布局宽度从 20 缩小到 14，每个间距恰好落在最小间距上，而所有 Y 坐标都不动。本实验先一步一步讲解这个过程，然后让你自己在浏览器里重建它。</p>
+      </div>
+    </div>
+
+    <section id="lessons">
+    <div class="wrap wrap-wide">
+      <div class="card lessons-head">
+        <h2>动画课</h2>
+        <p>五段简短的动画课，在浏览器中实时绘制，由语音讲解。下一段会自动开始；出现问题时请暂停猜一猜。语音跟随本页的语言，每段课下方的字幕菜单还提供其他语言和中文。</p>
+      </div>
+      <div class="card lessons-card">
+        <iframe class="lesson-player" src="lessons/index.html" title="动画课" allow="autoplay" style="width:100%;border:0;min-height:700px"></iframe>
+      </div>
+      <script>
+addEventListener("message", (e) => { const f = document.querySelector(".lesson-player");
+  if (f && e.source === f.contentWindow && e.data && e.data.lessonPlayer && e.data.ev === "height") f.style.height = e.data.h + 16 + "px"; });
+      </script>
+    </div>
+  </section>
+
+    <div class="wrap">
+      <section id="lab">
+        <h2>交互实验</h2>
+        <div class="card">
+          <p>在浏览器里亲手重建这个过程并试一试：</p>
+          <ul class="lab-items">
+            <li>你可以自己沿 X 方向滑动单元和导线，也可以按 Run Compact X，看跨度计数器从 20 降到 14，并观察 improved 徽标实时变化。</li>
+<li>九个挑战（从入门到进阶）检查你构建的结果——加载时、预设或学习揭示都不会让任何挑战通过。</li>
+<li>逐个对象步进 Compact-X 回放（A、B、C，然后是导线 W），观察前缀跨度：20、20、20、16、14。</li>
+<li>试试 min_gap 权衡滑块：g=3 时过程只能到 18，g=4 时与起始布局打平，g=5 时起始布局获胜。</li>
+<li>钉住一个对象使它固定（斜线禁区），并观察间距缩小叠加层和 Y 未动指示器。</li>
+          </ul>
+          <p>每个期望值都在运行时从实例 JSON 推导——不检查任何常量；在方法运行后编辑会取消该次运行的数值。</p>
+          <div class="btns"><a class="btn primary" href="tools/compact-1d/index.html">打开实验</a></div>
+        </div>
+      </section>
+
+      <section id="implement">
+        <h2>实现（轨道 A）</h2>
+        <p>根据书写规则 R1–R13 自己实现 <code>layout_stats</code>、<code>apply_axis_positions</code>、<code>compact_1d</code>、<code>gap_between</code> 和 <code>is_legal</code>，并用黄金值检查它们。下面的命令在<a href="https://github.com/yongfu-li/eda-learning">课程仓库</a>中运行，目录为 <code>courses/learn_compaction/module02-05-compact-1d/</code>。</p>
+        <div class="files">
+          <a href="../examples/tiny_compact.json" download><code>tiny_compact.json</code><small>标准实例：芯片 24×10，min_gap 1，单元 A/B/C 和导线 W</small></a>
+<a href="../examples/compact_1d_check.py" download><code>compact_1d_check.py</code><small>黄金自检程序；--impl 检查你的代码，--vs-node 与 JavaScript 比较，--json 输出回放文件</small></a>
+<a href="../examples/compact_node.mjs" download><code>compact_node.mjs</code><small>同样的规则的 JavaScript 版本（供 --vs-node 使用）</small></a>
+<a href="../examples/already_compact.json" download><code>already_compact.json</code><small>间距已在 min_gap 上：14 → 14，improved 为 false</small></a>
+<a href="../examples/touching.json" download><code>touching.json</code><small>相贴的单元：过程把它们推开，跨度反而从 8 增到 9</small></a>
+<a href="../examples/no_wire.json" download><code>no_wire.json</code><small>没有导线：高度 6 → 5，object_area 56 → 44</small></a>
+<a href="../examples/min_gap3.json" download><code>min_gap3.json</code><small>min_gap 为 3：间距落在 3 上，宽度 20 → 18</small></a>
+<a href="../examples/two_rows.json" download><code>two_rows.json</code><small>两行 y 独立紧凑：16 → 9</small></a>
+        </div>
+        <div class="card md">
+          <h1>示例 —— 一维压实（X 轴过程）</h1>
+<p>轨道 A（实现）。标准实例是 <code>examples/tiny_compact.json</code>（芯片 24×10，min_gap 1，单元
+A(0,2)-(4,5) B(8,2)-(12,5) C(16,1)-(20,6) + 导线 W(4,7)-(16,7) 在 M1 上）。答案钥匙是
+<code>examples/compact_1d_check.py</code>；<strong>下面的每个数字都由该检查器打印</strong>
+（<code>python3 examples/compact_1d_check.py --show</code>，<code>--json</code>）。从本模块文件夹运行它；它只需要 Python 标准库
+（<code>--vs-node</code> 还需要 <code>node</code>）。该过程<strong>完全确定</strong> —— 没有任何地方有 PRNG ——
+所以 Python 和 JavaScript 在每个实例和探针上逐位一致（<code>--vs-node</code> 运行 <code>examples/compact_node.mjs</code>，
+它是书面规则的忠实 JS 移植，并深度比较两个输出）。</p>
+<p>范围（Lab 06 边界，仅 X 轴）：对 <strong>X 轴整体</strong>的 一维压实过程 —— 构建图 → 最长路径位置 → <strong>重写实际的 X 坐标</strong> →
+前/后跨度 → <code>improved</code> 标志 → 间隙恰好到 min_gap → Y 轴不动 → 合法性保持。图构建（Lab 04）和最长路径松弛（Lab 05）
+是先决条件，各用一句话引用，不在这里重新讲解。</p>
+<h2>目标</h2>
+<p>对一个布局运行一次 X 轴压实过程并报告有什么变化：标准实例上的宽度从 <strong>20 → 14</strong> 下降，间隙 A–B 和 B–C
+从 <strong>4 → 恰好 min_gap 1</strong> 缩小，每个 Y 坐标都保持不动，导线 W 在 X 轴上滑动但保持豁免合法性，而且结果仍然合法。</p>
+<h2>定义（规则原样写出 —— R1…R13 在检查器的 docstring 中）</h2>
+<ul>
+<li><strong>R1 bbox/span 覆盖所有对象</strong>（单元和导线）：<code>width</code>/<code>height</code> = bbox 跨度；零高度的导线在 <code>object_area</code> 中算作
+  高度 1；<code>whitespace</code> = chip_area − object_area。标准值：width <strong>20</strong>，height <strong>6</strong>，bbox.y1 <strong>7</strong>，
+  object_area <strong>56</strong>，whitespace <strong>184</strong>。</li>
+<li><strong>R2 图节点</strong>：每个对象在 x 上有 <code>L_&lt;id&gt;</code>/<code>R_&lt;id&gt;</code>；导线<strong>仅</strong>在 x 上被保留在图中。</li>
+<li><strong>R3 大小边</strong>：每个对象一条 <code>(hi, lo, size)</code>，size 整型转换并钳制 ≥ 1。</li>
+<li><strong>R4 间隙边</strong>：仅在投影在正交轴上<strong>严格重叠</strong>的对之间；对象按 lo 排序（稳定）；在<strong>第一个</strong>投影重叠的右对象处
+  发出边（相接触的对 —— <code>left.hi &lt;= right.lo</code> —— 也会获得它），然后 <strong>break</strong>（仅第一次重叠，R13）。</li>
+<li><strong>R5 芯片锚点</strong>：<code>SRC_X</code> + 从每个 lo 节点发出的 0 权重边，<strong>仅</strong>当布局有芯片时。</li>
+<li><strong>R6 整型转换</strong>：区间、大小、权重都被 <code>int()</code> 截断；实例约定：整数坐标。</li>
+<li><strong>R7 最长路径</strong>：松弛，epsilon 1e-12，上限 <code>len(edges)+len(nodes)+1</code>，结尾 <code>SRC_*</code> 被强制为 0，
+  不可达节点保持 0；边顺序不改变结果。</li>
+<li><strong>R8 坐标重写（被拥有的、对奇偶性关键的规则）</strong>：<code>int(round(pos))</code> —— Python 的 round() 是 <strong>half-even</strong>
+  （0.5→0, 2.5→2, 4.5→4, −0.5→0, −2.5→−2），<strong>不是</strong> JS <code>Math.round</code> 的 half-up。只有选定的轴被重写；
+  输入布局从不被修改。</li>
+<li><strong>R9 前/后跨度 + improved</strong>：在所有对象的 bbox 上计算跨度；<code>improved</code> = <strong>严格</strong> <code>after &lt; before</code> ——
+  相等给出 False，<em>增长</em>布局的过程也给出 False。</li>
+<li><strong>R10 过程后的间隙</strong>：受约束的对落在<strong>恰好</strong> min_gap；相等是合法的（R12）。
+  <code>gap_between(layout, a, b, axis)</code> = <code>max(0, max(b.lo − a.hi, a.lo − b.hi))</code>。</li>
+<li><strong>R11 Y 轴不动</strong>：纯 X 轴过程从不修改 y0/y1；导线在 X 轴上滑动但保持豁免。</li>
+<li><strong>R12 is_legal</strong>：在非导线 rect 上逐对检查；重叠时不合法（<code>dx==0 &amp;&amp; dy==0</code>）或某个轴上
+  <code>0 &lt; gap &lt; min_gap</code> 而另一个轴相接触时；<strong>在恰好 min_gap 处相等通过</strong>；对角近错过
+  （<code>0&lt;dx&lt;gap</code> 且 <code>0&lt;dy&lt;gap</code>）<strong>不</strong>被捕获（共享盲点，Lab 03 拥有该规则）；默认间隙 = <code>layout["min_gap"]</code>。</li>
+<li><strong>R13 仅第一次重叠的 break 怪癖</strong>：第一个投影重叠的右邻居在轴上也重叠它的左对象不发出边并跳过后续候选 ——
+  在这样的输入上，两个孪生实现的过程都可能产生<strong>不合法</strong>的布局（探针 <code>quirk_b</code>）。在两个孪生实现中保持相同；
+  Lab 04 拥有图构建；检查器实例避免这样的输入。</li>
+</ul>
+<h2>API（<code>--impl</code> 寻找什么）</h2>
+<p><code>data</code>/<code>layout</code> 是从 <code>examples/*.json</code> 文件加载的实例字典。在它们存在的地方与 <code>common/solvers.py</code> 签名相同。
+您尚未编写的函数会被报告为 SKIP；永远不要修改给您的布局（<code>compact_1d</code> 和 <code>apply_axis_positions</code> 在副本上工作）。
+您的 <code>compact_1d</code> 可以从 <code>common/solvers.py</code>（Lab 04/05）导入先决条件 <code>build_constraint_graph</code> /
+<code>longest_path_compact</code> —— 当存在时检查器把 <code>common/</code> 放到 <code>sys.path</code>。</p>
+<pre><code class="language-python">def layout_stats(data)                        -&gt; {&quot;bbox&quot;, &quot;width&quot;, &quot;height&quot;, &quot;chip_width&quot;,
+                                                  &quot;chip_height&quot;, &quot;object_area&quot;, &quot;whitespace&quot;,
+                                                  &quot;object_count&quot;}          # R1: ALL objects
+def apply_axis_positions(layout, axis, pos)    -&gt; NEW layout dict           # R8: half-even rewrite
+def compact_1d(layout, axis=&quot;x&quot;)              -&gt; {&quot;layout&quot;, &quot;axis&quot;, &quot;graph&quot;, &quot;positions&quot;,
+                                                  &quot;constraint_count&quot;, &quot;before_span&quot;,
+                                                  &quot;after_span&quot;, &quot;improved&quot;}  # the whole pass
+def gap_between(layout, a_id, b_id, axis=&quot;x&quot;)  -&gt; int                       # R10
+def is_legal(layout, min_gap=None)            -&gt; bool                      # R12
+</code></pre>
+<h2>伪代码</h2>
+<pre><code class="language-text">INPUT:  layout (chip, min_gap, objects), axis = &quot;x&quot;
+before  = layout_stats(layout)                     # R1: bbox over ALL objects
+graph   = build_constraint_graph(layout, &quot;x&quot;)      # R2-R5 (Lab 04 prerequisite)
+pos     = longest_path_compact(graph)              # R7 (Lab 05 prerequisite)
+after   = apply_axis_positions(layout, &quot;x&quot;, pos)   # R8: int(round()) HALF-EVEN, X only (R11)
+stats   = layout_stats(after)
+OUTPUT: before_span = before.width, after_span = stats.width,
+        improved = after_span &lt; before_span STRICT (R9),
+        gaps of constrained pairs = exactly min_gap (R10), is_legal(after) (R12)
+</code></pre>
+<h2>黄金值 1 —— 标准实例（<code>examples/tiny_compact.json</code>）</h2>
+<table>
+<thead>
+<tr>
+<th>量</th>
+<th>值</th>
+<th>为什么重要</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R1 统计</td>
+<td>bbox {x0 0, y0 1, x1 20, y1 7}，width <strong>20</strong>，height <strong>6</strong>，object_area <strong>56</strong>，whitespace <strong>184</strong>，count <strong>4</strong></td>
+<td>bbox 覆盖所有对象 —— 导线设定 y1 = 7</td>
+</tr>
+<tr>
+<td>R2–R5 图 x</td>
+<td><strong>9 个节点</strong>，<strong>10 条边</strong> = 4 大小 + 2 间隙 + 4 锚</td>
+<td>上游的 <code>GOLDENS.xConstraintMin = 8</code> 已过时；真实计数是 10</td>
+</tr>
+<tr>
+<td>排序边</td>
+<td><code>[R_A,L_A,4] [R_B,L_B,4] [R_C,L_C,4] [R_W,L_W,12]</code> · <code>[L_B,R_A,1] [L_C,R_B,1]</code> · <code>[L_A,SRC_X,0] [L_B,SRC_X,0] [L_C,SRC_X,0] [L_W,SRC_X,0]</code></td>
+<td>导线 W 获得大小边（12）和锚点；W 不投影到任何单元 → W 没有间隙边</td>
+</tr>
+<tr>
+<td>R7 最长路径 x</td>
+<td><code>L_A=0 R_A=4 L_B=5 R_B=9 L_C=10 R_C=14 L_W=0 R_W=12 SRC_X=0</code></td>
+<td>图节点上的标签（Lab 05）</td>
+</tr>
+<tr>
+<td>R9 过程</td>
+<td>before_span <strong>20</strong> → after_span <strong>14</strong>，improved <strong>true</strong>，constraint_count <strong>10</strong></td>
+<td>被拥有的黄金值</td>
+</tr>
+<tr>
+<td>R8 后坐标</td>
+<td>A(0,2)-(4,5) · B(5,2)-(9,5) · C(10,1)-(14,6) · W(0,7)-(12,7)</td>
+<td>几何真的移动了（Lab 05 的标签没有）</td>
+</tr>
+<tr>
+<td>R10 间隙</td>
+<td>A–B <strong>4 → 1</strong>，B–C <strong>4 → 1</strong></td>
+<td>恰好 min_gap，不是更小</td>
+</tr>
+<tr>
+<td>R11 Y 轴不动</td>
+<td><strong>true</strong> —— 每个 y0/y1 不变；W 滑动 x 4→0，16→12</td>
+<td>到 Lab 07 的移交钩子</td>
+</tr>
+<tr>
+<td>R12 合法性</td>
+<td>之前 <strong>true</strong>，之后 <strong>true</strong></td>
+<td>在 min_gap 处相等通过</td>
+</tr>
+</tbody>
+</table>
+<h2>黄金值 2 —— 五个小实例，各翻转一个结果</h2>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>变化内容</th>
+<th>翻转（都来自检查器）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>examples/already_compact.json</code></td>
+<td>其过程<strong>之后</strong>的标准实例（间隙已经在 min_gap）</td>
+<td>跨度 <strong>14 → 14</strong>，improved <strong>false</strong>（严格 <code>&lt;</code>，R9）；间隙保持 1 → 1；同一个 10 边图</td>
+</tr>
+<tr>
+<td><code>examples/touching.json</code></td>
+<td>A(0,0)-(4,4) 和 B(4,0)-(8,4) <strong>相接触</strong>（间隙 0）</td>
+<td>相接触的对仍获得间隙边（R4）：5 条边；过程推 B 4→5，间隙 <strong>0 → 1</strong>，跨度<strong>增长 8 → 9</strong>，improved <strong>false</strong>；合法性翻转 <strong>illegal → legal</strong>（相接触是 <code>dx==0 &amp;&amp; dy==0</code>）</td>
+</tr>
+<tr>
+<td><code>examples/no_wire.json</code></td>
+<td><strong>没有</strong>导线 W 的标准单元</td>
+<td>X 轴过程仍 <strong>20 → 14</strong> improved true，但高度翻转 <strong>6 → 5</strong>，object_area <strong>56 → 44</strong>，whitespace <strong>184 → 196</strong>，图 <strong>10 → 8 条边</strong>（R1：bbox 包含导线）</td>
+</tr>
+<tr>
+<td><code>examples/min_gap3.json</code></td>
+<td><strong>min_gap 3</strong> 的标准实例</td>
+<td>间隙边携带权重 <strong>3</strong>；间隙 <strong>4 → 3</strong>；after_span <strong>18</strong>（4+3+4+3+4），不是 14 —— 压实宽度从 JSON 推导，不是常数</td>
+</tr>
+<tr>
+<td><code>examples/two_rows.json</code></td>
+<td><strong>两个不重叠的 y 行</strong>中的四个单元（y 0–3 和 y 5–8）</td>
+<td>间隙边仅在行内（A→B，C→D），<strong>没有跨行边</strong>（R4 严格投影重叠）；每行独立压实到 x 0..9；跨度 <strong>16 → 9</strong></td>
+</tr>
+</tbody>
+</table>
+<p>用 <code>python3 examples/compact_1d_check.py --instance examples/touching.json --show</code> 运行其中任何一个。</p>
+<h2>探针（由检查器固定的规则）</h2>
+<ul>
+<li><strong>R8 舍入</strong>：<code>int(round(v))</code> 对于 <code>[0.5, 1.5, 2.5, 3.5, 4.5, 10.5, −0.5, −2.5]</code> →
+  <strong>[0, 2, 2, 4, 4, 10, 0, −2]</strong>（half-even）。手动输入的位置 <code>{L_A: 0.5, R_A: 2.5, L_B: 3.5,
+  R_B: 4.5}</code> → A x<strong>[0, 2]</strong>，B x<strong>[4, 4]</strong> —— half-up 会给出 A[1,3]，B[4,5]。</li>
+<li><strong>R13 怪癖 quirk_b</strong>：P(0,0)-(10,4)，Q(5,0)-(8,4)，R(12,0)-(14,4) → 唯一的间隙边是
+  <strong><code>[L_R, R_Q, 1]</code></strong>（总共 7 条边）；过程之后 Q(0,0)-(3,4) 位于 P(0,0)-(10,4) <strong>内部</strong>：
+  跨度 14 → 10，improved <strong>true</strong>，is_legal <strong>false</strong> —— 两个孪生实现中都如此。已记录的共享怪癖；
+  不作为实例使用。</li>
+<li><strong>R12 is_legal</strong>（gap = 2 显式）：overlap <strong>F</strong>，x_eq_gap <strong>T</strong>（相等通过），
+  x_below_gap <strong>F</strong>，y_below_gap <strong>F</strong>，diagonal_near_miss <strong>T</strong>（盲点：未捕获），
+  diagonal_eq_gap <strong>T</strong>，touching_x <strong>F</strong>（<code>dx==0 &amp;&amp; dy==0</code>），wire_overlap_exempt <strong>T</strong>。</li>
+<li><strong>R7 e4</strong>：图 <code>{nodes: [SRC_X, A, Z], edges: [[A, SRC_X, 0], [SRC_X, A, 5]]}</code> →
+  <strong>{A: 25, SRC_X: 0, Z: 0}</strong> —— 上限 <code>len(edges)+len(nodes)+1 = 6</code> 让 A 能升到 25，源被强制回到 0，
+  不可达节点保持 0。反转的边列表给出相同的位置。</li>
+<li><strong>反转输入</strong>：按相反文件顺序的对象给出相同的过程结果（R4 稳定排序）。</li>
+</ul>
+<h2>试一试</h2>
+<pre><code class="language-bash">python3 examples/compact_1d_check.py                     # all PASS (every examples/*.json)
+python3 examples/compact_1d_check.py --show              # the rules R1–R13 and every table above
+python3 examples/compact_1d_check.py --instance examples/touching.json --show
+python3 examples/compact_1d_check.py --impl my_compact.py   # YOUR functions (SKIP for missing ones)
+python3 examples/compact_1d_check.py --impl examples/wrong/round_half_up.py        # FAILs on purpose (R8)
+python3 examples/compact_1d_check.py --impl examples/wrong/cells_only_bbox.py      # FAILs on purpose (R1)
+python3 examples/compact_1d_check.py --impl examples/wrong/improved_nonstrict.py   # FAILs on purpose (R9)
+python3 examples/compact_1d_check.py --impl examples/wrong/gap_equality_illegal.py # FAILs on purpose (R12)
+python3 examples/compact_1d_check.py --vs-node           # JS and Python agree bit-for-bit
+python3 examples/compact_1d_check.py --json &gt; lesson.json  # the replay file for the animated lessons
+</code></pre>
+<p>四个 <code>examples/wrong/*.py</code> 移植各自恰好破坏一条书面规则，并且必须在恰好那条规则的检查上 FAIL：
+<code>round_half_up.py</code> 只在 R8 手动输入的探针上失败（得到 <code>{'A': [1, 3], 'B': [4, 5]}</code>）；
+<code>cells_only_bbox.py</code> 在三个包含导线的实例上失败 R1 统计（height 5 vs 6）；
+<code>improved_nonstrict.py</code> 在 <code>already_compact</code> 上失败 R9 improved 检查（True vs False）；
+<code>gap_equality_illegal.py</code> 在六个实例上的 R12 <code>is_legal(after)</code> 检查加上 <code>x_eq_gap</code> 探针上失败
+（在 min_gap 处相等必须通过）。</p>
+<h2>起始提示（问为什么）</h2>
+<ol>
+<li>在 <code>examples/tiny_compact.json</code> 上运行过程并打印排序的边列表。为什么导线 W 获得大小边和锚点边但没有间隙边（R2/R4）？</li>
+<li>为什么 after_span 是 <strong>14</strong> 而不是 12（三个宽度 4 的单元紧密排列没有间隙）？哪些边强制间隙保持在 min_gap（R4/R7）？</li>
+<li>在 <code>examples/already_compact.json</code> 上过程什么也不改变（14 → 14）。为什么 <code>improved</code> 是 <strong>false</strong> 而不是 true（R9 严格）？</li>
+<li>在 <code>examples/touching.json</code> 上跨度<strong>增长</strong> 8 → 9。为什么一个“压实”过程会让布局变宽，为什么合法性翻转 illegal → legal
+   （R4 相接触边，R12 <code>dx==0 &amp;&amp; dy==0</code>）？</li>
+<li>在 <code>examples/no_wire.json</code> 上 X 结果不变（20 → 14）但高度翻转 6 → 5。为什么移除一个导线会改变测得的高度
+   （R1 bbox 覆盖所有对象）？</li>
+<li>在 <code>examples/min_gap3.json</code> 上 after_span 是 <strong>18</strong>，不是 14。压实宽度从哪里来 —— 常数还是 JSON（R4 间隙权重，R9）？</li>
+<li>在 <code>examples/two_rows.json</code> 上跨度下降 16 → 9。为什么两行之间没有间隙边（R4 严格投影重叠），
+   如果两行在 y 上重叠一个单位会发生什么？</li>
+<li>手动向您的 <code>apply_axis_positions</code> 输入位置 <code>{L_A: 0.5, R_A: 2.5}</code>。为什么 A 落在 x[0, 2] 而不是 x[1, 3]
+   （R8 half-even 对 half-up）？什么时候这个差异在端到端上重要？</li>
+<li>写一句话：为什么纯 X 轴过程让 Y 保持不动，Lab 07 对此做什么？</li>
+</ol>
+<h2>预期产物</h2>
+<ul>
+<li>一个包含五个 API 函数和干净 <code>--impl</code> 运行（无 FAIL）的文件</li>
+<li><code>examples/tiny_compact.json</code> 的黄金值表，加上您选择的一个翻转实例</li>
+<li>第 3、4、8 和 9 个提示各一句话</li>
+</ul>
+        </div>
+      </section>
+
+      <section id="quiz">
+        <h2>测验</h2>
+        <p>关于本实验的 8 道快问。每题选一个答案，然后检查。</p>
+        <div class="card quiz" id="quiz-root"
+             data-check="检查我的答案" data-reset="重来" data-pass="通过"
+             data-fail="再试一次" data-true="对" data-false="错"></div>
+        <script type="application/json" id="quiz-data">{"id": "module02-05-compact-1d", "title": "一维压实（X 轴过程）检查", "passing_score": 0.75, "items": [{"id": "q1", "type": "multiple_choice", "prompt": "在标准实例（单元 A、B、C + 导线 W，min_gap 1）上，X 轴压实过程使宽度从…变为？", "choices": ["20 到 14", "20 到 12", "24 到 14", "20 到 20（没有任何变化）"], "answer": 0, "explain": "before_span 20 -> after_span 14（检查器在 examples/tiny_compact.json 上的黄金值）。12 会是三个宽度 4 的单元紧密排列且没有间隙；间隙边 (R4) 强制 A-B 和 B-C 保持在恰好 min_gap 1，所以 4+1+4+1+4 = 14。24 是芯片宽度，不是布局的跨度。"}, {"id": "q2", "type": "multiple_choice", "prompt": "在标准实例上运行 X 轴过程之后，间隙 A-B 和 B-C 是…", "choices": ["恰好 min_gap = 1（相等是合法的）", "0（单元相接触）", "4（不变）", "2（两倍 min_gap）"], "answer": 0, "explain": "间隙边 [L_B,R_A,1] 和 [L_C,R_B,1] 加上最长路径位置，把每个间隙驱动到恰好 min_gap：A-B 4 -> 1，B-C 4 -> 1（规则 R10）。在恰好 min_gap 处相等通过 is_legal（规则 R12），所以结果是合法的。相接触（间隙 0）会是不合法的：dx==0 && dy==0。"}, {"id": "q3", "type": "multiple_choice", "prompt": "在 examples/already_compact.json（间隙已经在 min_gap）上再次运行 X 轴过程得到…", "choices": ["跨度 14 -> 14，improved = false", "跨度 14 -> 14，improved = true", "跨度 14 -> 10，improved = true", "一个不合法的布局"], "answer": 0, "explain": "没有任何移动：before_span == after_span == 14，且 improved = after < before 严格（规则 R9），所以相等给出 false。该过程在已经压实的布局上是幂等的。"}, {"id": "q4", "type": "multiple_choice", "prompt": "在 examples/touching.json（A(0,0)-(4,4) 和 B(4,0)-(8,4) 相接触）上，X 轴过程…", "choices": ["把 B 从 x=4 推到 x=5：跨度增长 8 -> 9，improved = false，且合法性翻转 illegal -> legal", "让两个单元都保持不动（相接触意味着没有约束）", "把跨度缩小 8 -> 4", "使两个单元重叠"], "answer": 0, "explain": "相接触的对 (left.hi <= right.lo) 仍然获得间隙边（规则 R4），所以最长路径把 L_B 放在 R_A + min_gap = 5：B 移动 4 -> 5，间隙变为恰好 1，且跨度增长 8 -> 9（improved = false，规则 R9：after > before）。过程之前单元相接触（dx==0 && dy==0 -> illegal，规则 R12）；之后，间隙恰好是 min_gap -> legal。"}, {"id": "q5", "type": "multiple_choice", "prompt": "在 examples/no_wire.json（没有导线 W 的标准单元）上，X 轴过程仍给出 20 -> 14，但测得的高度从 6 变为…", "choices": ["5，因为 bbox 覆盖所有对象，且导线设定了 y1 = 7", "6，X 轴过程中高度从不改变", "7，因为导线被移除了", "4，最高的单元"], "answer": 0, "explain": "规则 R1：bbox 覆盖包括导线在内的所有对象。有 W(4,7)-(16,7) 时，bbox.y1 = 7 且 height = 7 - 1 = 6；没有导线时，bbox.y1 = 6（单元 C 的顶部）且 height = 6 - 1 = 5。object_area 翻转 56 -> 44，whitespace 184 -> 196。X 轴跨度不变（20 -> 14），因为导线在这里没有扩展 x 的 bbox。"}, {"id": "q6", "type": "multiple_choice", "prompt": "手动向 apply_axis_positions 输入位置 {L_A: 0.5, R_A: 2.5} 会把单元 A 放在 x…", "choices": ["[0, 2] —— Python 的 round() 是 half-even（0.5 -> 0，2.5 -> 2）", "[1, 3] —— 舍入是 half-up（0.5 -> 1，2.5 -> 3）", "[0, 3] —— lo 向下舍入，hi 向上舍入", "[1, 2] —— 两者都向零舍入"], "answer": 0, "explain": "规则 R8：重写是 int(round(pos))，使用 Python 的 round-half-EVEN：0.5 -> 0，2.5 -> 2，所以 A 落在 x[0, 2]。JS 的 Math.round 是 half-up（0.5 -> 1，2.5 -> 3），会给出 [1, 3] —— 这是 Gate 0 的奇偶性陷阱 P4。在整数值位置上两种规则一致，所以手动输入的 .5 探针正是能发现这个 bug 的检查。"}, {"id": "q7", "type": "true_false", "prompt": "纯 X 轴压实过程会修改它移动的单元的 Y 坐标。", "answer": false, "explain": "规则 R11：纯 X 轴过程只重写 x0/x1 —— 每个 y0/y1 都保持不动（检查器：六个实例上 y_untouched = true）。导线 W 在 X 轴上滑动（标准实例上 4 -> 0，16 -> 12），因为导线被保留在 x 图中（规则 R2），但它仍豁免 is_legal。这是到 Lab 07 的移交钩子，Lab 07 先运行 X 再运行 Y。"}, {"id": "q8", "type": "multiple_choice", "prompt": "在标准实例上，X 约束图有多少条边，属于哪几种？", "choices": ["10 = 4 大小 + 2 间隙 + 4 锚", "8 = 4 大小 + 2 间隙 + 2 锚", "6 = 3 大小 + 2 间隙 + 1 锚", "12 = 4 大小 + 4 间隙 + 4 锚"], "answer": 0, "explain": "检查器的黄金值：9 个节点，10 条边 —— 大小 [R_A,L_A,4] [R_B,L_B,4] [R_C,L_C,4] [R_W,L_W,12]，间隙 [L_B,R_A,1] [L_C,R_B,1]（导线 W 不投影到任何单元，所以 W 没有间隙边），锚 [L_*,SRC_X,0] x4。上游 JS 的 GOLDENS.xConstraintMin = 8 已过时（Gate 0 在两个孪生实现中都确认是 10）。"}]}</script>
+      </section>
+
+      <section id="transcript">
+        <details class="card transcript">
+          <summary>完整旁白文字稿</summary>
+          <h3>标签不是单元</h3><p>第五实验把每个约束节点放到了从源点的最长路径距离处。但那些只是图节点上的标签，并不是单元。单元从来没有移动。本实验重写它们的真实坐标。这个重写就是压实过程。</p>
+<h3>我们从哪个布局开始</h3><p>我们的布局是实验二里的小芯片。三个单元，命名为 A、B 和 C，还有一根导线 W。A 从 0 开始，B 从 8 开始，C 从 16 开始。单元之间被宽阔的空隙隔开。整个布局初始宽度为 20 个单位。</p>
+<h3>两个步骤已经完成</h3><p>约束图在实验四中就已经存在。前两个步骤保持完全不变。这里不会重建它们的任何部分。本实验只加入第三个步骤。</p>
+<h3>过程的三个步骤</h3><p>压实过程有三个步骤。构建图。找出最长路径。重写坐标。一维意味着一个轴。本实验运行 x 轴。</p>
+<h3>重写意味着单元移动</h3><p>重写意味着几何真的会改变。每个单元滑动到其标签给出的位置。想象书架上的书，每本滑到自己的标记位置。重写之后，标签和单元一致。</p>
+<h3>20，还是更小？</h3><p>单元 B 的标签写的是 5。B 当前从 8 开始，其右边缘在 12。先暂停猜一猜：重写之后，宽度仍是 20 还是会变小？</p>
+<h3>它变小了</h3><p>它会变小。看单元一个一个滑动。单元 A 的标签是 0，所以 A 完全不动。其左边缘始终在 0。A 已经尽可能最靠左了。</p>
+<h3>一次一个对象</h3><p>过程按照文件顺序重写对象。先 A，然后 B，然后 C，最后是导线。文件顺序指对象被列出的顺序。每个对象恰好移动一次。</p>
+<h3>B 滑到 5</h3><p>单元 B 从 8 开始。其标签写的是 5。B 向左滑动三个方格。其左边缘停在 5，右边缘停在 9。B 保持宽度 4 不变。</p>
+<h3>C 滑到 10</h3><p>单元 C 从 16 开始。其标签写的是 10。C 向左滑动六个方格。其左边缘停在 10，右边缘停在 14。</p>
+<h3>导线也滑动</h3><p>导线 W 也会滑动。其左端从 4 移到 0。其右端从 16 移到 12。W 也有标签，所以过程会移动它。四个对象中实际上有三个在移动。</p>
+<h3>20 变成 14</h3><p>现在再次测量宽度。过程之前是 20。过程之后是 14。六个单位的宽度消失了。布局周围的芯片大小从未改变。布局的右边缘从 20 移到了 14。</p>
+<h3>仍是 4，还是更小？</h3><p>A 和 B 之间的间隙原本是 4 个方格。先暂停猜一猜：过程之后，这个间隙仍然是 4，还是变小了？</p>
+<h3>恰好是最小值</h3><p>变小了。小很多。每个间隙都恰好落在最小间隙上。我们的最小间隙是 1 个方格。既不是 0，也不是 2。</p>
+<h3>尽可能最靠左</h3><p>为什么恰好是最小值？每个单元向左滑动，直到某条规则停住它。在这里，停住它的规则是最小间隙。</p>
+<h3>间隙 A B，4 到 1</h3><p>A 和 B 之间的间隙原本是 4。现在恰好是 1。A 在 4 结束，B 从 5 开始。它们之间的空隙缩小了三个方格。</p>
+<h3>间隙 B C，4 到 1</h3><p>B 和 C 之间的间隙也原本是 4。现在也恰好是 1。B 在 9 结束，C 从 10 开始。这个间隙也缩小了三个方格。</p>
+<h3>仍然合法</h3><p>过程之前布局是合法的。过程之后必须保持合法。实验三的间距检查允许间隙恰好等于最小值。两个单元间隙都恰好在那里，所以布局仍然合法。</p>
+<h3>improved 标志</h3><p>过程还会报告一个名为 improved 的标志。只有当之后的跨度严格小于之前的跨度时，它才为真。我们的过程缩小了布局，所以标志为真。实验读数和检查器都会打印这个标志。</p>
+<h3>已经压实？</h3><p>在我们的布局上，improved 为真。先暂停猜一猜：如果布局已经压实，improved 还会为真吗？</p>
+<h3>不，14 还是 14</h3><p>不。一个已经压实的布局保持其宽度。14 依然是 14。没什么能再靠得更近，所以 improved 为假。过程运行了，但它没有事情可做。examples 文件夹中有这个实例，已经是压实状态。</p>
+<h3>过程甚至能变大</h3><p>过程甚至能让布局变宽。另一个示例实例中有两个相互接触的单元。规则把它们推开到最小间隙。跨度 8 会增长到 9。变宽很罕见，但可能发生。</p>
+<h3>标签在方格之间</h3><p>标签并不总是落在方格上。最长路径可能在两个方格之间结束。重写必须把每个位置舍入到整方格。否则单元会坐在方格之间。</p>
+<h3>五入到偶数</h3><p>舍入规则是五入到偶数。2.5 舍入为 2。4.5 舍入为 4。每个实现都必须按相同方式舍入。</p>
+<h3>相同布局，相同结果</h3><p>过程也是确定性的。相同的布局总是给出相同的结果。过程中任何地方都没有随机性。运行两次，什么也不会改变。您可以随意重放它。</p>
+<h3>更大的最小间隙</h3><p>最小间隙也会改变答案。第三个示例把最小间隙设为 3。每个间隙随后都落在 3 上。宽度只降到 18，不是 14。相同的单元面对更严格的规则。最小间隙越大，收缩越少。</p>
+<h3>任何高度有变化吗？</h3><p>每个单元都向左滑动了。先暂停猜一猜：任何单元的高度有变化吗？</p>
+<h3>高度没有变化</h3><p>高度没有变化。纯 x 过程从不重写 y 坐标。每个单元在芯片上保持其精确高度。</p>
+<h3>每个 y 值都保留</h3><p>A 仍从高度 2 开始。B 仍从高度 2 开始。C 仍从高度 1 开始。导线停在高度 7。整个过程中没有一个 y 值移动。</p>
+<h3>更窄，但一样高</h3><p>布局更窄了，但一样高。其宽度降到了 14。其高度仍是 6。过程让布局更紧凑，而不是更扁平。</p>
+<h3>记住</h3><p>记住这个过程：构建图，找出最长路径，重写坐标。宽度从 20 降到了 14。间隙都恰好落在 1 上。improved 只有在跨度严格缩小时才为真。而且纯 x 过程从不触碰 y 坐标。</p>
+<h3>轮到您</h3><p>在浏览器实验中，运行 x 过程，看宽度计数器降到 14。逐步浏览重放，看每个单元滑动。在 Python 里，在 tiny 实例上运行检查器。它打印同样的 20 到 14，且 improved 为真。然后打开示例实例，看标志变化。</p>
+<h3>一个轴完成</h3><p>一个轴现在已经压实。y 轴未触动，所以布局更窄但一样高。下一个实验先运行 x 再运行 y，并报告最终宽度和高度。剩下的这个轴就是下一个实验要做的事。</p>
+<h3>第二次过程？</h3><p>宽度是 14，每个间隙都在 1 上。想想规则还允许什么。先暂停猜一猜：第二次 x 过程会不会把宽度缩到 14 以下？</p>
+        </details>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">EDA 版图紧凑化课程的第06实验，来自 <a href="https://github.com/yongfu-li/eda-learning">EDA Algorithms Platform</a>（CC BY 4.0）。审阅版本，尚未合并进课程仓库。</div>
+  </footer>
+  <script>
+// EN | FR | 中文: each link already points at the same page in the other language (the URL language
+// segment changes on navigation); keep the reader's #hash, and the theme survives because it lives
+// in localStorage["site-theme"] and every page applies it on load.
+document.querySelectorAll("nav.langs a[data-lang]").forEach((a) =>
+  a.addEventListener("click", () => { a.href = a.dataset.base + location.hash; })
+);
+</script>
+
+  <script>
+// Light/Dark theme: persisted in localStorage ("site-theme") and synced live into the same-origin
+// lesson player, the lesson pages and the lab via the "storage" event (they carry the same bootstrap).
+(function () {
+  var KEY = "site-theme", root = document.documentElement, btn = document.getElementById("theme-toggle");
+  function sysDark() { return window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches; }
+  function apply(t) {
+    root.dataset.theme = t;
+    if (btn) btn.textContent = t === "dark" ? btn.dataset.light : btn.dataset.dark;
+  }
+  var t = null; try { t = localStorage.getItem(KEY); } catch (e) {}
+  apply(t === "dark" || t === "light" ? t : (sysDark() ? "dark" : "light"));
+  if (btn) btn.addEventListener("click", function () {
+    var next = root.dataset.theme === "dark" ? "light" : "dark";
+    try { localStorage.setItem(KEY, next); } catch (e) {}
+    apply(next);   // the storage event flips the iframes; this page flips here
+  });
+  window.addEventListener("storage", function (e) {
+    if (e.key !== KEY) return;
+    var v = e.newValue;
+    apply(v === "dark" || v === "light" ? v : (sysDark() ? "dark" : "light"));
+  });
+})();
+</script>
+
+  <script src="../quiz.js"></script>
+</body>
+</html>

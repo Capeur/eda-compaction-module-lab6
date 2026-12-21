@@ -1,0 +1,105 @@
+{
+  "id": "module02-05-compact-1d",
+  "title": "1-D compaction (X pass) check",
+  "passing_score": 0.75,
+  "items": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "prompt": "On the canonical instance (cells A, B, C + wire W, min_gap 1), the X compaction pass changes the width from…",
+      "choices": [
+        "20 to 14",
+        "20 to 12",
+        "24 to 14",
+        "20 to 20 (nothing changes)"
+      ],
+      "answer": 0,
+      "explain": "before_span 20 -> after_span 14 (checker golden on examples/tiny_compact.json). 12 would be three width-4 cells packed with NO gaps; the gap edges (R4) force A-B and B-C to stay at exactly min_gap 1, so 4+1+4+1+4 = 14. 24 is the chip width, not the layout span."
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "prompt": "After the X pass on the canonical instance, the gaps A-B and B-C are…",
+      "choices": [
+        "exactly min_gap = 1 (equality is legal)",
+        "0 (the cells touch)",
+        "4 (unchanged)",
+        "2 (twice min_gap)"
+      ],
+      "answer": 0,
+      "explain": "The gap edges [L_B,R_A,1] and [L_C,R_B,1] plus the longest-path positions drive each gap to exactly min_gap: A-B 4 -> 1, B-C 4 -> 1 (rule R10). Equality at exactly min_gap PASSES is_legal (rule R12), so the result is legal. Touching (gap 0) would be illegal: dx==0 && dy==0."
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "prompt": "On examples/already_compact.json (gaps already at min_gap), running the X pass again gives…",
+      "choices": [
+        "span 14 -> 14, improved = false",
+        "span 14 -> 14, improved = true",
+        "span 14 -> 10, improved = true",
+        "an illegal layout"
+      ],
+      "answer": 0,
+      "explain": "Nothing moves: before_span == after_span == 14, and improved = after < before STRICT (rule R9), so equality gives false. The pass is idempotent on an already-compacted layout."
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "prompt": "On examples/touching.json (A(0,0)-(4,4) and B(4,0)-(8,4) touching), the X pass…",
+      "choices": [
+        "pushes B from x=4 to x=5: the span grows 8 -> 9, improved = false, and legality flips illegal -> legal",
+        "leaves both cells untouched (touching means no constraint)",
+        "shrinks the span 8 -> 4",
+        "overlaps the two cells"
+      ],
+      "answer": 0,
+      "explain": "Touching pairs (left.hi <= right.lo) still get the gap edge (rule R4), so the longest path places L_B at R_A + min_gap = 5: B moves 4 -> 5, the gap becomes exactly 1, and the span GROWS 8 -> 9 (improved = false, rule R9: after > before). Before the pass the cells touch (dx==0 && dy==0 -> illegal, rule R12); after, the gap is exactly min_gap -> legal."
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "prompt": "On examples/no_wire.json (the canonical cells without wire W), the X pass still gives 20 -> 14, but the measured HEIGHT changes from 6 to…",
+      "choices": [
+        "5, because the bbox spans ALL objects and the wire set y1 = 7",
+        "6, the height never changes in an X pass",
+        "7, because the wire is removed",
+        "4, the tallest cell"
+      ],
+      "answer": 0,
+      "explain": "Rule R1: the bbox spans ALL objects including wires. With W(4,7)-(16,7) present, bbox.y1 = 7 and height = 7 - 1 = 6; without the wire, bbox.y1 = 6 (cell C's top) and height = 6 - 1 = 5. object_area flips 56 -> 44 and whitespace 184 -> 196. The X span is unchanged (20 -> 14) because the wire does not extend the x bbox here."
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "prompt": "Hand-feeding the positions {L_A: 0.5, R_A: 2.5} to apply_axis_positions puts cell A on x…",
+      "choices": [
+        "[0, 2] — Python round() is half-even (0.5 -> 0, 2.5 -> 2)",
+        "[1, 3] — rounding is half-up (0.5 -> 1, 2.5 -> 3)",
+        "[0, 3] — the lo rounds down, the hi rounds up",
+        "[1, 2] — both round toward zero"
+      ],
+      "answer": 0,
+      "explain": "Rule R8: the rewrite is int(round(pos)) with Python's round-half-EVEN: 0.5 -> 0, 2.5 -> 2, so A lands on x[0, 2]. JS Math.round is half-up (0.5 -> 1, 2.5 -> 3) and would give [1, 3] — the Gate 0 parity trap P4. On integer-valued positions both rules agree, which is why the hand-fed .5 probe is the check that catches the bug."
+    },
+    {
+      "id": "q7",
+      "type": "true_false",
+      "prompt": "A pure X compaction pass modifies the Y coordinates of the cells it moves.",
+      "answer": false,
+      "explain": "Rule R11: a pure X pass rewrites only x0/x1 — every y0/y1 stays untouched (checker: y_untouched = true on all six instances). The wire W slides in X (4 -> 0, 16 -> 12 on the canonical instance) because wires are kept in x graphs (rule R2), but it stays exempt from is_legal. This is the handoff hook to Lab 07, which runs X then Y."
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "prompt": "On the canonical instance, the X constraint graph has how many edges, and of which kinds?",
+      "choices": [
+        "10 = 4 size + 2 gap + 4 anchor",
+        "8 = 4 size + 2 gap + 2 anchor",
+        "6 = 3 size + 2 gap + 1 anchor",
+        "12 = 4 size + 4 gap + 4 anchor"
+      ],
+      "answer": 0,
+      "explain": "Checker golden: 9 nodes, 10 edges — size [R_A,L_A,4] [R_B,L_B,4] [R_C,L_C,4] [R_W,L_W,12], gap [L_B,R_A,1] [L_C,R_B,1] (wire W projects onto no cell, so no gap edge for W), anchor [L_*,SRC_X,0] x4. The upstream JS GOLDENS.xConstraintMin = 8 is stale (Gate 0 confirmed 10 in both twins)."
+    }
+  ]
+}

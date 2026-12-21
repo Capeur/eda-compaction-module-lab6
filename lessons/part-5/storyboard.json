@@ -1,0 +1,402 @@
+{
+ "scene": "placement",
+ "pageTitle": {
+  "en": "Y untouched, and next · Lab 06 · part 5",
+  "fr": "Y intact, et la suite · Lab 06 · partie 5",
+  "zh": "Y 保持不变，以及下一步 · 实验六 · 第五部分"
+ },
+ "eyebrow": {
+  "en": "Lab 06 · 1-D compaction · animated lesson, part 5 of 5",
+  "fr": "Lab 06 · compactage 1-D · leçon animée, partie 5 sur 5",
+  "zh": "实验六 · 一维压实 · 动画课，共 5 部分，这是第 5 部分"
+ },
+ "title": {
+  "en": "Y untouched, and next",
+  "fr": "Y intact, et la suite",
+  "zh": "Y 保持不变，以及下一步"
+ },
+ "lede": {
+  "en": "Part 4 asked whether any height changed. No — this lesson checks every y value one by one, states the score (width fourteen, height six), recaps the pass, hands you the browser lab and the Python checker, and closes on the one axis left for the next lab. Drag a cell in the try-it panel under the stage.",
+  "fr": "La partie 4 demandait si une hauteur avait changé. Non — cette leçon vérifie chaque valeur y une par une, énonce le bilan (largeur quatorze, hauteur six), récapitule la passe, vous confie le lab du navigateur et le vérificateur Python, et se termine sur l'axe qui reste au prochain lab. Faites glisser une cellule dans le panneau d'essai sous la scène.",
+  "zh": "第四部分问：任何高度有变化吗？没有——本课逐一检查每个 y 值，给出比分（宽度 14，高度 6），回顾整个过程，把浏览器实验和 Python 检查器交给您，最后收在留给下一个实验的那个轴上。可以在舞台下方的试一试面板中拖动单元。"
+ },
+ "note": {
+  "en": "Every number comes from the Lab 06 checker (compact_1d_check.py --json): compact_x keeps every y of the starter (A 2, B 2, C 1, W 7 — y_untouched true) with span width 14, height 6, improved true; the bounding box spans y 1 (C's bottom) to y 7 (the wire) = 6. The compaction checker's --json is not yet accepted by build_lesson.py --data (engine wish Q7(a)); the static run, sizes and colors are pinned in this storyboard from the same file. Part 5 closes the lab: the S33 sub is the mandated handoff hook (curriculum gate c) and the only forward reference; the closing card answers its own question.",
+  "fr": "Chaque nombre vient du vérificateur du Lab 06 (compact_1d_check.py --json) : compact_x garde chaque y du départ (A 2, B 2, C 1, W 7 — y_untouched vrai) avec une envergure largeur 14, hauteur 6, improved vrai ; la boîte englobante va de y 1 (le bas de C) à y 7 (le fil) = 6. Le --json du vérificateur de compactage n'est pas encore accepté par build_lesson.py --data (souhait moteur Q7(a)) ; la passe statique, les tailles et les couleurs sont épinglées dans ce storyboard depuis le même fichier. La partie 5 clôt le lab : le sous-titre de S33 est le crochet de transmission mandaté (gate c du curriculum) et la seule référence en avant ; la carte finale répond à sa propre question.",
+  "zh": "所有数字均来自实验六检查器（compact_1d_check.py --json）：compact_x 保持起始布局的每个 y（A 为 2，B 为 2，C 为 1，W 为 7——y_untouched 为真），跨度宽度 14、高度 6，improved 为真；包围盒从 y 1（C 的底边）到 y 7（导线）= 6。压实检查器的 --json 尚未被 build_lesson.py --data 接受（引擎愿望 Q7(a)）；静态运行、尺寸和颜色在本故事板中从同一文件固定。第五部分是本实验的收尾：S33 的副标题是规定的交接钩子（课程门禁 c），也是唯一的前向引用；结尾卡片自问自答。"
+ },
+ "placement": {
+  "run": "compact_x",
+  "base": {
+   "cells": ["A", "B", "C", "W"],
+   "nets": [],
+   "walls": { "min": 0, "max": 24 },
+   "moves": 0,
+   "start": {
+    "A": { "x": 0, "y": 2 },
+    "B": { "x": 5, "y": 2 },
+    "C": { "x": 10, "y": 1 },
+    "W": { "x": 0, "y": 7 }
+   }
+  },
+  "runs": {
+   "compact_x": {
+    "moves": 0,
+    "start": {
+     "A": { "x": 0, "y": 2 },
+     "B": { "x": 5, "y": 2 },
+     "C": { "x": 10, "y": 1 },
+     "W": { "x": 0, "y": 7 }
+    }
+   }
+  },
+  "sizes": {
+   "A": [4, 3],
+   "B": [4, 3],
+   "C": [4, 5],
+   "W": [12, 0]
+  },
+  "colors": {
+   "A": "#1565c0",
+   "B": "#ef6c00",
+   "C": "#2e7d32",
+   "W": "#ad1457"
+  },
+  "floorBox": [36, 168, 344, 143.3]
+ },
+ "anchors": {
+  "never":    { "slide": 28, "en": "never",      "fr": "jamais",        "zh": "从不" },
+  "two":      { "slide": 29, "en": "two",        "fr": "deux",          "zh": "2" },
+  "twoB":     { "slide": 29, "en": "two#1",      "fr": "deux#1",        "zh": "2#1" },
+  "oneC":     { "slide": 29, "en": "one",        "fr": "un",            "zh": "1" },
+  "seven":    { "slide": 29, "en": "seven",      "fr": "sept",          "zh": "7" },
+  "moved":    { "slide": 29, "en": "moved",      "fr": "bougé",         "zh": "移动" },
+  "six":      { "slide": 30, "en": "six",        "fr": "six",           "zh": "6" },
+  "remember": { "slide": 31, "en": "Remember",   "fr": "Retenez",       "zh": "记住" },
+  "twenty":   { "slide": 31, "en": "twenty",     "fr": "vingt",         "zh": "20" },
+  "oneGap":   { "slide": 31, "en": "one",        "fr": "un",            "zh": "落在1" },
+  "strictly": { "slide": 31, "en": "strictly",   "fr": "strictement",   "zh": "严格" },
+  "touches":  { "slide": 31, "en": "touches",    "fr": "touche",        "zh": "触碰" },
+  "prints":   { "slide": 32, "en": "prints",     "fr": "imprime",       "zh": "打印" },
+  "nextLab":  { "slide": 33, "en": "next lab",   "fr": "prochain lab",  "zh": "下一个实验" }
+ },
+ "pausing": {
+  "between": 0.55,
+  "scene": 0.9,
+  "question": 1.3,
+  "tail": 2.0
+ },
+ "pauses": [
+  { "after": "@seven",        "sec": 1.0 },
+  { "after": "slide:28:end",  "sec": 2.5 },
+  { "after": "slide:29:end",  "sec": 2.5 },
+  { "after": "@touches",      "sec": 1.2 },
+  { "after": "@nextLab",      "sec": 1.5 }
+ ],
+ "initial": { "run": "compact_x", "move": 0, "side": 0 },
+ "timeline": [
+  { "at": "slide:28:end-0.3", "dim": 0.12 },
+  { "at": "slide:29",         "dim": 1 },
+  { "at": "slide:29:end-0.3", "dim": 0.12 },
+  { "at": "slide:30",         "dim": 1 },
+  { "at": "slide:34:end-0.3", "dim": 0.12 }
+ ],
+ "show": [
+  { "show": "highlight", "from": "@two", "to": "@moved", "ids": ["A", "B", "C", "W"] }
+ ],
+ "overlays": [
+  {
+   "from": "start", "to": "slide:28:end", "x": 3, "y": 4, "type": "headline",
+   "text": {
+    "en": "No height **changes**",
+    "fr": "Aucune hauteur ne **change**",
+    "zh": "高度没有**变化**"
+   }
+  },
+  {
+   "from": "@never", "to": "slide:28:end", "x": 42, "y": 40, "width": 52, "type": "stamp",
+   "text": {
+    "en": "y untouched",
+    "fr": "y intact",
+    "zh": "y 未动"
+   }
+  },
+  { "from": "slide:28:end", "to": "slide:29", "type": "question", "q": 0 },
+  {
+   "from": "slide:29", "to": "slide:29:end", "x": 3, "y": 4, "type": "headline",
+   "text": {
+    "en": "Every y value **stays**",
+    "fr": "Chaque valeur y **reste**",
+    "zh": "每个 y 值都**保留**"
+   }
+  },
+  {
+   "from": "@two", "to": "slide:29:end", "x": 75, "y": 20, "type": "tag",
+   "text": { "en": "A: y = ##2##", "fr": "A : y = ##2##", "zh": "A：y = ##2##" }
+  },
+  {
+   "from": "@twoB", "to": "slide:29:end", "x": 75, "y": 32, "type": "tag",
+   "text": { "en": "B: y = ##2##", "fr": "B : y = ##2##", "zh": "B：y = ##2##" }
+  },
+  {
+   "from": "@oneC", "to": "slide:29:end", "x": 75, "y": 44, "type": "tag",
+   "text": { "en": "C: y = ##1##", "fr": "C : y = ##1##", "zh": "C：y = ##1##" }
+  },
+  {
+   "from": "@seven", "to": "slide:29:end", "x": 75, "y": 56, "type": "tag",
+   "text": { "en": "W: y = ##7##", "fr": "W : y = ##7##", "zh": "W：y = ##7##" }
+  },
+  { "from": "slide:29:end", "to": "slide:30", "type": "question", "q": 1 },
+  {
+   "from": "slide:30", "to": "slide:31", "x": 3, "y": 4, "type": "headline",
+   "text": {
+    "en": "Narrower, just as **tall**",
+    "fr": "Plus étroit, tout aussi **haut**",
+    "zh": "更窄，但一样**高**"
+   }
+  },
+  {
+   "from": "@six", "to": "slide:31", "x": 75, "y": 22, "type": "tag",
+   "text": {
+    "en": "width ##14## · height ##6##",
+    "fr": "largeur ##14## · hauteur ##6##",
+    "zh": "宽度 ##14## · 高度 ##6##"
+   }
+  },
+  {
+   "from": "slide:31", "to": "slide:32", "x": 3, "y": 4, "type": "headline",
+   "text": {
+    "en": "**Remember**",
+    "fr": "**Retenez**",
+    "zh": "**记住**"
+   }
+  },
+  {
+   "from": "slide:31", "to": "slide:32", "x": 52, "y": 14, "width": 46, "type": "vocab",
+   "items": [
+    {
+     "k": { "en": "Pass", "fr": "Passe", "zh": "过程" },
+     "text": {
+      "en": "graph → longest path → rewrite",
+      "fr": "graphe → plus long chemin → réécriture",
+      "zh": "构建图 → 最长路径 → 重写坐标"
+     },
+     "at": "@remember"
+    },
+    {
+     "k": { "en": "Width", "fr": "Largeur", "zh": "宽度" },
+     "text": { "en": "20 → 14", "fr": "20 → 14", "zh": "20 → 14" },
+     "at": "@twenty"
+    },
+    {
+     "k": { "en": "Gaps", "fr": "Écarts", "zh": "间隙" },
+     "text": {
+      "en": "exactly the minimum",
+      "fr": "exactement le minimum",
+      "zh": "恰好是最小值"
+     },
+     "at": "@oneGap"
+    },
+    {
+     "k": { "en": "Improved", "fr": "Improved", "zh": "Improved" },
+     "text": {
+      "en": "strictly smaller span",
+      "fr": "envergure strictement plus petite",
+      "zh": "跨度严格缩小"
+     },
+     "at": "@strictly"
+    },
+    {
+     "k": { "en": "Y", "fr": "Y", "zh": "Y" },
+     "text": {
+      "en": "never touched by an x pass",
+      "fr": "jamais touché par une passe x",
+      "zh": "x 过程从不触碰"
+     },
+     "at": "@touches"
+    }
+   ]
+  },
+  {
+   "from": "slide:32", "to": "slide:33", "x": 3, "y": 4, "type": "headline",
+   "text": {
+    "en": "Your **turn**",
+    "fr": "À vous de **jouer**",
+    "zh": "轮到**您**了"
+   },
+   "sub": {
+    "en": "{Browser lab: width counter to 14 · Python: the checker prints 20 → 14, improved true@prints}",
+    "fr": "{Lab navigateur : compteur de largeur à 14 · Python : le vérificateur imprime 20 → 14, improved vrai@prints}",
+    "zh": "{浏览器实验：宽度计数器降到 14 · Python：检查器打印 20 → 14，improved 为真@prints}"
+   }
+  },
+  {
+   "from": "slide:33", "to": "slide:34", "x": 3, "y": 4, "type": "headline",
+   "text": {
+    "en": "One axis **done**",
+    "fr": "Un axe est **fait**",
+    "zh": "一个轴**完成**"
+   },
+   "sub": {
+    "en": "{the next lab runs x then y and reports width and height@nextLab}",
+    "fr": "{le prochain lab exécute x puis y et rapporte la largeur et la hauteur@nextLab}",
+    "zh": "{下一个实验先运行 x 再运行 y，并报告宽度和高度@nextLab}"
+   }
+  },
+  {
+   "from": "slide:34", "to": "slide:34:end", "x": 3, "y": 4, "type": "headline",
+   "text": {
+    "en": "A second **pass**?",
+    "fr": "Une deuxième **passe** ?",
+    "zh": "第二次**过程**？"
+   }
+  },
+  { "from": "slide:34:end", "to": "end", "type": "question" }
+ ],
+ "questions": [
+  {
+   "at": "slide:28:end+0.3",
+   "text": {
+    "en": "A pure x pass never rewrites a y coordinate. Cell B started at height **two**, and its x slid from eight to five. After the pass, where does B start in y?",
+    "fr": "Une passe x pure ne réécrit jamais une coordonnée y. La cellule B commençait à la hauteur **deux**, et son x a glissé de huit à cinq. Après la passe, où commence B en y ?",
+    "zh": "纯 x 过程从不重写 y 坐标。单元 B 原来从高度 **2** 开始，它的 x 从 8 滑到了 5。过程之后，B 的 y 从哪里开始？"
+   },
+   "hint": {
+    "en": "The pass rewrote one axis only.",
+    "fr": "La passe n'a réécrit qu'un axe.",
+    "zh": "过程只重写了一个轴。"
+   },
+   "options": [
+    {
+     "label": { "en": "Still at two", "fr": "Toujours à deux", "zh": "仍从 2 开始" },
+     "reply": {
+      "en": "Right: the pass rewrites x only, so B keeps its y. The next slide checks every y value — B's included.",
+      "fr": "Exact : la passe ne réécrit que x, donc B garde son y. La suite vérifie chaque valeur y — y compris celle de B.",
+      "zh": "对：过程只重写 x，所以 B 保持 y 不变。接下来会检查每个 y 值——包括 B 的。"
+     },
+     "correct": true
+    },
+    {
+     "label": { "en": "At five — y follows x", "fr": "À cinq — y suit x", "zh": "从 5 开始——y 跟着 x 走" },
+     "reply": {
+      "en": "No: x and y are independent — the pass touched x only. The next slide shows B still at height two.",
+      "fr": "Non : x et y sont indépendants — la passe n'a touché que x. La suite montre B toujours à la hauteur deux.",
+      "zh": "不对：x 和 y 相互独立——过程只动了 x。接下来会显示 B 仍从高度 2 开始。"
+     },
+     "correct": false
+    },
+    {
+     "label": { "en": "At zero — all reset", "fr": "À zéro — tout est réinitialisé", "zh": "从 0 开始——全部重置" },
+     "reply": {
+      "en": "No: nothing resets — the pass rewrites x only. The next slide shows B still at height two.",
+      "fr": "Non : rien n'est réinitialisé — la passe ne réécrit que x. La suite montre B toujours à la hauteur deux.",
+      "zh": "不对：没有什么会重置——过程只重写 x。接下来会显示 B 仍从高度 2 开始。"
+     },
+     "correct": false
+    }
+   ]
+  },
+  {
+   "at": "slide:29:end+0.3",
+   "text": {
+    "en": "Every y value stayed put: A and B start at **two**, C — the tallest cell, five squares high — starts at **one**, and the wire floats at **seven**. How tall is the layout's bounding box now?",
+    "fr": "Chaque valeur y est restée en place : A et B commencent à **deux**, C — la cellule la plus haute, cinq cases de haut — commence à **un**, et le fil flotte à **sept**. Quelle est la hauteur de la boîte englobante maintenant ?",
+    "zh": "每个 y 值都没动：A 和 B 从 **2** 开始，C——最高的单元，高 5 格——从 **1** 开始，导线浮在 **7**。现在布局的包围盒有多高？"
+   },
+   "hint": {
+    "en": "The box spans from the lowest bottom to the highest top — Lab two's rule.",
+    "fr": "La boîte va du bas le plus bas au haut le plus haut — la règle du lab deux.",
+    "zh": "包围盒从最低的底边到最高的顶边——这是实验二的规则。"
+   },
+   "options": [
+    {
+     "label": { "en": "Six squares", "fr": "Six cases", "zh": "6 格" },
+     "reply": {
+      "en": "Right: from C's bottom at y one up to the wire at y seven — six. The next slide says it: the height is still six.",
+      "fr": "Exact : du bas de C à y un jusqu'au fil à y sept — six. La suite le dit : la hauteur est toujours de six.",
+      "zh": "对：从 C 的底边 y 1 到导线 y 7——共 6 格。接下来会说：高度仍是 6。"
+     },
+     "correct": true
+    },
+    {
+     "label": { "en": "Five — the tallest cell", "fr": "Cinq — la cellule la plus haute", "zh": "5 格——最高的单元" },
+     "reply": {
+      "en": "No: the box spans all objects, not just the tallest cell — from y one to y seven. The next slide confirms six.",
+      "fr": "Non : la boîte couvre tous les objets, pas seulement la cellule la plus haute — de y un à y sept. La suite confirme six.",
+      "zh": "不对：包围盒覆盖所有对象，不只是最高的单元——从 y 1 到 y 7。接下来会确认是 6。"
+     },
+     "correct": false
+    },
+    {
+     "label": { "en": "Seven — up to the wire", "fr": "Sept — jusqu'au fil", "zh": "7 格——到导线为止" },
+     "reply": {
+      "en": "No: seven is the wire's y, not the span — the box starts at C's bottom, y one. Six, says the next slide.",
+      "fr": "Non : sept est le y du fil, pas l'envergure — la boîte part du bas de C, y un. Six, dit la suite.",
+      "zh": "不对：7 是导线的 y，不是跨度——包围盒从 C 的底边 y 1 起算。接下来会说是 6。"
+     },
+     "correct": false
+    }
+   ]
+  }
+ ],
+ "question": {
+  "at": "slide:34:end+0.3",
+  "text": {
+   "en": "The width is **fourteen**, and every gap sits at **one**. Would a second x pass shrink the width below fourteen?",
+   "fr": "La largeur est de **quatorze**, et chaque écart est à **un**. Une deuxième passe x réduirait-elle la largeur sous quatorze ?",
+   "zh": "宽度是 **14**，每个间隙都在 **1** 上。第二次 x 过程会把宽度缩到 14 以下吗？"
+  },
+  "hint": {
+   "en": "Think about what the rules still allow.",
+   "fr": "Réfléchissez à ce que les règles autorisent encore.",
+   "zh": "想想规则还允许什么。"
+  },
+  "options": [
+   {
+    "label": { "en": "Yes, passes keep shrinking", "fr": "Oui, les passes continuent de rétrécir", "zh": "会，过程会一直缩小" },
+    "reply": {
+     "en": "No: once every gap sits at the minimum, no cell can move closer. Fourteen stays fourteen.",
+     "fr": "Non : une fois que chaque écart est au minimum, aucune cellule ne peut se rapproche. Quatorze reste quatorze.",
+     "zh": "不会：一旦每个间隙都在最小值上，没有单元能再靠近。14 保持 14。"
+    },
+    "correct": false
+   },
+   {
+    "label": { "en": "No, fourteen is the floor", "fr": "Non, quatorze est le plancher", "zh": "不会，14 就是底线" },
+    "reply": {
+     "en": "Right: a second pass changes nothing and improved would be false. What is left is the y axis — the next lab.",
+     "fr": "Exact : une deuxième passe ne change rien et improved serait faux. Ce qui reste, c'est l'axe y — le prochain lab.",
+     "zh": "对：第二次过程什么也不改变，improved 会为假。剩下的就是 y 轴——下一个实验。"
+    },
+    "correct": true
+   },
+   {
+    "label": { "en": "Yes, by one square", "fr": "Oui, d'une case", "zh": "会，缩一格" },
+    "reply": {
+     "en": "No: the gaps are already exactly at the minimum, so nothing can move.",
+     "fr": "Non : les écarts sont déjà exactement au minimum, donc rien ne peut bouger.",
+     "zh": "不会：间隙已经恰好是最小值，所以没有任何东西能移动。"
+    },
+    "correct": false
+   }
+  ]
+ },
+ "chapters": [
+  {
+   "at": "start",
+   "title": { "en": "No height changes", "fr": "Aucune hauteur ne change", "zh": "高度没有变化" }
+  },
+  {
+   "at": "slide:31",
+   "title": { "en": "Remember", "fr": "Retenez", "zh": "记住" }
+  },
+  {
+   "at": "slide:32",
+   "title": { "en": "Your turn", "fr": "À vous", "zh": "轮到您" }
+  },
+  {
+   "at": "slide:33",
+   "title": { "en": "One axis done", "fr": "Un axe est fait", "zh": "一个轴完成" }
+  }
+ ]
+}

@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lab 06 — 1-D compaction (X pass) · Layout compaction for EDA</title>
+  <meta name="description" content="Lab 06 of the Layout compaction for EDA course: the 1-D X compaction pass on a tiny chip, told in five short animated lessons, with an interactive browser lab, a Python checker and a quiz.">
+  <link rel="alternate" hreflang="en" href="index.html">
+  <link rel="alternate" hreflang="fr" href="fr/index.html">
+  <link rel="alternate" hreflang="zh" href="zh/index.html">
+  <script>
+try { var __t = localStorage.getItem("site-theme"); if (__t === "dark" || __t === "light") document.documentElement.dataset.theme = __t; } catch (e) {}
+window.addEventListener("storage", function (e) { if (e.key === "site-theme") document.documentElement.dataset.theme = (e.newValue === "dark" || e.newValue === "light") ? e.newValue : ""; });
+</script>
+
+  <link rel="preload" href="fonts/source-sans-3-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="page.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <span class="crumb">Layout compaction for EDA · <strong>Lab 06</strong></span>
+      <nav class="toc" aria-label="On this page">
+        <a href="#lessons">Lessons</a>
+        <a href="#lab">Interactive lab</a>
+        <a href="#implement">Implement</a>
+        <a href="#quiz">Quiz</a>
+        <a href="#transcript">Transcript</a>
+      </nav>
+      <div class="controls">
+        <nav class="langs" aria-label="Language">
+          <a href="index.html" data-lang="en" data-base="index.html" hreflang="en" lang="en" class="on" aria-current="true">EN</a>
+          <a href="fr/index.html" data-lang="fr" data-base="fr/index.html" hreflang="fr" lang="fr">FR</a>
+          <a href="zh/index.html" data-lang="zh" data-base="zh/index.html" hreflang="zh" lang="zh">中文</a>
+        </nav>
+        <button type="button" id="theme-toggle" class="theme-toggle" data-dark="Dark" data-light="Light" aria-label="Switch the light / dark theme" title="Light / dark theme (remembered; also applies to the lessons and the lab)">Dark</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <div class="hero">
+        <p class="eyebrow">Lab 06 · 1-D compaction</p>
+        <h1>1-D compaction (X pass)</h1>
+        <p class="lead">Three cells and one wire sit on a tiny chip, with wide empty gaps between them. The compaction pass builds the constraint graph, finds the longest path, and rewrites the real X coordinates: the layout shrinks from twenty units wide to fourteen, every gap lands exactly on the minimum gap, and no Y coordinate moves. This lab tells the pass step by step, then lets you rebuild it yourself in the browser.</p>
+      </div>
+    </div>
+
+    <section id="lessons">
+    <div class="wrap wrap-wide">
+      <div class="card lessons-head">
+        <h2>Animated lessons</h2>
+        <p>Five short lessons, drawn live in the browser and told by a voice. The next one starts by itself; pause and guess when a question appears. The voice follows the language of this page, and the subtitles menu under each lesson also offers the other languages and Chinese.</p>
+      </div>
+      <div class="card lessons-card">
+        <iframe class="lesson-player" src="lessons/index.html" title="Animated lesson" allow="autoplay" style="width:100%;border:0;min-height:700px"></iframe>
+      </div>
+      <script>
+addEventListener("message", (e) => { const f = document.querySelector(".lesson-player");
+  if (f && e.source === f.contentWindow && e.data && e.data.lessonPlayer && e.data.ev === "height") f.style.height = e.data.h + 16 + "px"; });
+      </script>
+    </div>
+  </section>
+
+    <div class="wrap">
+      <section id="lab">
+        <h2>Interactive lab</h2>
+        <div class="card">
+          <p>Rebuild the pass and play with it, right in the browser:</p>
+          <ul class="lab-items">
+            <li>Slide the cells and the wire along X yourself, or press Run Compact X, and watch the span counter drop from 20 to 14 with the live improved badge.</li>
+<li>Nine challenges, from Intro to Stretch, check what you built — nothing passes on load, from a preset or from the study reveal.</li>
+<li>Step through the Compact-X replay one object at a time (A, B, C, then the wire W) and watch the prefix spans: 20, 20, 20, 16, 14.</li>
+<li>Try the min_gap trade-off slider: at g=3 the pass only reaches 18, at g=4 it ties the starter, at g=5 the starter wins.</li>
+<li>Pin an object to keep it fixed (hatched forbidden zone), and watch the gap-shrink overlay and the Y-untouched indicator.</li>
+          </ul>
+          <p>Every expectation is derived from the instance JSON at runtime — no constant is checked, and editing after a method run cancels that run's numbers.</p>
+          <div class="btns"><a class="btn primary" href="tools/compact-1d/index.html">Open the lab</a></div>
+        </div>
+      </section>
+
+      <section id="implement">
+        <h2>Implement (Track A)</h2>
+        <p>Write <code>layout_stats</code>, <code>apply_axis_positions</code>, <code>compact_1d</code>, <code>gap_between</code> and <code>is_legal</code> yourself, from the written rules R1–R13, and check them against the goldens. The commands below run inside the <a href="https://github.com/yongfu-li/eda-learning">course repository</a>, from <code>courses/learn_compaction/module02-05-compact-1d/</code>.</p>
+        <div class="files">
+          <a href="examples/tiny_compact.json" download><code>tiny_compact.json</code><small>The canonical instance: chip 24×10, min_gap 1, cells A/B/C and wire W</small></a>
+<a href="examples/compact_1d_check.py" download><code>compact_1d_check.py</code><small>Golden self-check; --impl checks your code, --vs-node compares with JavaScript, --json emits the replay file</small></a>
+<a href="examples/compact_node.mjs" download><code>compact_node.mjs</code><small>The same rules in JavaScript (used by --vs-node)</small></a>
+<a href="examples/already_compact.json" download><code>already_compact.json</code><small>Gaps already at min_gap: 14 → 14, improved false</small></a>
+<a href="examples/touching.json" download><code>touching.json</code><small>Touching cells: the pass pushes them apart, the span grows 8 → 9</small></a>
+<a href="examples/no_wire.json" download><code>no_wire.json</code><small>No wire: height 6 → 5, object_area 56 → 44</small></a>
+<a href="examples/min_gap3.json" download><code>min_gap3.json</code><small>min_gap 3: gaps land on 3, width 20 → 18</small></a>
+<a href="examples/two_rows.json" download><code>two_rows.json</code><small>Two y-rows compact independently: 16 → 9</small></a>
+        </div>
+        <div class="card md">
+          <h1>Examples — 1-D compaction (X pass)</h1>
+<p>Track A (implement). The canonical instance is <code>examples/tiny_compact.json</code> (chip 24×10, min_gap 1, cells
+A(0,2)-(4,5) B(8,2)-(12,5) C(16,1)-(20,6) + wire W(4,7)-(16,7) on M1). The answer key is
+<code>examples/compact_1d_check.py</code>; <strong>every number below was printed by that checker</strong>
+(<code>python3 examples/compact_1d_check.py --show</code>, <code>--json</code>). Run it from this module folder; it needs only
+the Python standard library (<code>--vs-node</code> also needs <code>node</code>). The pass is <strong>fully deterministic</strong> — no PRNG
+anywhere — so Python and JavaScript agree bit-for-bit on every instance and probe (<code>--vs-node</code> runs
+<code>examples/compact_node.mjs</code>, a faithful JS port of the written rules, and deep-diffs the two dumps).</p>
+<p>Scope (Lab 06 boundary, X-only): the 1-D compaction pass on the <strong>X axis as a whole</strong> — build graph →
+longest-path positions → <strong>rewrite the actual X coordinates</strong> → before/after span → <code>improved</code> flag →
+gaps to exactly min_gap → Y untouched → legality preserved. Graph construction (Lab 04) and longest-path
+relaxation (Lab 05) are prerequisites, referenced in one sentence each, not re-taught here.</p>
+<h2>Goal</h2>
+<p>Run one X compaction pass on a layout and report what changed: the width drops <strong>20 → 14</strong> on the
+canonical instance, the gaps A–B and B–C shrink <strong>4 → exactly min_gap 1</strong>, every Y coordinate stays
+untouched, the wire W slides in X but stays legality-exempt, and the result is still legal.</p>
+<h2>Definitions (the rules, written exactly — R1…R13 in the checker docstring)</h2>
+<ul>
+<li><strong>R1 bbox/span over ALL objects</strong> (cells AND wires): <code>width</code>/<code>height</code> = bbox span; a zero-height wire
+  counts as height 1 in <code>object_area</code>; <code>whitespace</code> = chip_area − object_area. Canonical: width <strong>20</strong>,
+  height <strong>6</strong>, bbox.y1 <strong>7</strong>, object_area <strong>56</strong>, whitespace <strong>184</strong>.</li>
+<li><strong>R2 graph nodes</strong>: <code>L_&lt;id&gt;</code>/<code>R_&lt;id&gt;</code> per object on x; wires are kept in the graph <strong>only</strong> on x.</li>
+<li><strong>R3 size edges</strong>: one per object <code>(hi, lo, size)</code>, size int-cast and clamped ≥ 1.</li>
+<li><strong>R4 gap edges</strong>: only between pairs whose projections <strong>strictly overlap</strong> on the orthogonal axis;
+  objects sorted by lo (stable); at the <strong>first</strong> projection-overlapping right object emit the edge
+  (touching pairs — <code>left.hi &lt;= right.lo</code> — still get it), then <strong>break</strong> (first-overlap-only, R13).</li>
+<li><strong>R5 chip anchor</strong>: <code>SRC_X</code> + 0-weight edges from every lo node, <strong>only</strong> when the layout has a chip.</li>
+<li><strong>R6 int casts</strong>: intervals, sizes, weights are <code>int()</code>-truncated; instance contract: integer coords.</li>
+<li><strong>R7 longest path</strong>: relaxation with epsilon 1e-12, cap <code>len(edges)+len(nodes)+1</code>, <code>SRC_*</code> forced to 0
+  at the end, unreachable nodes stay 0; edge order does not change the result.</li>
+<li><strong>R8 coordinate rewrite (the owned, parity-critical rule)</strong>: <code>int(round(pos))</code> — Python round() is
+  <strong>half-even</strong> (0.5→0, 2.5→2, 4.5→4, −0.5→0, −2.5→−2), <strong>not</strong> JS <code>Math.round</code> half-up. Only the chosen
+  axis is rewritten; the input layout is never modified.</li>
+<li><strong>R9 before/after span + improved</strong>: span on the bbox of ALL objects; <code>improved</code> = <strong>strict</strong>
+  <code>after &lt; before</code> — equality gives False, and a pass that <em>grows</em> the layout also gives False.</li>
+<li><strong>R10 gaps after the pass</strong>: constrained pairs land at <strong>exactly</strong> min_gap; equality is legal (R12).
+  <code>gap_between(layout, a, b, axis)</code> = <code>max(0, max(b.lo − a.hi, a.lo − b.hi))</code>.</li>
+<li><strong>R11 Y untouched</strong>: a pure X pass never modifies y0/y1; the wire slides in X but stays exempt.</li>
+<li><strong>R12 is_legal</strong>: pairwise over non-wire rects; illegal on overlap (<code>dx==0 &amp;&amp; dy==0</code>) or
+  <code>0 &lt; gap &lt; min_gap</code> on one axis with the other touching; <strong>equality at exactly min_gap passes</strong>; the
+  diagonal near-miss (<code>0&lt;dx&lt;gap</code> AND <code>0&lt;dy&lt;gap</code>) is <strong>not</strong> caught (shared blind spot, Lab 03 owns the
+  rule); default gap = <code>layout["min_gap"]</code>.</li>
+<li><strong>R13 first-overlap-only break quirk</strong>: a left object whose first projection-overlapping right
+  neighbour overlaps it on the axis emits no edge and skips later candidates — on such inputs the pass
+  can yield <strong>illegal</strong> layouts in both twins (probe <code>quirk_b</code>). Kept identical in both twins; Lab 04
+  owns graph construction; checker instances avoid such inputs.</li>
+</ul>
+<h2>API (what <code>--impl</code> looks for)</h2>
+<p><code>data</code>/<code>layout</code> is the instance dict loaded from an <code>examples/*.json</code> file. Same signatures as
+<code>common/solvers.py</code> where they exist. Functions you have not written yet are reported as SKIP; never
+change the layout you are given (<code>compact_1d</code> and <code>apply_axis_positions</code> work on a clone). Your
+<code>compact_1d</code> may import the prerequisite <code>build_constraint_graph</code> / <code>longest_path_compact</code> from
+<code>common/solvers.py</code> (Labs 04/05) — the checker puts <code>common/</code> on <code>sys.path</code> when it exists.</p>
+<pre><code class="language-python">def layout_stats(data)                        -&gt; {&quot;bbox&quot;, &quot;width&quot;, &quot;height&quot;, &quot;chip_width&quot;,
+                                                  &quot;chip_height&quot;, &quot;object_area&quot;, &quot;whitespace&quot;,
+                                                  &quot;object_count&quot;}          # R1: ALL objects
+def apply_axis_positions(layout, axis, pos)    -&gt; NEW layout dict           # R8: half-even rewrite
+def compact_1d(layout, axis=&quot;x&quot;)              -&gt; {&quot;layout&quot;, &quot;axis&quot;, &quot;graph&quot;, &quot;positions&quot;,
+                                                  &quot;constraint_count&quot;, &quot;before_span&quot;,
+                                                  &quot;after_span&quot;, &quot;improved&quot;}  # the whole pass
+def gap_between(layout, a_id, b_id, axis=&quot;x&quot;)  -&gt; int                       # R10
+def is_legal(layout, min_gap=None)            -&gt; bool                      # R12
+</code></pre>
+<h2>Pseudocode</h2>
+<pre><code class="language-text">INPUT:  layout (chip, min_gap, objects), axis = &quot;x&quot;
+before  = layout_stats(layout)                     # R1: bbox over ALL objects
+graph   = build_constraint_graph(layout, &quot;x&quot;)      # R2-R5 (Lab 04 prerequisite)
+pos     = longest_path_compact(graph)              # R7 (Lab 05 prerequisite)
+after   = apply_axis_positions(layout, &quot;x&quot;, pos)   # R8: int(round()) HALF-EVEN, X only (R11)
+stats   = layout_stats(after)
+OUTPUT: before_span = before.width, after_span = stats.width,
+        improved = after_span &lt; before_span STRICT (R9),
+        gaps of constrained pairs = exactly min_gap (R10), is_legal(after) (R12)
+</code></pre>
+<h2>Golden 1 — the canonical instance (<code>examples/tiny_compact.json</code>)</h2>
+<table>
+<thead>
+<tr>
+<th>quantity</th>
+<th>value</th>
+<th>why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R1 stats</td>
+<td>bbox {x0 0, y0 1, x1 20, y1 7}, width <strong>20</strong>, height <strong>6</strong>, object_area <strong>56</strong>, whitespace <strong>184</strong>, count <strong>4</strong></td>
+<td>bbox spans ALL objects — the wire sets y1 = 7</td>
+</tr>
+<tr>
+<td>R2–R5 graph x</td>
+<td><strong>9 nodes</strong>, <strong>10 edges</strong> = 4 size + 2 gap + 4 anchor</td>
+<td><code>GOLDENS.xConstraintMin = 8</code> upstream is stale; the real count is 10</td>
+</tr>
+<tr>
+<td>ordered edges</td>
+<td><code>[R_A,L_A,4] [R_B,L_B,4] [R_C,L_C,4] [R_W,L_W,12]</code> · <code>[L_B,R_A,1] [L_C,R_B,1]</code> · <code>[L_A,SRC_X,0] [L_B,SRC_X,0] [L_C,SRC_X,0] [L_W,SRC_X,0]</code></td>
+<td>wire W gets a size edge (12) and an anchor; W projects onto no cell → no gap edge for W</td>
+</tr>
+<tr>
+<td>R7 longest path x</td>
+<td><code>L_A=0 R_A=4 L_B=5 R_B=9 L_C=10 R_C=14 L_W=0 R_W=12 SRC_X=0</code></td>
+<td>labels on graph nodes (Lab 05)</td>
+</tr>
+<tr>
+<td>R9 pass</td>
+<td>before_span <strong>20</strong> → after_span <strong>14</strong>, improved <strong>true</strong>, constraint_count <strong>10</strong></td>
+<td>the owned golden</td>
+</tr>
+<tr>
+<td>R8 after coordinates</td>
+<td>A(0,2)-(4,5) · B(5,2)-(9,5) · C(10,1)-(14,6) · W(0,7)-(12,7)</td>
+<td>the geometry actually moves (Lab 05's labels did not)</td>
+</tr>
+<tr>
+<td>R10 gaps</td>
+<td>A–B <strong>4 → 1</strong>, B–C <strong>4 → 1</strong></td>
+<td>exactly min_gap, not less</td>
+</tr>
+<tr>
+<td>R11 Y untouched</td>
+<td><strong>true</strong> — every y0/y1 unchanged; W slides x 4→0, 16→12</td>
+<td>the handoff hook to Lab 07</td>
+</tr>
+<tr>
+<td>R12 legality</td>
+<td>before <strong>true</strong>, after <strong>true</strong></td>
+<td>equality at min_gap passes</td>
+</tr>
+</tbody>
+</table>
+<h2>Golden 2 — five small instances that each flip one result</h2>
+<table>
+<thead>
+<tr>
+<th>file</th>
+<th>what changes</th>
+<th>the flip (all from the checker)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>examples/already_compact.json</code></td>
+<td>the canonical instance <strong>after</strong> its pass (gaps already at min_gap)</td>
+<td>span <strong>14 → 14</strong>, improved <strong>false</strong> (strict <code>&lt;</code>, R9); gaps stay 1 → 1; same 10-edge graph</td>
+</tr>
+<tr>
+<td><code>examples/touching.json</code></td>
+<td>A(0,0)-(4,4) and B(4,0)-(8,4) <strong>touch</strong> (gap 0)</td>
+<td>touching pairs still get the gap edge (R4): 5 edges; the pass pushes B 4→5, gap <strong>0 → 1</strong>, span <strong>grows 8 → 9</strong>, improved <strong>false</strong>; legality flips <strong>illegal → legal</strong> (touching is <code>dx==0 &amp;&amp; dy==0</code>)</td>
+</tr>
+<tr>
+<td><code>examples/no_wire.json</code></td>
+<td>the canonical cells <strong>without</strong> wire W</td>
+<td>X pass still <strong>20 → 14</strong> improved true, but height flips <strong>6 → 5</strong>, object_area <strong>56 → 44</strong>, whitespace <strong>184 → 196</strong>, graph <strong>10 → 8 edges</strong> (R1: the bbox includes wires)</td>
+</tr>
+<tr>
+<td><code>examples/min_gap3.json</code></td>
+<td>the canonical instance with <strong>min_gap 3</strong></td>
+<td>gap edges carry weight <strong>3</strong>; gaps <strong>4 → 3</strong>; after_span <strong>18</strong> (4+3+4+3+4), not 14 — the compacted width is derived from the JSON, not a constant</td>
+</tr>
+<tr>
+<td><code>examples/two_rows.json</code></td>
+<td>four cells in <strong>two y-rows that do not overlap</strong> (y 0–3 and y 5–8)</td>
+<td>gap edges only within rows (A→B, C→D), <strong>no cross-row edge</strong> (R4 strict projection overlap); each row compacts independently to x 0..9; span <strong>16 → 9</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Run any of them with <code>python3 examples/compact_1d_check.py --instance examples/touching.json --show</code>.</p>
+<h2>Probes (rules pinned by the checker)</h2>
+<ul>
+<li><strong>R8 rounding</strong>: <code>int(round(v))</code> for <code>[0.5, 1.5, 2.5, 3.5, 4.5, 10.5, −0.5, −2.5]</code> →
+  <strong>[0, 2, 2, 4, 4, 10, 0, −2]</strong> (half-even). Hand-fed positions <code>{L_A: 0.5, R_A: 2.5, L_B: 3.5,
+  R_B: 4.5}</code> → A x<strong>[0, 2]</strong>, B x<strong>[4, 4]</strong> — half-up would give A[1,3], B[4,5].</li>
+<li><strong>R13 quirk_b</strong>: P(0,0)-(10,4), Q(5,0)-(8,4), R(12,0)-(14,4) → the only gap edge is
+  <strong><code>[L_R, R_Q, 1]</code></strong> (7 edges total); after the pass Q(0,0)-(3,4) sits <strong>inside</strong> P(0,0)-(10,4):
+  span 14 → 10, improved <strong>true</strong>, is_legal <strong>false</strong> — in both twins. Documented shared quirk;
+  not used as an instance.</li>
+<li><strong>R12 is_legal</strong> (gap = 2 explicit): overlap <strong>F</strong>, x_eq_gap <strong>T</strong> (equality passes),
+  x_below_gap <strong>F</strong>, y_below_gap <strong>F</strong>, diagonal_near_miss <strong>T</strong> (blind spot: not caught),
+  diagonal_eq_gap <strong>T</strong>, touching_x <strong>F</strong> (<code>dx==0 &amp;&amp; dy==0</code>), wire_overlap_exempt <strong>T</strong>.</li>
+<li><strong>R7 e4</strong>: graph <code>{nodes: [SRC_X, A, Z], edges: [[A, SRC_X, 0], [SRC_X, A, 5]]}</code> →
+  <strong>{A: 25, SRC_X: 0, Z: 0}</strong> — the cap <code>len(edges)+len(nodes)+1 = 6</code> lets A climb to 25, the source
+  is forced back to 0, the unreachable node stays 0. Reversed edge lists give identical positions.</li>
+<li><strong>Reversed input</strong>: objects in reverse file order give an identical pass result (R4 stable sort).</li>
+</ul>
+<h2>Try these</h2>
+<pre><code class="language-bash">python3 examples/compact_1d_check.py                     # all PASS (every examples/*.json)
+python3 examples/compact_1d_check.py --show              # the rules R1–R13 and every table above
+python3 examples/compact_1d_check.py --instance examples/touching.json --show
+python3 examples/compact_1d_check.py --impl my_compact.py   # YOUR functions (SKIP for missing ones)
+python3 examples/compact_1d_check.py --impl examples/wrong/round_half_up.py        # FAILs on purpose (R8)
+python3 examples/compact_1d_check.py --impl examples/wrong/cells_only_bbox.py      # FAILs on purpose (R1)
+python3 examples/compact_1d_check.py --impl examples/wrong/improved_nonstrict.py   # FAILs on purpose (R9)
+python3 examples/compact_1d_check.py --impl examples/wrong/gap_equality_illegal.py # FAILs on purpose (R12)
+python3 examples/compact_1d_check.py --vs-node           # JS and Python agree bit-for-bit
+python3 examples/compact_1d_check.py --json &gt; lesson.json  # the replay file for the animated lessons
+</code></pre>
+<p>The four <code>examples/wrong/*.py</code> ports each break exactly one written rule and must FAIL on exactly that
+rule's checks: <code>round_half_up.py</code> fails only the R8 hand-fed probe (got <code>{'A': [1, 3], 'B': [4, 5]}</code>);
+<code>cells_only_bbox.py</code> fails the R1 stats on the three wire-containing instances (height 5 vs 6);
+<code>improved_nonstrict.py</code> fails the R9 improved check on <code>already_compact</code> (True vs False);
+<code>gap_equality_illegal.py</code> fails the R12 <code>is_legal(after)</code> checks on all six instances plus the
+<code>x_eq_gap</code> probe (equality at min_gap must pass).</p>
+<h2>Starter prompts (ask why)</h2>
+<ol>
+<li>Run the pass on <code>examples/tiny_compact.json</code> and print the ordered edge list. Why does wire W get a
+   size edge and an anchor edge but no gap edge (R2/R4)?</li>
+<li>Why is the after_span <strong>14</strong> and not 12 (three cells of width 4 packed with no gaps)? Which edges
+   force the gaps to stay at min_gap (R4/R7)?</li>
+<li>On <code>examples/already_compact.json</code> the pass changes nothing (14 → 14). Why is <code>improved</code> <strong>false</strong>
+   and not true (R9 strict)?</li>
+<li>On <code>examples/touching.json</code> the span <strong>grows</strong> 8 → 9. Why does a "compaction" pass make the layout
+   wider, and why does legality flip illegal → legal (R4 touching edge, R12 <code>dx==0 &amp;&amp; dy==0</code>)?</li>
+<li>On <code>examples/no_wire.json</code> the X result is unchanged (20 → 14) but the height flips 6 → 5. Why does
+   removing a wire change the measured height (R1 bbox over ALL objects)?</li>
+<li>On <code>examples/min_gap3.json</code> the after_span is <strong>18</strong>, not 14. Where does the compacted width come
+   from — a constant or the JSON (R4 gap weight, R9)?</li>
+<li>On <code>examples/two_rows.json</code> the span drops 16 → 9. Why is there no gap edge between the two rows
+   (R4 strict projection overlap), and what would happen if the rows overlapped in y by one unit?</li>
+<li>Hand-feed positions <code>{L_A: 0.5, R_A: 2.5}</code> to your <code>apply_axis_positions</code>. Why does A land on
+   x[0, 2] and not x[1, 3] (R8 half-even vs half-up)? When does the difference matter end-to-end?</li>
+<li>Write one sentence: why does a pure X pass leave Y untouched, and what does Lab 07 do about it?</li>
+</ol>
+<h2>Expected artifacts</h2>
+<ul>
+<li>A file with the five API functions and a clean <code>--impl</code> run (no FAIL)</li>
+<li>The golden tables for <code>examples/tiny_compact.json</code> plus one flip instance of your choice</li>
+<li>One sentence each for prompts 3, 4, 8 and 9</li>
+</ul>
+        </div>
+      </section>
+
+      <section id="quiz">
+        <h2>Quiz</h2>
+        <p>8 quick questions on this lab. Pick an answer for each, then check.</p>
+        <div class="card quiz" id="quiz-root"
+             data-check="Check my answers" data-reset="Reset" data-pass="passed"
+             data-fail="try again" data-true="True" data-false="False"></div>
+        <script type="application/json" id="quiz-data">{"id": "module02-05-compact-1d", "title": "1-D compaction (X pass) check", "passing_score": 0.75, "items": [{"id": "q1", "type": "multiple_choice", "prompt": "On the canonical instance (cells A, B, C + wire W, min_gap 1), the X compaction pass changes the width from…", "choices": ["20 to 14", "20 to 12", "24 to 14", "20 to 20 (nothing changes)"], "answer": 0, "explain": "before_span 20 -> after_span 14 (checker golden on examples/tiny_compact.json). 12 would be three width-4 cells packed with NO gaps; the gap edges (R4) force A-B and B-C to stay at exactly min_gap 1, so 4+1+4+1+4 = 14. 24 is the chip width, not the layout span."}, {"id": "q2", "type": "multiple_choice", "prompt": "After the X pass on the canonical instance, the gaps A-B and B-C are…", "choices": ["exactly min_gap = 1 (equality is legal)", "0 (the cells touch)", "4 (unchanged)", "2 (twice min_gap)"], "answer": 0, "explain": "The gap edges [L_B,R_A,1] and [L_C,R_B,1] plus the longest-path positions drive each gap to exactly min_gap: A-B 4 -> 1, B-C 4 -> 1 (rule R10). Equality at exactly min_gap PASSES is_legal (rule R12), so the result is legal. Touching (gap 0) would be illegal: dx==0 && dy==0."}, {"id": "q3", "type": "multiple_choice", "prompt": "On examples/already_compact.json (gaps already at min_gap), running the X pass again gives…", "choices": ["span 14 -> 14, improved = false", "span 14 -> 14, improved = true", "span 14 -> 10, improved = true", "an illegal layout"], "answer": 0, "explain": "Nothing moves: before_span == after_span == 14, and improved = after < before STRICT (rule R9), so equality gives false. The pass is idempotent on an already-compacted layout."}, {"id": "q4", "type": "multiple_choice", "prompt": "On examples/touching.json (A(0,0)-(4,4) and B(4,0)-(8,4) touching), the X pass…", "choices": ["pushes B from x=4 to x=5: the span grows 8 -> 9, improved = false, and legality flips illegal -> legal", "leaves both cells untouched (touching means no constraint)", "shrinks the span 8 -> 4", "overlaps the two cells"], "answer": 0, "explain": "Touching pairs (left.hi <= right.lo) still get the gap edge (rule R4), so the longest path places L_B at R_A + min_gap = 5: B moves 4 -> 5, the gap becomes exactly 1, and the span GROWS 8 -> 9 (improved = false, rule R9: after > before). Before the pass the cells touch (dx==0 && dy==0 -> illegal, rule R12); after, the gap is exactly min_gap -> legal."}, {"id": "q5", "type": "multiple_choice", "prompt": "On examples/no_wire.json (the canonical cells without wire W), the X pass still gives 20 -> 14, but the measured HEIGHT changes from 6 to…", "choices": ["5, because the bbox spans ALL objects and the wire set y1 = 7", "6, the height never changes in an X pass", "7, because the wire is removed", "4, the tallest cell"], "answer": 0, "explain": "Rule R1: the bbox spans ALL objects including wires. With W(4,7)-(16,7) present, bbox.y1 = 7 and height = 7 - 1 = 6; without the wire, bbox.y1 = 6 (cell C's top) and height = 6 - 1 = 5. object_area flips 56 -> 44 and whitespace 184 -> 196. The X span is unchanged (20 -> 14) because the wire does not extend the x bbox here."}, {"id": "q6", "type": "multiple_choice", "prompt": "Hand-feeding the positions {L_A: 0.5, R_A: 2.5} to apply_axis_positions puts cell A on x…", "choices": ["[0, 2] — Python round() is half-even (0.5 -> 0, 2.5 -> 2)", "[1, 3] — rounding is half-up (0.5 -> 1, 2.5 -> 3)", "[0, 3] — the lo rounds down, the hi rounds up", "[1, 2] — both round toward zero"], "answer": 0, "explain": "Rule R8: the rewrite is int(round(pos)) with Python's round-half-EVEN: 0.5 -> 0, 2.5 -> 2, so A lands on x[0, 2]. JS Math.round is half-up (0.5 -> 1, 2.5 -> 3) and would give [1, 3] — the Gate 0 parity trap P4. On integer-valued positions both rules agree, which is why the hand-fed .5 probe is the check that catches the bug."}, {"id": "q7", "type": "true_false", "prompt": "A pure X compaction pass modifies the Y coordinates of the cells it moves.", "answer": false, "explain": "Rule R11: a pure X pass rewrites only x0/x1 — every y0/y1 stays untouched (checker: y_untouched = true on all six instances). The wire W slides in X (4 -> 0, 16 -> 12 on the canonical instance) because wires are kept in x graphs (rule R2), but it stays exempt from is_legal. This is the handoff hook to Lab 07, which runs X then Y."}, {"id": "q8", "type": "multiple_choice", "prompt": "On the canonical instance, the X constraint graph has how many edges, and of which kinds?", "choices": ["10 = 4 size + 2 gap + 4 anchor", "8 = 4 size + 2 gap + 2 anchor", "6 = 3 size + 2 gap + 1 anchor", "12 = 4 size + 4 gap + 4 anchor"], "answer": 0, "explain": "Checker golden: 9 nodes, 10 edges — size [R_A,L_A,4] [R_B,L_B,4] [R_C,L_C,4] [R_W,L_W,12], gap [L_B,R_A,1] [L_C,R_B,1] (wire W projects onto no cell, so no gap edge for W), anchor [L_*,SRC_X,0] x4. The upstream JS GOLDENS.xConstraintMin = 8 is stale (Gate 0 confirmed 10 in both twins)."}]}</script>
+      </section>
+
+      <section id="transcript">
+        <details class="card transcript">
+          <summary>Full narration transcript</summary>
+          <h3>Labels are not cells</h3><p>Lab five placed every constraint node at its longest-path distance from the source. But those were labels on graph nodes, not cells. The cells never moved. This lab rewrites their real coordinates. That rewrite is the compaction pass.</p>
+<h3>The layout we start from</h3><p>Our layout is the tiny chip from Lab two. Three cells, named A, B and C, and one wire, W. A starts at zero, B at eight, and C at sixteen. Wide empty gaps separate the cells. The whole layout starts twenty units wide.</p>
+<h3>Two steps are already done</h3><p>The constraint graph already exists from Lab four. Both earlier steps stay exactly as they are. Nothing about them is rebuilt here. This lab adds the third step.</p>
+<h3>The pass in three steps</h3><p>The compaction pass has three steps. Build the graph. Find the longest path. Rewrite the coordinates. One dimension means one axis. This lab runs the x axis.</p>
+<h3>Rewrite means the cells move</h3><p>Rewrite means the geometry really changes. Each cell slides to the position its label gives. Think of books on a shelf, each sliding to its marked spot. After the rewrite, the labels and the cells agree.</p>
+<h3>Twenty, or smaller?</h3><p>Cell B&#x27;s label says five. B currently starts at eight, and its right edge sits at twelve. Pause and guess: after the rewrite, does the width stay twenty, or does it shrink?</p>
+<h3>It shrinks</h3><p>It shrinks. Watch the cells slide, one by one. Cell A&#x27;s label is zero, so A does not move at all. Its left edge stays at zero. A is already as far left as it can go.</p>
+<h3>One object at a time</h3><p>The pass rewrites the objects in file order. A first, then B, then C, then the wire. File order means the order the objects are listed in. Each object moves exactly once.</p>
+<h3>B slides to five</h3><p>Cell B starts at eight. Its label says five. B slides left by three squares. Its left edge stops at five, and its right edge at nine. B keeps its width of four.</p>
+<h3>C slides to ten</h3><p>Cell C starts at sixteen. Its label says ten. C slides left by six squares. Its left edge stops at ten, and its right edge at fourteen.</p>
+<h3>The wire slides too</h3><p>The wire W slides as well. Its left end moves from four to zero. Its right end moves from sixteen to twelve. W has a label too, so the pass moves it. Three of the four objects actually move.</p>
+<h3>Twenty becomes fourteen</h3><p>Now measure the width again. Before the pass it was twenty. After the pass it is fourteen. Six units of width are gone. The chip around the layout never changed size. The layout&#x27;s right edge moved from twenty to fourteen.</p>
+<h3>Still four, or smaller?</h3><p>The gap between A and B was four squares. Pause and guess: after the pass, is that gap still four, or is it smaller?</p>
+<h3>Exactly the minimum</h3><p>Smaller. Much smaller. Each gap lands exactly on the minimum gap. Our layout&#x27;s minimum gap is one square. Not zero, and not two either.</p>
+<h3>As far left as allowed</h3><p>Why exactly the minimum? Each cell slides left until a rule stops it. Here, the stopping rule is the minimum gap.</p>
+<h3>Gap A B, four to one</h3><p>The gap between A and B was four. It is now exactly one. A ends at four, and B starts at five. The empty space between them shrank by three squares.</p>
+<h3>Gap B C, four to one</h3><p>The gap between B and C was four too. It is now exactly one as well. B ends at nine, and C starts at ten. That gap shrank by three squares too.</p>
+<h3>Still legal</h3><p>The layout was legal before the pass. It must stay legal after. Lab three&#x27;s spacing check allows a gap exactly at the minimum. Both cell gaps sit exactly there, so the layout is still legal.</p>
+<h3>The improved flag</h3><p>The pass also reports a flag called improved. It is true only when the after span is strictly smaller than the before span. Our pass shrank the layout, so the flag is true. The lab readout and the checker both print this flag.</p>
+<h3>Already compact?</h3><p>On our layout, improved is true. Pause and guess: if the layout were already compact, would improved still be true?</p>
+<h3>No, fourteen stays fourteen</h3><p>No. An already compact layout keeps its width. Fourteen stays fourteen. Nothing can move any closer, so improved is false. The pass ran, but it had nothing to do. The examples folder has this instance, already compact.</p>
+<h3>The pass can even grow</h3><p>The pass can even make a layout wider. Another example instance has two cells that touch. The rules push them apart to the minimum gap. A span of eight grows to nine. Growing is rare, but it can happen.</p>
+<h3>Labels between squares</h3><p>Labels do not always land on a square. A longest path can end between two squares. The rewrite must round each position to a whole square. Otherwise cells would sit between squares.</p>
+<h3>Half rounds to even</h3><p>The rounding rule is half to even. Two point five rounds to two. Four point five rounds to four. Every implementation must round the same way.</p>
+<h3>Same layout, same result</h3><p>The pass is also deterministic. The same layout always gives the same result. There is no randomness anywhere in the pass. Run it twice and nothing changes. You can replay it as often as you like.</p>
+<h3>A bigger minimum gap</h3><p>The minimum gap changes the answer too. A third example sets the minimum gap to three. Each gap then lands on three. The width drops only to eighteen, not fourteen. The same cells face a stricter rule. A larger minimum gap means less shrinking.</p>
+<h3>Did any height change?</h3><p>Every cell slid to the left. Pause and guess: did any cell&#x27;s height change?</p>
+<h3>No height changes</h3><p>No height changes. A pure x pass never rewrites a y coordinate. Every cell keeps its exact height on the chip.</p>
+<h3>Every y value stays</h3><p>A still starts at height two. B still starts at height two. C still starts at height one. The wire stays at height seven. Not one y value moved during the whole pass.</p>
+<h3>Narrower, just as tall</h3><p>The layout is narrower, but just as tall. Its width dropped to fourteen. Its height is still six. The pass made the layout tighter, not flatter.</p>
+<h3>Remember</h3><p>Remember the pass: build the graph, find the longest path, rewrite the coordinates. The width dropped from twenty to fourteen. The gaps landed exactly on one. Improved is true only when the span strictly shrinks. And a pure x pass never touches a y coordinate.</p>
+<h3>Your turn</h3><p>In the browser lab, run the x pass and watch the width counter drop to fourteen. Step through the replay and watch each cell slide. In Python, run the checker on the tiny instance. It prints the same twenty to fourteen, and improved true. Then open the example instances and watch the flag change.</p>
+<h3>One axis done</h3><p>One axis is compact now. The y axis is untouched, so the layout is narrower but just as tall. The next lab runs x then y, and reports the final width and height. That remaining axis is the next lab&#x27;s job.</p>
+<h3>A second pass?</h3><p>The width is fourteen, and every gap sits at one. Think about what the rules still allow. Pause and guess: would a second x pass shrink the width below fourteen?</p>
+        </details>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">Lab 06 of the Layout compaction for EDA course, from the <a href="https://github.com/yongfu-li/eda-learning">EDA Algorithms Platform</a> (CC BY 4.0). Review build, not yet merged into the course repository.</div>
+  </footer>
+  <script>
+// EN | FR | 中文: each link already points at the same page in the other language (the URL language
+// segment changes on navigation); keep the reader's #hash, and the theme survives because it lives
+// in localStorage["site-theme"] and every page applies it on load.
+document.querySelectorAll("nav.langs a[data-lang]").forEach((a) =>
+  a.addEventListener("click", () => { a.href = a.dataset.base + location.hash; })
+);
+</script>
+
+  <script>
+// Light/Dark theme: persisted in localStorage ("site-theme") and synced live into the same-origin
+// lesson player, the lesson pages and the lab via the "storage" event (they carry the same bootstrap).
+(function () {
+  var KEY = "site-theme", root = document.documentElement, btn = document.getElementById("theme-toggle");
+  function sysDark() { return window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches; }
+  function apply(t) {
+    root.dataset.theme = t;
+    if (btn) btn.textContent = t === "dark" ? btn.dataset.light : btn.dataset.dark;
+  }
+  var t = null; try { t = localStorage.getItem(KEY); } catch (e) {}
+  apply(t === "dark" || t === "light" ? t : (sysDark() ? "dark" : "light"));
+  if (btn) btn.addEventListener("click", function () {
+    var next = root.dataset.theme === "dark" ? "light" : "dark";
+    try { localStorage.setItem(KEY, next); } catch (e) {}
+    apply(next);   // the storage event flips the iframes; this page flips here
+  });
+  window.addEventListener("storage", function (e) {
+    if (e.key !== KEY) return;
+    var v = e.newValue;
+    apply(v === "dark" || v === "light" ? v : (sysDark() ? "dark" : "light"));
+  });
+})();
+</script>
+
+  <script src="quiz.js"></script>
+</body>
+</html>

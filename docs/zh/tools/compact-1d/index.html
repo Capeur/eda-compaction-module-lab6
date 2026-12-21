@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>一维紧凑化（X 方向）— EDA Algorithms Platform</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../../assets/tools-shared.css">
+  <link rel="stylesheet" href="../../assets/clustering-lab.css">
+<script>
+try { var __t = localStorage.getItem("site-theme"); if (__t === "dark" || __t === "light") document.documentElement.dataset.theme = __t; } catch (e) {}
+window.addEventListener("storage", function (e) { if (e.key === "site-theme") document.documentElement.dataset.theme = (e.newValue === "dark" || e.newValue === "light") ? e.newValue : ""; });
+</script>
+<style>
+:root[data-theme="dark"] { color-scheme: dark; --bg: #12100c; --surface: #1b1915; --surface2: #26231d;
+  --ink: #ece7dc; --muted: #a8a294; --line: #37332b; --accent: #4ec3ae; --accent-hover: #6fd4c1;
+  --ok: #5fce93; --err: #ef8f8f; --warn: #e8c36a; --signal: #e8c36a;
+  --ok-bg: #0f2318; --err-bg: #2c1515; --warn-bg: #2a2313; }
+html[data-theme="dark"] body { background: var(--bg); color: var(--ink); }
+html[data-theme="dark"] .site-header, html[data-theme="dark"] .site-footer { background: var(--surface); border-color: var(--line); color: var(--muted); }
+html[data-theme="dark"] .panel, html[data-theme="dark"] .card, html[data-theme="dark"] .challenge { background: var(--surface); border-color: var(--line); }
+html[data-theme="dark"] .panel-head { background: var(--surface2); border-color: var(--line); }
+html[data-theme="dark"] .btn { background: var(--surface2); border-color: var(--line); color: var(--ink); }
+html[data-theme="dark"] .btn-primary { background: var(--accent); border-color: var(--accent); color: #12100c; }
+html[data-theme="dark"] input, html[data-theme="dark"] select { background: var(--surface2); border-color: var(--line); color: var(--ink); }
+html[data-theme="dark"] canvas { background: var(--surface); }
+</style>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <p class="brand"><a href="../../index.html">EDA 版图紧凑化 · 第06实验</a></p>
+      <nav class="site-nav" aria-label="Site">
+        <a href="../../index.html">第06实验首页</a>
+        <a href="../../index.html#lessons">动画课</a>
+      </nav>
+      <div class="lab-controls">
+        <nav class="langs" aria-label="语言">
+          <a href="../../../tools/compact-1d/index.html" data-lang="en" data-base="../../../tools/compact-1d/index.html" hreflang="en" lang="en">EN</a>
+          <a href="../../../fr/tools/compact-1d/index.html" data-lang="fr" data-base="../../../fr/tools/compact-1d/index.html" hreflang="fr" lang="fr">FR</a>
+          <a href="index.html" data-lang="zh" data-base="index.html" hreflang="zh" lang="zh" class="on" aria-current="true">中文</a>
+        </nav>
+        <button type="button" id="theme-toggle" class="theme-toggle" data-dark="深色" data-light="浅色" aria-label="切换浅色 / 深色主题" title="浅色 / 深色主题（会记住；也应用于动画课和实验）">深色</button>
+      </div>
+    </div>
+  </header>
+  <main id="main">
+    <div class="eyebrow">交互工具</div>
+    <section class="hero">
+      <h1>一维紧凑化（X 方向）</h1>
+      <p class="lead">亲手重建一维 X 紧凑化过程：沿 X 方向滑动单元和导线，使跨度从 20 降到 14，同时每个间距恰好保持在 min_gap 上——共九个挑战，在你自己构建之前，加载时、预设或学习揭示都不会让任何挑战通过。</p>
+    </section>
+    <div id="lab-root"></div>
+  </main>
+  <footer class="site-footer">第06实验 · 一维紧凑化（X 方向）——属于 <a href="https://github.com/yongfu-li/eda-learning">EDA Algorithms Platform</a> 的版图紧凑化课程（CC BY 4.0）。</footer>
+  <script type="module" src="compact-1d.js"></script>
+<script>
+// EN | FR | 中文: each link already points at the same page in the other language (the URL language
+// segment changes on navigation); keep the reader's #hash, and the theme survives because it lives
+// in localStorage["site-theme"] and every page applies it on load.
+document.querySelectorAll("nav.langs a[data-lang]").forEach((a) =>
+  a.addEventListener("click", () => { a.href = a.dataset.base + location.hash; })
+);
+</script>
+<script>
+// Light/Dark theme: persisted in localStorage ("site-theme") and synced live into the same-origin
+// lesson player, the lesson pages and the lab via the "storage" event (they carry the same bootstrap).
+(function () {
+  var KEY = "site-theme", root = document.documentElement, btn = document.getElementById("theme-toggle");
+  function sysDark() { return window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches; }
+  function apply(t) {
+    root.dataset.theme = t;
+    if (btn) btn.textContent = t === "dark" ? btn.dataset.light : btn.dataset.dark;
+  }
+  var t = null; try { t = localStorage.getItem(KEY); } catch (e) {}
+  apply(t === "dark" || t === "light" ? t : (sysDark() ? "dark" : "light"));
+  if (btn) btn.addEventListener("click", function () {
+    var next = root.dataset.theme === "dark" ? "light" : "dark";
+    try { localStorage.setItem(KEY, next); } catch (e) {}
+    apply(next);   // the storage event flips the iframes; this page flips here
+  });
+  window.addEventListener("storage", function (e) {
+    if (e.key !== KEY) return;
+    var v = e.newValue;
+    apply(v === "dark" || v === "light" ? v : (sysDark() ? "dark" : "light"));
+  });
+})();
+</script>
+</body>
+</html>

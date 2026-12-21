@@ -1,0 +1,105 @@
+{
+  "id": "module02-05-compact-1d",
+  "title": "Vérification du compactage 1-D (passe X)",
+  "passing_score": 0.75,
+  "items": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "prompt": "Sur l'instance canonique (cellules A, B, C + fil W, min_gap 1), la passe de compactage X fait passer la largeur de…",
+      "choices": [
+        "20 à 14",
+        "20 à 12",
+        "24 à 14",
+        "20 à 20 (rien ne change)"
+      ],
+      "answer": 0,
+      "explain": "before_span 20 -> after_span 14 (référence du vérificateur sur examples/tiny_compact.json). 12 serait trois cellules de largeur 4 empilées avec AUCUN écart ; les arêtes d'écart (R4) obligent A-B et B-C à rester exactement à min_gap 1, donc 4+1+4+1+4 = 14. 24 est la largeur de la puce, pas l'envergure de la disposition."
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "prompt": "Après la passe X sur l'instance canonique, les écarts A-B et B-C sont…",
+      "choices": [
+        "exactement min_gap = 1 (l'égalité est légale)",
+        "0 (les cellules se touchent)",
+        "4 (inchangé)",
+        "2 (deux fois min_gap)"
+      ],
+      "answer": 0,
+      "explain": "Les arêtes d'écart [L_B,R_A,1] et [L_C,R_B,1], avec les positions de plus long chemin, amènent chaque écart exactement à min_gap : A-B 4 -> 1, B-C 4 -> 1 (règle R10). L'égalité à exactement min_gap PASSE is_legal (règle R12), donc le résultat est légal. Se toucher (écart 0) serait illégal : dx==0 && dy==0."
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "prompt": "Sur examples/already_compact.json (écarts déjà à min_gap), relancer la passe X donne…",
+      "choices": [
+        "envergure 14 -> 14, improved = false",
+        "envergure 14 -> 14, improved = true",
+        "envergure 14 -> 10, improved = true",
+        "une disposition illégale"
+      ],
+      "answer": 0,
+      "explain": "Rien ne bouge : before_span == after_span == 14, et improved = after < before STRICT (règle R9), donc l'égalité donne false. La passe est idempotente sur une disposition déjà compactée."
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "prompt": "Sur examples/touching.json (A(0,0)-(4,4) et B(4,0)-(8,4) qui se touchent), la passe X…",
+      "choices": [
+        "pousse B de x=4 à x=5 : l'envergure croît 8 -> 9, improved = false, et la légalité bascule illegal -> legal",
+        "laisse les deux cellules intactes (se toucher signifie aucune contrainte)",
+        "réduit l'envergure 8 -> 4",
+        "fait chevaucher les deux cellules"
+      ],
+      "answer": 0,
+      "explain": "Les paires qui se touchent (left.hi <= right.lo) reçoivent quand même l'arête d'écart (règle R4), donc le plus long chemin place L_B à R_A + min_gap = 5 : B bouge de 4 -> 5, l'écart devient exactement 1, et l'envergure CROÎT 8 -> 9 (improved = false, règle R9 : after > before). Avant la passe les cellules se touchent (dx==0 && dy==0 -> illegal, règle R12) ; après, l'écart est exactement min_gap -> legal."
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "prompt": "Sur examples/no_wire.json (les cellules canoniques sans le fil W), la passe X donne toujours 20 -> 14, mais la HAUTEUR mesurée passe de 6 à…",
+      "choices": [
+        "5, car la bbox couvre TOUS les objets et le fil fixait y1 = 7",
+        "6, la hauteur ne change jamais dans une passe X",
+        "7, car le fil est retiré",
+        "4, la cellule la plus haute"
+      ],
+      "answer": 0,
+      "explain": "Règle R1 : la bbox couvre TOUS les objets, fils compris. Avec W(4,7)-(16,7) présent, bbox.y1 = 7 et height = 7 - 1 = 6 ; sans le fil, bbox.y1 = 6 (le haut de la cellule C) et height = 6 - 1 = 5. object_area bascule 56 -> 44 et whitespace 184 -> 196. L'envergure X est inchangée (20 -> 14) car le fil n'étend pas la bbox x ici."
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "prompt": "En fournissant à la main les positions {L_A: 0.5, R_A: 2.5} à apply_axis_positions, la cellule A se retrouve sur x…",
+      "choices": [
+        "[0, 2] — le round() de Python est half-even (0.5 -> 0, 2.5 -> 2)",
+        "[1, 3] — l'arrondi est half-up (0.5 -> 1, 2.5 -> 3)",
+        "[0, 3] — le lo s'arrondit vers le bas, le hi vers le haut",
+        "[1, 2] — les deux s'arrondissent vers zéro"
+      ],
+      "answer": 0,
+      "explain": "Règle R8 : la réécriture est int(round(pos)) avec le round-half-EVEN de Python : 0.5 -> 0, 2.5 -> 2, donc A atterrit sur x[0, 2]. Le Math.round de JS est half-up (0.5 -> 1, 2.5 -> 3) et donnerait [1, 3] — le piège de parité Gate 0 P4. Sur des positions à valeurs entières les deux règles sont d'accord, c'est pourquoi la sonde .5 fournie à la main est le contrôle qui détecte le bug."
+    },
+    {
+      "id": "q7",
+      "type": "true_false",
+      "prompt": "Une passe de compactage X pure modifie les coordonnées Y des cellules qu'elle déplace.",
+      "answer": false,
+      "explain": "Règle R11 : une passe X pure ne réécrit que x0/x1 — chaque y0/y1 reste intact (vérificateur : y_untouched = true sur les six instances). Le fil W glisse en X (4 -> 0, 16 -> 12 sur l'instance canonique) car les fils sont conservés dans les graphes x (règle R2), mais il reste exempté de is_legal. C'est le point de passation au Lab 07, qui exécute X puis Y."
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "prompt": "Sur l'instance canonique, le graphe de contraintes X a combien d'arêtes, et de quels types ?",
+      "choices": [
+        "10 = 4 taille + 2 écart + 4 ancre",
+        "8 = 4 taille + 2 écart + 2 ancre",
+        "6 = 3 taille + 2 écart + 1 ancre",
+        "12 = 4 taille + 4 écart + 4 ancre"
+      ],
+      "answer": 0,
+      "explain": "Référence du vérificateur : 9 nœuds, 10 arêtes — taille [R_A,L_A,4] [R_B,L_B,4] [R_C,L_C,4] [R_W,L_W,12], écart [L_B,R_A,1] [L_C,R_B,1] (le fil W ne se projette sur aucune cellule, donc pas d'arête d'écart pour W), ancre [L_*,SRC_X,0] x4. Le GOLDENS.xConstraintMin = 8 du JS en amont est obsolète (Gate 0 a confirmé 10 dans les deux jumeaux)."
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "name": "touching",
+  "chip": {"x0": 0, "y0": 0, "x1": 24, "y1": 10},
+  "min_gap": 1,
+  "objects": [
+    {"id": "A", "x0": 0, "y0": 0, "x1": 4, "y1": 4, "kind": "cell"},
+    {"id": "B", "x0": 4, "y0": 0, "x1": 8, "y1": 4, "kind": "cell"}
+  ],
+  "notes": "A and B TOUCH (A.x1 == B.x0 == 4, gap 0). Touching pairs still get a gap edge (rule R4: left.hi <= right.lo), so the pass pushes B right to exactly min_gap=1: B moves 4->5, the span GROWS 8 -> 9 and improved is FALSE (after > before). Flips the ideas that touching means no constraint and that compaction always shrinks."
+}

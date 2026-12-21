@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lab 06 — Compactage 1-D (passe X) · Compactage de layout pour l'EDA</title>
+  <meta name="description" content="Lab 06 du cours Compactage de layout pour l'EDA : la passe de compactage 1-D en X sur une petite puce, racontée en cinq courtes leçons animées, avec un lab interactif dans le navigateur, un vérificateur Python et un quiz.">
+  <link rel="alternate" hreflang="en" href="../index.html">
+  <link rel="alternate" hreflang="fr" href="../fr/index.html">
+  <link rel="alternate" hreflang="zh" href="../zh/index.html">
+  <script>
+try { var __t = localStorage.getItem("site-theme"); if (__t === "dark" || __t === "light") document.documentElement.dataset.theme = __t; } catch (e) {}
+window.addEventListener("storage", function (e) { if (e.key === "site-theme") document.documentElement.dataset.theme = (e.newValue === "dark" || e.newValue === "light") ? e.newValue : ""; });
+</script>
+
+  <link rel="preload" href="../fonts/source-sans-3-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../page.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <span class="crumb">Compactage de layout pour l'EDA · <strong>Lab 06</strong></span>
+      <nav class="toc" aria-label="Sur cette page">
+        <a href="#lessons">Leçons</a>
+        <a href="#lab">Lab interactif</a>
+        <a href="#implement">Implémentation</a>
+        <a href="#quiz">Quiz</a>
+        <a href="#transcript">Transcription</a>
+      </nav>
+      <div class="controls">
+        <nav class="langs" aria-label="Langue">
+          <a href="../index.html" data-lang="en" data-base="../index.html" hreflang="en" lang="en">EN</a>
+          <a href="index.html" data-lang="fr" data-base="index.html" hreflang="fr" lang="fr" class="on" aria-current="true">FR</a>
+          <a href="../zh/index.html" data-lang="zh" data-base="../zh/index.html" hreflang="zh" lang="zh">中文</a>
+        </nav>
+        <button type="button" id="theme-toggle" class="theme-toggle" data-dark="Sombre" data-light="Clair" aria-label="Changer de thème clair / sombre" title="Thème clair / sombre (mémorisé ; s&#x27;applique aussi aux leçons et au lab)">Sombre</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <div class="hero">
+        <p class="eyebrow">Lab 06 · Compactage 1-D</p>
+        <h1>Compactage 1-D (passe X)</h1>
+        <p class="lead">Trois cellules et un fil sont posés sur une petite puce, avec de larges vides entre elles. La passe de compactage construit le graphe de contraintes, trouve le plus long chemin, et réécrit les vraies coordonnées X : le layout passe de vingt unités de large à quatorze, chaque écart atterrit exactement sur l'écart minimum, et aucune coordonnée Y ne bouge. Ce lab raconte la passe pas à pas, puis vous laisse la reconstruire vous-même dans le navigateur.</p>
+      </div>
+    </div>
+
+    <section id="lessons">
+    <div class="wrap wrap-wide">
+      <div class="card lessons-head">
+        <h2>Leçons animées</h2>
+        <p>Cinq courtes leçons, dessinées en direct dans le navigateur et racontées par une voix. La suivante démarre toute seule ; faites une pause et devinez quand une question apparaît. La voix suit la langue de cette page, et le menu des sous-titres sous chaque leçon propose aussi les autres langues et le chinois.</p>
+      </div>
+      <div class="card lessons-card">
+        <iframe class="lesson-player" src="lessons/index.html" title="Leçon animée" allow="autoplay" style="width:100%;border:0;min-height:700px"></iframe>
+      </div>
+      <script>
+addEventListener("message", (e) => { const f = document.querySelector(".lesson-player");
+  if (f && e.source === f.contentWindow && e.data && e.data.lessonPlayer && e.data.ev === "height") f.style.height = e.data.h + 16 + "px"; });
+      </script>
+    </div>
+  </section>
+
+    <div class="wrap">
+      <section id="lab">
+        <h2>Lab interactif</h2>
+        <div class="card">
+          <p>Reconstruisez la passe et jouez avec, directement dans le navigateur :</p>
+          <ul class="lab-items">
+            <li>Faites glisser les cellules et le fil le long de X vous-même, ou appuyez sur Run Compact X, et regardez le compteur d&#x27;envergure descendre de 20 à 14 avec le badge improved en direct.</li>
+<li>Neuf défis, de l&#x27;initiation à l&#x27;approfondissement, vérifient ce que vous avez construit — rien ne passe au chargement, depuis un préréglage ou depuis la révélation d&#x27;étude.</li>
+<li>Parcourez le pas-à-pas Compact-X objet par objet (A, B, C, puis le fil W) et regardez les envergures préfixes : 20, 20, 20, 16, 14.</li>
+<li>Essayez le curseur de compromis min_gap : à g=3 la passe n&#x27;atteint que 18, à g=4 elle égalise le départ, à g=5 le départ gagne.</li>
+<li>Épinglez un objet pour le garder fixe (zone interdite hachurée), et regardez la superposition de réduction des écarts et l&#x27;indicateur Y intact.</li>
+          </ul>
+          <p>Chaque attente est dérivée du JSON de l'instance à l'exécution — aucune constante n'est vérifiée, et modifier après un lancement de méthode annule les nombres de ce lancement.</p>
+          <div class="btns"><a class="btn primary" href="tools/compact-1d/index.html">Ouvrir le lab</a></div>
+        </div>
+      </section>
+
+      <section id="implement">
+        <h2>Implémentation (parcours A)</h2>
+        <p>Écrivez vous-même <code>layout_stats</code>, <code>apply_axis_positions</code>, <code>compact_1d</code>, <code>gap_between</code> et <code>is_legal</code>, à partir des règles écrites R1–R13, et vérifiez-les avec les résultats de référence. Les commandes ci-dessous se lancent dans le <a href="https://github.com/yongfu-li/eda-learning">dépôt du cours</a>, depuis <code>courses/learn_compaction/module02-05-compact-1d/</code>.</p>
+        <div class="files">
+          <a href="../examples/tiny_compact.json" download><code>tiny_compact.json</code><small>L&#x27;instance canonique : puce 24×10, min_gap 1, cellules A/B/C et fil W</small></a>
+<a href="../examples/compact_1d_check.py" download><code>compact_1d_check.py</code><small>Vérificateur de référence ; --impl contrôle votre code, --vs-node compare avec JavaScript, --json émet le fichier de rejeu</small></a>
+<a href="../examples/compact_node.mjs" download><code>compact_node.mjs</code><small>Les mêmes règles en JavaScript (utilisé par --vs-node)</small></a>
+<a href="../examples/already_compact.json" download><code>already_compact.json</code><small>Écarts déjà au min_gap : 14 → 14, improved false</small></a>
+<a href="../examples/touching.json" download><code>touching.json</code><small>Cellules qui se touchent : la passe les écarte, l&#x27;envergure grandit de 8 → 9</small></a>
+<a href="../examples/no_wire.json" download><code>no_wire.json</code><small>Sans fil : hauteur 6 → 5, object_area 56 → 44</small></a>
+<a href="../examples/min_gap3.json" download><code>min_gap3.json</code><small>min_gap 3 : les écarts atterrissent sur 3, largeur 20 → 18</small></a>
+<a href="../examples/two_rows.json" download><code>two_rows.json</code><small>Deux rangées en y compactées indépendamment : 16 → 9</small></a>
+        </div>
+        <div class="card md">
+          <h1>Exemples — compactage 1-D (passe X)</h1>
+<p>Piste A (implémentation). L'instance canonique est <code>examples/tiny_compact.json</code> (puce 24×10, min_gap 1, cellules
+A(0,2)-(4,5) B(8,2)-(12,5) C(16,1)-(20,6) + fil W(4,7)-(16,7) sur M1). La clé de réponse est
+<code>examples/compact_1d_check.py</code> ; <strong>chaque nombre ci-dessous a été imprimé par ce vérificateur</strong>
+(<code>python3 examples/compact_1d_check.py --show</code>, <code>--json</code>). Lancez-le depuis ce dossier de module ; il n'a besoin que de
+la bibliothèque standard Python (<code>--vs-node</code> nécessite aussi <code>node</code>). La passe est <strong>entièrement déterministe</strong> — aucun
+PRNG nulle part — donc Python et JavaScript sont d'accord bit pour bit sur chaque instance et sonde (<code>--vs-node</code> exécute
+<code>examples/compact_node.mjs</code>, un portage JS fidèle des règles écrites, et compare en profondeur les deux sorties).</p>
+<p>Périmètre (limite du Lab 06, X uniquement) : la passe de compactage 1-D sur l'<strong>axe X dans son ensemble</strong> — construire
+graphe → positions de plus long chemin → <strong>réécrire les vraies coordonnées X</strong> → envergure avant/après → drapeau
+<code>improved</code> → écarts à exactement min_gap → Y intact → légalité préservée. La construction du graphe (Lab 04) et la
+relaxation de plus long chemin (Lab 05) sont des prérequis, référencés en une phrase chacun, non réenseignés ici.</p>
+<h2>Objectif</h2>
+<p>Exécutez une passe de compactage X sur une disposition et rapportez ce qui a changé : la largeur chute <strong>20 → 14</strong> sur
+l'instance canonique, les écarts A–B et B–C rétrécissent <strong>4 → exactement min_gap 1</strong>, chaque coordonnée Y reste
+intacte, le fil W glisse en X mais reste exempté de légalité, et le résultat est toujours légal.</p>
+<h2>Définitions (les règles, écrites exactement — R1…R13 dans la docstring du vérificateur)</h2>
+<ul>
+<li><strong>R1 bbox/span sur TOUS les objets</strong> (cellules ET fils) : <code>width</code>/<code>height</code> = envergure de la bbox ; un fil de
+  hauteur nulle compte pour une hauteur 1 dans <code>object_area</code> ; <code>whitespace</code> = chip_area − object_area. Canonique :
+  width <strong>20</strong>, height <strong>6</strong>, bbox.y1 <strong>7</strong>, object_area <strong>56</strong>, whitespace <strong>184</strong>.</li>
+<li><strong>R2 nœuds du graphe</strong> : <code>L_&lt;id&gt;</code>/<code>R_&lt;id&gt;</code> par objet sur x ; les fils sont conservés dans le graphe <strong>uniquement</strong>
+  sur x.</li>
+<li><strong>R3 arêtes de taille</strong> : une par objet <code>(hi, lo, size)</code>, taille convertie en int et bornée ≥ 1.</li>
+<li><strong>R4 arêtes d'écart</strong> : uniquement entre paires dont les projections <strong>se chevauchent strictement</strong> sur l'axe
+  orthogonal ; objets triés par lo (stable) ; au <strong>premier</strong> objet droit dont la projection se chevauche, émettre
+  l'arête (les paires qui se touchent — <code>left.hi &lt;= right.lo</code> — la reçoivent aussi), puis <strong>break</strong>
+  (first-overlap-only, R13).</li>
+<li><strong>R5 ancre de puce</strong> : <code>SRC_X</code> + arêtes de poids 0 depuis chaque nœud lo, <strong>uniquement</strong> lorsque la disposition a
+  une puce.</li>
+<li><strong>R6 conversions int</strong> : intervalles, tailles, poids sont tronqués par <code>int()</code> ; contrat d'instance : coordonnées
+  entières.</li>
+<li><strong>R7 plus long chemin</strong> : relaxation avec epsilon 1e-12, plafond <code>len(edges)+len(nodes)+1</code>, <code>SRC_*</code> forcé à 0 à la
+  fin, les nœuds inaccessibles restent à 0 ; l'ordre des arêtes ne change pas le résultat.</li>
+<li><strong>R8 réécriture des coordonnées (la règle possédée, critique pour la parité)</strong> : <code>int(round(pos))</code> — le round() de
+  Python est <strong>half-even</strong> (0.5→0, 2.5→2, 4.5→4, −0.5→0, −2.5→−2), <strong>pas</strong> le <code>Math.round</code> de JS half-up. Seul
+  l'axe choisi est réécrit ; la disposition d'entrée n'est jamais modifiée.</li>
+<li><strong>R9 envergure avant/après + improved</strong> : envergure sur la bbox de TOUS les objets ; <code>improved</code> = <strong>strict</strong>
+  <code>after &lt; before</code> — l'égalité donne False, et une passe qui <em>agrandit</em> la disposition donne aussi False.</li>
+<li><strong>R10 écarts après la passe</strong> : les paires contraintes atterrissent à <strong>exactement</strong> min_gap ; l'égalité est légale
+  (R12). <code>gap_between(layout, a, b, axis)</code> = <code>max(0, max(b.lo − a.hi, a.lo − b.hi))</code>.</li>
+<li><strong>R11 Y intact</strong> : une passe X pure ne modifie jamais y0/y1 ; le fil glisse en X mais reste exempté.</li>
+<li><strong>R12 is_legal</strong> : par paires sur les rects non-fils ; illégal en cas de chevauchement (<code>dx==0 &amp;&amp; dy==0</code>) ou
+  <code>0 &lt; gap &lt; min_gap</code> sur un axe avec l'autre qui se touche ; <strong>l'égalité à exactement min_gap passe</strong> ; le
+  quasi-échec diagonal (<code>0&lt;dx&lt;gap</code> ET <code>0&lt;dy&lt;gap</code>) n'est <strong>pas</strong> détecté (angle mort partagé, le Lab 03 possède la
+  règle) ; gap par défaut = <code>layout["min_gap"]</code>.</li>
+<li><strong>R13 particularité du break first-overlap-only</strong> : un objet gauche dont le premier voisin droit à projection
+  chevauchante le chevauche sur l'axe n'émet aucune arête et saute les candidats suivants — sur de telles entrées la
+  passe peut produire des dispositions <strong>illegal</strong> dans les deux jumeaux (sonde <code>quirk_b</code>). Conservé identique dans
+  les deux jumeaux ; le Lab 04 possède la construction du graphe ; les instances du vérificateur évitent de telles
+  entrées.</li>
+</ul>
+<h2>API (ce que <code>--impl</code> cherche)</h2>
+<p><code>data</code>/<code>layout</code> est le dict d'instance chargé depuis un fichier <code>examples/*.json</code>. Mêmes signatures que
+<code>common/solvers.py</code> lorsqu'elles existent. Les fonctions que vous n'avez pas encore écrites sont rapportées comme
+SKIP ; ne modifiez jamais la disposition qui vous est donnée (<code>compact_1d</code> et <code>apply_axis_positions</code> travaillent sur
+une copie). Votre <code>compact_1d</code> peut importer les prérequis <code>build_constraint_graph</code> / <code>longest_path_compact</code> depuis
+<code>common/solvers.py</code> (Labs 04/05) — le vérificateur met <code>common/</code> sur <code>sys.path</code> lorsqu'il existe.</p>
+<pre><code class="language-python">def layout_stats(data)                        -&gt; {&quot;bbox&quot;, &quot;width&quot;, &quot;height&quot;, &quot;chip_width&quot;,
+                                                  &quot;chip_height&quot;, &quot;object_area&quot;, &quot;whitespace&quot;,
+                                                  &quot;object_count&quot;}          # R1: ALL objects
+def apply_axis_positions(layout, axis, pos)    -&gt; NEW layout dict           # R8: half-even rewrite
+def compact_1d(layout, axis=&quot;x&quot;)              -&gt; {&quot;layout&quot;, &quot;axis&quot;, &quot;graph&quot;, &quot;positions&quot;,
+                                                  &quot;constraint_count&quot;, &quot;before_span&quot;,
+                                                  &quot;after_span&quot;, &quot;improved&quot;}  # the whole pass
+def gap_between(layout, a_id, b_id, axis=&quot;x&quot;)  -&gt; int                       # R10
+def is_legal(layout, min_gap=None)            -&gt; bool                      # R12
+</code></pre>
+<h2>Pseudocode</h2>
+<pre><code class="language-text">INPUT:  layout (chip, min_gap, objects), axis = &quot;x&quot;
+before  = layout_stats(layout)                     # R1: bbox over ALL objects
+graph   = build_constraint_graph(layout, &quot;x&quot;)      # R2-R5 (Lab 04 prerequisite)
+pos     = longest_path_compact(graph)              # R7 (Lab 05 prerequisite)
+after   = apply_axis_positions(layout, &quot;x&quot;, pos)   # R8: int(round()) HALF-EVEN, X only (R11)
+stats   = layout_stats(after)
+OUTPUT: before_span = before.width, after_span = stats.width,
+        improved = after_span &lt; before_span STRICT (R9),
+        gaps of constrained pairs = exactly min_gap (R10), is_legal(after) (R12)
+</code></pre>
+<h2>Référence 1 — l'instance canonique (<code>examples/tiny_compact.json</code>)</h2>
+<table>
+<thead>
+<tr>
+<th>quantité</th>
+<th>valeur</th>
+<th>pourquoi c'est important</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stats R1</td>
+<td>bbox {x0 0, y0 1, x1 20, y1 7}, width <strong>20</strong>, height <strong>6</strong>, object_area <strong>56</strong>, whitespace <strong>184</strong>, count <strong>4</strong></td>
+<td>la bbox couvre TOUS les objets — le fil fixe y1 = 7</td>
+</tr>
+<tr>
+<td>Graphe x R2–R5</td>
+<td><strong>9 nœuds</strong>, <strong>10 arêtes</strong> = 4 taille + 2 écart + 4 ancre</td>
+<td><code>GOLDENS.xConstraintMin = 8</code> en amont est obsolète ; le vrai compte est 10</td>
+</tr>
+<tr>
+<td>Arêtes ordonnées</td>
+<td><code>[R_A,L_A,4] [R_B,L_B,4] [R_C,L_C,4] [R_W,L_W,12]</code> · <code>[L_B,R_A,1] [L_C,R_B,1]</code> · <code>[L_A,SRC_X,0] [L_B,SRC_X,0] [L_C,SRC_X,0] [L_W,SRC_X,0]</code></td>
+<td>le fil W a une arête de taille (12) et une ancre ; W ne se projette sur aucune cellule → pas d'arête d'écart pour W</td>
+</tr>
+<tr>
+<td>Plus long chemin x R7</td>
+<td><code>L_A=0 R_A=4 L_B=5 R_B=9 L_C=10 R_C=14 L_W=0 R_W=12 SRC_X=0</code></td>
+<td>étiquettes sur les nœuds du graphe (Lab 05)</td>
+</tr>
+<tr>
+<td>Passe R9</td>
+<td>before_span <strong>20</strong> → after_span <strong>14</strong>, improved <strong>true</strong>, constraint_count <strong>10</strong></td>
+<td>la référence possédée</td>
+</tr>
+<tr>
+<td>Coordonnées après R8</td>
+<td>A(0,2)-(4,5) · B(5,2)-(9,5) · C(10,1)-(14,6) · W(0,7)-(12,7)</td>
+<td>la géométrie bouge réellement (les étiquettes du Lab 05 ne bougeaient pas)</td>
+</tr>
+<tr>
+<td>Écarts R10</td>
+<td>A–B <strong>4 → 1</strong>, B–C <strong>4 → 1</strong></td>
+<td>exactement min_gap, pas moins</td>
+</tr>
+<tr>
+<td>Y intact R11</td>
+<td><strong>true</strong> — chaque y0/y1 inchangé ; W glisse x 4→0, 16→12</td>
+<td>le point de passation au Lab 07</td>
+</tr>
+<tr>
+<td>Légalité R12</td>
+<td>avant <strong>true</strong>, après <strong>true</strong></td>
+<td>l'égalité à min_gap passe</td>
+</tr>
+</tbody>
+</table>
+<h2>Référence 2 — cinq petites instances qui inversent chacune un résultat</h2>
+<table>
+<thead>
+<tr>
+<th>fichier</th>
+<th>ce qui change</th>
+<th>l'inversion (toutes depuis le vérificateur)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>examples/already_compact.json</code></td>
+<td>l'instance canonique <strong>après</strong> sa passe (écarts déjà à min_gap)</td>
+<td>envergure <strong>14 → 14</strong>, improved <strong>false</strong> (<code>&lt;</code> strict, R9) ; les écarts restent 1 → 1 ; même graphe à 10 arêtes</td>
+</tr>
+<tr>
+<td><code>examples/touching.json</code></td>
+<td>A(0,0)-(4,4) et B(4,0)-(8,4) se <strong>touchent</strong> (gap 0)</td>
+<td>les paires qui se touchent reçoivent quand même l'arête d'écart (R4) : 5 arêtes ; la passe pousse B 4→5, gap <strong>0 → 1</strong>, envergure <strong>croît 8 → 9</strong>, improved <strong>false</strong> ; la légalité bascule <strong>illegal → legal</strong> (se toucher est <code>dx==0 &amp;&amp; dy==0</code>)</td>
+</tr>
+<tr>
+<td><code>examples/no_wire.json</code></td>
+<td>les cellules canoniques <strong>sans</strong> le fil W</td>
+<td>la passe X donne encore <strong>20 → 14</strong> improved true, mais la hauteur bascule <strong>6 → 5</strong>, object_area <strong>56 → 44</strong>, whitespace <strong>184 → 196</strong>, graphe <strong>10 → 8 arêtes</strong> (R1 : la bbox inclut les fils)</td>
+</tr>
+<tr>
+<td><code>examples/min_gap3.json</code></td>
+<td>l'instance canonique avec <strong>min_gap 3</strong></td>
+<td>les arêtes d'écart portent un poids <strong>3</strong> ; les écarts <strong>4 → 3</strong> ; after_span <strong>18</strong> (4+3+4+3+4), pas 14 — la largeur compactée est dérivée du JSON, pas d'une constante</td>
+</tr>
+<tr>
+<td><code>examples/two_rows.json</code></td>
+<td>quatre cellules en <strong>deux rangées y qui ne se chevauchent pas</strong> (y 0–3 et y 5–8)</td>
+<td>arêtes d'écart uniquement dans les rangées (A→B, C→D), <strong>aucune arête inter-rangées</strong> (R4 chevauchement strict de projection) ; chaque rangée se compacte indépendamment jusqu'à x 0..9 ; envergure <strong>16 → 9</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Exécutez l'un d'eux avec <code>python3 examples/compact_1d_check.py --instance examples/touching.json --show</code>.</p>
+<h2>Sondes (règles figées par le vérificateur)</h2>
+<ul>
+<li><strong>Arrondi R8</strong> : <code>int(round(v))</code> pour <code>[0.5, 1.5, 2.5, 3.5, 4.5, 10.5, −0.5, −2.5]</code> →
+  <strong>[0, 2, 2, 4, 4, 10, 0, −2]</strong> (half-even). Positions fournies à la main <code>{L_A: 0.5, R_A: 2.5, L_B: 3.5,
+  R_B: 4.5}</code> → A x<strong>[0, 2]</strong>, B x<strong>[4, 4]</strong> — half-up donnerait A[1,3], B[4,5].</li>
+<li><strong>Particularité R13 quirk_b</strong> : P(0,0)-(10,4), Q(5,0)-(8,4), R(12,0)-(14,4) → la seule arête d'écart est
+  <strong><code>[L_R, R_Q, 1]</code></strong> (7 arêtes au total) ; après la passe Q(0,0)-(3,4) se trouve <strong>à l'intérieur</strong> de P(0,0)-(10,4) :
+  envergure 14 → 10, improved <strong>true</strong>, is_legal <strong>false</strong> — dans les deux jumeaux. Particularité partagée
+  documentée ; non utilisée comme instance.</li>
+<li><strong>is_legal R12</strong> (gap = 2 explicite) : overlap <strong>F</strong>, x_eq_gap <strong>T</strong> (l'égalité passe),
+  x_below_gap <strong>F</strong>, y_below_gap <strong>F</strong>, diagonal_near_miss <strong>T</strong> (angle mort : non détecté),
+  diagonal_eq_gap <strong>T</strong>, touching_x <strong>F</strong> (<code>dx==0 &amp;&amp; dy==0</code>), wire_overlap_exempt <strong>T</strong>.</li>
+<li><strong>R7 e4</strong> : graphe <code>{nodes: [SRC_X, A, Z], edges: [[A, SRC_X, 0], [SRC_X, A, 5]]}</code> →
+  <strong>{A: 25, SRC_X: 0, Z: 0}</strong> — le plafond <code>len(edges)+len(nodes)+1 = 6</code> laisse A monter à 25, la source est
+  ramenée à 0, le nœud inaccessible reste à 0. Des listes d'arêtes inversées donnent des positions identiques.</li>
+<li><strong>Entrée inversée</strong> : des objets en ordre de fichier inverse donnent un résultat de passe identique (tri stable R4).</li>
+</ul>
+<h2>À essayer</h2>
+<pre><code class="language-bash">python3 examples/compact_1d_check.py                     # all PASS (every examples/*.json)
+python3 examples/compact_1d_check.py --show              # the rules R1–R13 and every table above
+python3 examples/compact_1d_check.py --instance examples/touching.json --show
+python3 examples/compact_1d_check.py --impl my_compact.py   # YOUR functions (SKIP for missing ones)
+python3 examples/compact_1d_check.py --impl examples/wrong/round_half_up.py        # FAILs on purpose (R8)
+python3 examples/compact_1d_check.py --impl examples/wrong/cells_only_bbox.py      # FAILs on purpose (R1)
+python3 examples/compact_1d_check.py --impl examples/wrong/improved_nonstrict.py   # FAILs on purpose (R9)
+python3 examples/compact_1d_check.py --impl examples/wrong/gap_equality_illegal.py # FAILs on purpose (R12)
+python3 examples/compact_1d_check.py --vs-node           # JS and Python agree bit-for-bit
+python3 examples/compact_1d_check.py --json &gt; lesson.json  # the replay file for the animated lessons
+</code></pre>
+<p>Les quatre ports <code>examples/wrong/*.py</code> cassent chacun exactement une règle écrite et doivent ÉCHOUER sur exactement
+les contrôles de cette règle : <code>round_half_up.py</code> échoue uniquement sur la sonde R8 fournie à la main (obtenu
+<code>{'A': [1, 3], 'B': [4, 5]}</code>) ; <code>cells_only_bbox.py</code> échoue les stats R1 sur les trois instances avec fil
+(height 5 vs 6) ; <code>improved_nonstrict.py</code> échoue le contrôle R9 improved sur <code>already_compact</code> (True vs False) ;
+<code>gap_equality_illegal.py</code> échoue les contrôles R12 <code>is_legal(after)</code> sur les six instances plus la sonde <code>x_eq_gap</code>
+(l'égalité à min_gap doit passer).</p>
+<h2>Invites de départ (demandez pourquoi)</h2>
+<ol>
+<li>Exécutez la passe sur <code>examples/tiny_compact.json</code> et affichez la liste ordonnée des arêtes. Pourquoi le fil W a-t-il
+   une arête de taille et une arête d'ancre mais pas d'arête d'écart (R2/R4) ?</li>
+<li>Pourquoi after_span <strong>14</strong> et non 12 (trois cellules de largeur 4 empilées sans écart) ? Quelles arêtes obligent les
+   écarts à rester à min_gap (R4/R7) ?</li>
+<li>Sur <code>examples/already_compact.json</code> la passe ne change rien (14 → 14). Pourquoi <code>improved</code> est <strong>false</strong> et non
+   true (R9 strict) ?</li>
+<li>Sur <code>examples/touching.json</code> l'envergure <strong>croît</strong> 8 → 9. Pourquoi une passe de « compactage » élargit-elle la
+   disposition, et pourquoi la légalité bascule-t-elle illegal → legal (arête touching R4, R12 <code>dx==0 &amp;&amp; dy==0</code>) ?</li>
+<li>Sur <code>examples/no_wire.json</code> le résultat X est inchangé (20 → 14) mais la hauteur bascule 6 → 5. Pourquoi retirer un
+   fil change-t-il la hauteur mesurée (R1 bbox sur TOUS les objets) ?</li>
+<li>Sur <code>examples/min_gap3.json</code> l'after_span est <strong>18</strong>, pas 14. D'où vient la largeur compactée — une constante ou le
+   JSON (poids d'écart R4, R9) ?</li>
+<li>Sur <code>examples/two_rows.json</code> l'envergure chute 16 → 9. Pourquoi n'y a-t-il pas d'arête d'écart entre les deux
+   rangées (R4 chevauchement strict de projection), et que se passerait-il si les rangées se chevauchaient en y d'une
+   unité ?</li>
+<li>Fournissez à la main les positions <code>{L_A: 0.5, R_A: 2.5}</code> à votre <code>apply_axis_positions</code>. Pourquoi A atterrit-il sur
+   x[0, 2] et non x[1, 3] (R8 half-even vs half-up) ? Quand la différence compte-t-elle de bout en bout ?</li>
+<li>Écrivez une phrase : pourquoi une passe X pure laisse-t-elle Y intact, et que fait le Lab 07 à ce sujet ?</li>
+</ol>
+<h2>Artefacts attendus</h2>
+<ul>
+<li>Un fichier avec les cinq fonctions API et un passage <code>--impl</code> propre (aucun FAIL)</li>
+<li>Les tables de référence pour <code>examples/tiny_compact.json</code> plus une instance d'inversion de votre choix</li>
+<li>Une phrase chacune pour les invites 3, 4, 8 et 9</li>
+</ul>
+        </div>
+      </section>
+
+      <section id="quiz">
+        <h2>Quiz</h2>
+        <p>8 questions rapides sur ce lab. Choisissez une réponse pour chacune, puis vérifiez.</p>
+        <div class="card quiz" id="quiz-root"
+             data-check="Vérifier mes réponses" data-reset="Recommencer" data-pass="réussi"
+             data-fail="réessayez" data-true="Vrai" data-false="Faux"></div>
+        <script type="application/json" id="quiz-data">{"id": "module02-05-compact-1d", "title": "Vérification du compactage 1-D (passe X)", "passing_score": 0.75, "items": [{"id": "q1", "type": "multiple_choice", "prompt": "Sur l'instance canonique (cellules A, B, C + fil W, min_gap 1), la passe de compactage X fait passer la largeur de…", "choices": ["20 à 14", "20 à 12", "24 à 14", "20 à 20 (rien ne change)"], "answer": 0, "explain": "before_span 20 -> after_span 14 (référence du vérificateur sur examples/tiny_compact.json). 12 serait trois cellules de largeur 4 empilées avec AUCUN écart ; les arêtes d'écart (R4) obligent A-B et B-C à rester exactement à min_gap 1, donc 4+1+4+1+4 = 14. 24 est la largeur de la puce, pas l'envergure de la disposition."}, {"id": "q2", "type": "multiple_choice", "prompt": "Après la passe X sur l'instance canonique, les écarts A-B et B-C sont…", "choices": ["exactement min_gap = 1 (l'égalité est légale)", "0 (les cellules se touchent)", "4 (inchangé)", "2 (deux fois min_gap)"], "answer": 0, "explain": "Les arêtes d'écart [L_B,R_A,1] et [L_C,R_B,1], avec les positions de plus long chemin, amènent chaque écart exactement à min_gap : A-B 4 -> 1, B-C 4 -> 1 (règle R10). L'égalité à exactement min_gap PASSE is_legal (règle R12), donc le résultat est légal. Se toucher (écart 0) serait illégal : dx==0 && dy==0."}, {"id": "q3", "type": "multiple_choice", "prompt": "Sur examples/already_compact.json (écarts déjà à min_gap), relancer la passe X donne…", "choices": ["envergure 14 -> 14, improved = false", "envergure 14 -> 14, improved = true", "envergure 14 -> 10, improved = true", "une disposition illégale"], "answer": 0, "explain": "Rien ne bouge : before_span == after_span == 14, et improved = after < before STRICT (règle R9), donc l'égalité donne false. La passe est idempotente sur une disposition déjà compactée."}, {"id": "q4", "type": "multiple_choice", "prompt": "Sur examples/touching.json (A(0,0)-(4,4) et B(4,0)-(8,4) qui se touchent), la passe X…", "choices": ["pousse B de x=4 à x=5 : l'envergure croît 8 -> 9, improved = false, et la légalité bascule illegal -> legal", "laisse les deux cellules intactes (se toucher signifie aucune contrainte)", "réduit l'envergure 8 -> 4", "fait chevaucher les deux cellules"], "answer": 0, "explain": "Les paires qui se touchent (left.hi <= right.lo) reçoivent quand même l'arête d'écart (règle R4), donc le plus long chemin place L_B à R_A + min_gap = 5 : B bouge de 4 -> 5, l'écart devient exactement 1, et l'envergure CROÎT 8 -> 9 (improved = false, règle R9 : after > before). Avant la passe les cellules se touchent (dx==0 && dy==0 -> illegal, règle R12) ; après, l'écart est exactement min_gap -> legal."}, {"id": "q5", "type": "multiple_choice", "prompt": "Sur examples/no_wire.json (les cellules canoniques sans le fil W), la passe X donne toujours 20 -> 14, mais la HAUTEUR mesurée passe de 6 à…", "choices": ["5, car la bbox couvre TOUS les objets et le fil fixait y1 = 7", "6, la hauteur ne change jamais dans une passe X", "7, car le fil est retiré", "4, la cellule la plus haute"], "answer": 0, "explain": "Règle R1 : la bbox couvre TOUS les objets, fils compris. Avec W(4,7)-(16,7) présent, bbox.y1 = 7 et height = 7 - 1 = 6 ; sans le fil, bbox.y1 = 6 (le haut de la cellule C) et height = 6 - 1 = 5. object_area bascule 56 -> 44 et whitespace 184 -> 196. L'envergure X est inchangée (20 -> 14) car le fil n'étend pas la bbox x ici."}, {"id": "q6", "type": "multiple_choice", "prompt": "En fournissant à la main les positions {L_A: 0.5, R_A: 2.5} à apply_axis_positions, la cellule A se retrouve sur x…", "choices": ["[0, 2] — le round() de Python est half-even (0.5 -> 0, 2.5 -> 2)", "[1, 3] — l'arrondi est half-up (0.5 -> 1, 2.5 -> 3)", "[0, 3] — le lo s'arrondit vers le bas, le hi vers le haut", "[1, 2] — les deux s'arrondissent vers zéro"], "answer": 0, "explain": "Règle R8 : la réécriture est int(round(pos)) avec le round-half-EVEN de Python : 0.5 -> 0, 2.5 -> 2, donc A atterrit sur x[0, 2]. Le Math.round de JS est half-up (0.5 -> 1, 2.5 -> 3) et donnerait [1, 3] — le piège de parité Gate 0 P4. Sur des positions à valeurs entières les deux règles sont d'accord, c'est pourquoi la sonde .5 fournie à la main est le contrôle qui détecte le bug."}, {"id": "q7", "type": "true_false", "prompt": "Une passe de compactage X pure modifie les coordonnées Y des cellules qu'elle déplace.", "answer": false, "explain": "Règle R11 : une passe X pure ne réécrit que x0/x1 — chaque y0/y1 reste intact (vérificateur : y_untouched = true sur les six instances). Le fil W glisse en X (4 -> 0, 16 -> 12 sur l'instance canonique) car les fils sont conservés dans les graphes x (règle R2), mais il reste exempté de is_legal. C'est le point de passation au Lab 07, qui exécute X puis Y."}, {"id": "q8", "type": "multiple_choice", "prompt": "Sur l'instance canonique, le graphe de contraintes X a combien d'arêtes, et de quels types ?", "choices": ["10 = 4 taille + 2 écart + 4 ancre", "8 = 4 taille + 2 écart + 2 ancre", "6 = 3 taille + 2 écart + 1 ancre", "12 = 4 taille + 4 écart + 4 ancre"], "answer": 0, "explain": "Référence du vérificateur : 9 nœuds, 10 arêtes — taille [R_A,L_A,4] [R_B,L_B,4] [R_C,L_C,4] [R_W,L_W,12], écart [L_B,R_A,1] [L_C,R_B,1] (le fil W ne se projette sur aucune cellule, donc pas d'arête d'écart pour W), ancre [L_*,SRC_X,0] x4. Le GOLDENS.xConstraintMin = 8 du JS en amont est obsolète (Gate 0 a confirmé 10 dans les deux jumeaux)."}]}</script>
+      </section>
+
+      <section id="transcript">
+        <details class="card transcript">
+          <summary>Transcription complète de la narration</summary>
+          <h3>Les étiquettes ne sont pas des cellules</h3><p>Le lab cinq a placé chaque nœud de contrainte à sa distance de plus long chemin depuis la source. Mais celles-ci étaient des étiquettes sur des nœuds de graphe, pas des cellules. Les cellules ne bougeaient jamais. Ce lab réécrit leurs vraies coordonnées. Cette réécriture est la passe de compactage.</p>
+<h3>La disposition de départ</h3><p>Notre disposition est la petite puce du Lab deux. Trois cellules, nommées A, B et C, et un fil, W. A commence à zéro, B à huit, et C à seize. De vastes espaces vides séparent les cellules. Toute la disposition fait vingt unités de large au départ.</p>
+<h3>Deux étapes sont déjà faites</h3><p>Le graphe de contraintes existe déjà depuis le Lab quatre. Les deux étapes précédentes restent exactement telles quelles. Rien à leur sujet n&#x27;est reconstruit ici. Ce lab ajoute la troisième étape.</p>
+<h3>La passe en trois étapes</h3><p>La passe de compactage a trois étapes. Construisez le graphe. Trouvez le plus long chemin. Réécrivez les coordonnées. Une dimension signifie un axe. Ce lab exécute l&#x27;axe x.</p>
+<h3>Réécrire signifie que les cellules bougent</h3><p>Réécrire signifie que la géométrie change vraiment. Chaque cellule glisse jusqu&#x27;à la position que donne son étiquette. Pensez à des livres sur une étagère, chacun glissant jusqu&#x27;à sa place marquée. Après la réécriture, les étiquettes et les cellules sont d&#x27;accord.</p>
+<h3>Vingt, ou plus petit ?</h3><p>L&#x27;étiquette de la cellule B dit cinq. B commence actuellement à huit, et son bord droit est à douze. Faites une pause et devinez : après la réécriture, la largeur reste-t-elle à vingt ou diminue-t-elle ?</p>
+<h3>Elle rétrécit</h3><p>Elle diminue. Regardez les cellules glisser, une par une. L&#x27;étiquette de la cellule A est zéro, donc A ne bouge pas du tout. Son bord gauche reste à zéro. A est déjà aussi loin à gauche que possible.</p>
+<h3>Un objet à la fois</h3><p>La passe réécrit les objets dans l&#x27;ordre du fichier. A d&#x27;abord, puis B, puis C, puis le fil. L&#x27;ordre du fichier signifie l&#x27;ordre dans lequel les objets sont listés. Chaque objet bouge exactement une fois.</p>
+<h3>B glisse jusqu&#x27;à cinq</h3><p>La cellule B commence à huit. Son étiquette dit cinq. B glisse vers la gauche de trois cases. Son bord gauche s&#x27;arrête à cinq, et son bord droit à neuf. B garde sa largeur de quatre.</p>
+<h3>C glisse jusqu&#x27;à dix</h3><p>La cellule C commence à seize. Son étiquette dit dix. C glisse vers la gauche de six cases. Son bord gauche s&#x27;arrête à dix, et son bord droit à quatorze.</p>
+<h3>Le fil glisse aussi</h3><p>Le fil W glisse aussi. Son extrémité gauche passe de quatre à zéro. Son extrémité droite passe de seize à douze. W a aussi une étiquette, donc la passe le déplace. Trois des quatre objets bougent réellement.</p>
+<h3>Vingt devient quatorze</h3><p>Mesurons maintenant à nouveau la largeur. Avant la passe, elle était de vingt. Après la passe, elle est de quatorze. Six unités de largeur ont disparu. La puce autour de la disposition n&#x27;a jamais changé de taille. Le bord droit de la disposition est passé de vingt à quatorze.</p>
+<h3>Toujours quatre, ou plus petit ?</h3><p>L&#x27;écart entre A et B était de quatre cases. Faites une pause et devinez : après la passe, cet écart est-il encore de quatre ou est-il plus petit ?</p>
+<h3>Exactement le minimum</h3><p>Plus petit. Beaucoup plus petit. Chaque écart atterrit exactement sur l&#x27;écart minimum. L&#x27;écart minimum de notre disposition est d&#x27;une case. Pas zéro, et pas deux non plus.</p>
+<h3>Aussi loin à gauche que autorisé</h3><p>Pourquoi exactement le minimum ? Chaque cellule glisse vers la gauche jusqu&#x27;à ce qu&#x27;une règle l&#x27;arrête. Ici, la règle d&#x27;arrêt est l&#x27;écart minimum.</p>
+<h3>Écart A B, quatre à un</h3><p>L&#x27;écart entre A et B était de quatre. Il est maintenant exactement d&#x27;un. A finit à quatre, et B commence à cinq. L&#x27;espace vide entre eux a rétréci de trois cases.</p>
+<h3>Écart B C, quatre à un</h3><p>L&#x27;écart entre B et C était aussi de quatre. Il est maintenant exactement d&#x27;un également. B finit à neuf, et C commence à dix. Cet écart a aussi rétréci de trois cases.</p>
+<h3>Toujours légal</h3><p>La disposition était légale avant la passe. Elle doit rester légale après. Le contrôle d&#x27;espacement du Lab trois autorise un écart exactement au minimum. Les deux écarts de cellules sont exactement là, donc la disposition est toujours légale.</p>
+<h3>Le drapeau improved</h3><p>La passe rapporte aussi un drapeau appelé improved. Il n&#x27;est vrai que lorsque l&#x27;envergure après est strictement plus petite que l&#x27;envergure avant. Notre passe a rétréci la disposition, donc le drapeau est vrai. L&#x27;affichage du lab et le vérificateur impriment tous deux ce drapeau.</p>
+<h3>Déjà compact ?</h3><p>Sur notre disposition, improved est vrai. Faites une pause et devinez : si la disposition était déjà compactée, improved serait-il encore vrai ?</p>
+<h3>Non, quatorze reste quatorze</h3><p>Non. Une disposition déjà compacte garde sa largeur. Quatorze reste quatorze. Rien ne peut bouger plus près, donc improved est faux. La passe a tourné, mais elle n&#x27;avait rien à faire. Le dossier examples contient cette instance, déjà compacte.</p>
+<h3>La passe peut même agrandir</h3><p>La passe peut même élargir une disposition. Une autre instance d&#x27;exemple a deux cellules qui se touchent. Les règles les écartent jusqu&#x27;à l&#x27;écart minimum. Une envergure de huit passe à neuf. L&#x27;élargissement est rare, mais il peut arriver.</p>
+<h3>Étiquettes entre les cases</h3><p>Les étiquettes n&#x27;atterrissent pas toujours sur une case. Un plus long chemin peut se terminer entre deux cases. La réécriture doit arrondir chaque position à une case entière. Sinon, les cellules seraient entre les cases.</p>
+<h3>La moitié arrondit au pair</h3><p>La règle d&#x27;arrondi est moitié au pair. Deux virgule cinq s&#x27;arrondit à deux. Quatre virgule cinq s&#x27;arrondit à quatre. Chaque implémentation doit arrondir de la même façon.</p>
+<h3>Même disposition, même résultat</h3><p>La passe est aussi déterministe. La même disposition donne toujours le même résultat. Il n&#x27;y a aucune part de hasard dans la passe. Exécutez-la deux fois et rien ne change. Vous pouvez la rejouer autant de fois que vous voulez.</p>
+<h3>Un écart minimum plus grand</h3><p>L&#x27;écart minimum change aussi la réponse. Un troisième exemple fixe l&#x27;écart minimum à trois. Chaque écart atterrit alors sur trois. La largeur ne descend qu&#x27;à dix-huit, pas quatorze. Les mêmes cellules affrontent une règle plus stricte. Un écart minimum plus grand signifie moins de rétrécissement.</p>
+<h3>Une hauteur a-t-elle changé ?</h3><p>Chaque cellule a glissé vers la gauche. Faites une pause et devinez : la hauteur d&#x27;une cellule a-t-elle changé ?</p>
+<h3>Aucune hauteur ne change</h3><p>Aucune hauteur ne change. Une passe x pure ne réécrit jamais une coordonnée y. Chaque cellule garde sa hauteur exacte sur la puce.</p>
+<h3>Chaque valeur y reste</h3><p>A commence toujours à la hauteur deux. B commence toujours à la hauteur deux. C commence toujours à la hauteur un. Le fil reste à la hauteur sept. Pas une seule valeur y n&#x27;a bougé pendant toute la passe.</p>
+<h3>Plus étroit, tout aussi haut</h3><p>La disposition est plus étroite, mais tout aussi haute. Sa largeur est descendue à quatorze. Sa hauteur est toujours de six. La passe a rendu la disposition plus dense, pas plus plate.</p>
+<h3>Retenez</h3><p>Retenez la passe : construisez le graphe, trouvez le plus long chemin, réécrivez les coordonnées. La largeur est descendue de vingt à quatorze. Les écarts ont atterri exactement sur un. Improved n&#x27;est vrai que lorsque l&#x27;envergure rétrécit strictement. Et une passe x pure ne touche jamais une coordonnée y.</p>
+<h3>À vous</h3><p>Dans le lab du navigateur, lancez la passe x et regardez le compteur de largeur descendre à quatorze. Parcourez le rejeu pas à pas et regardez chaque cellule glisser. En Python, lancez le vérificateur sur l&#x27;instance tiny. Il imprime le même vingt à quatorze, et improved vrai. Ouvrez ensuite les instances d&#x27;exemple et regardez le drapeau changer.</p>
+<h3>Un axe est fait</h3><p>Un axe est maintenant compacté. L&#x27;axe y est intact, donc la disposition est plus étroite mais tout aussi haute. Le prochain lab exécute x puis y, et rapporte la largeur et la hauteur finales. Cet axe restant est le travail du prochain lab.</p>
+<h3>Une deuxième passe ?</h3><p>La largeur est de quatorze, et chaque écart est à un. Réfléchissez à ce que les règles autorisent encore. Faites une pause et devinez : une deuxième passe x réduirait-elle la largeur sous quatorze ?</p>
+        </details>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">Lab 06 du cours Compactage de layout pour l'EDA, issu de l'<a href="https://github.com/yongfu-li/eda-learning">EDA Algorithms Platform</a> (CC BY 4.0). Version de relecture, pas encore intégrée au dépôt du cours.</div>
+  </footer>
+  <script>
+// EN | FR | 中文: each link already points at the same page in the other language (the URL language
+// segment changes on navigation); keep the reader's #hash, and the theme survives because it lives
+// in localStorage["site-theme"] and every page applies it on load.
+document.querySelectorAll("nav.langs a[data-lang]").forEach((a) =>
+  a.addEventListener("click", () => { a.href = a.dataset.base + location.hash; })
+);
+</script>
+
+  <script>
+// Light/Dark theme: persisted in localStorage ("site-theme") and synced live into the same-origin
+// lesson player, the lesson pages and the lab via the "storage" event (they carry the same bootstrap).
+(function () {
+  var KEY = "site-theme", root = document.documentElement, btn = document.getElementById("theme-toggle");
+  function sysDark() { return window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches; }
+  function apply(t) {
+    root.dataset.theme = t;
+    if (btn) btn.textContent = t === "dark" ? btn.dataset.light : btn.dataset.dark;
+  }
+  var t = null; try { t = localStorage.getItem(KEY); } catch (e) {}
+  apply(t === "dark" || t === "light" ? t : (sysDark() ? "dark" : "light"));
+  if (btn) btn.addEventListener("click", function () {
+    var next = root.dataset.theme === "dark" ? "light" : "dark";
+    try { localStorage.setItem(KEY, next); } catch (e) {}
+    apply(next);   // the storage event flips the iframes; this page flips here
+  });
+  window.addEventListener("storage", function (e) {
+    if (e.key !== KEY) return;
+    var v = e.newValue;
+    apply(v === "dark" || v === "light" ? v : (sysDark() ? "dark" : "light"));
+  });
+})();
+</script>
+
+  <script src="../quiz.js"></script>
+</body>
+</html>

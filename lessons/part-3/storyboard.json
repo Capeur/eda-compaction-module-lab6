@@ -1,0 +1,428 @@
+{
+ "scene": "placement",
+ "pageTitle": {
+  "en": "Gaps land on the minimum · Lab 06 · part 3",
+  "fr": "Les écarts atterrissent sur le minimum · Lab 06 · partie 3",
+  "zh": "间距恰好落在最小值上 · 实验六 · 第三部分"
+ },
+ "eyebrow": {
+  "en": "Lab 06 · 1-D compaction · animated lesson, part 3 of 5",
+  "fr": "Lab 06 · compactage 1-D · leçon animée, partie 3 sur 5",
+  "zh": "实验六 · 一维压实 · 动画课，共 5 部分，这是第 3 部分"
+ },
+ "title": {
+  "en": "Gaps land on the minimum",
+  "fr": "Les écarts atterrissent sur le minimum",
+  "zh": "间距恰好落在最小值上"
+ },
+ "lede": {
+  "en": "Part 2 asked whether the A–B gap would shrink. It did — much. This lesson measures both cell gaps as they land exactly on the minimum gap, checks that the layout stays legal, and reads the improved flag the pass reports. Drag a cell in the try-it panel under the stage.",
+  "fr": "La partie 2 demandait si l'écart A–B allait rétrécir. Il a rétréci — beaucoup. Cette leçon mesure les deux écarts de cellules qui atterrissent exactement sur l'écart minimum, vérifie que la disposition reste légale et lit le drapeau improved que la passe rapporte. Faites glisser une cellule dans le panneau d'essai sous la scène.",
+  "zh": "第二部分问 A 与 B 之间的间隙会不会变小。变小了——小很多。本课测量两个单元间隙如何恰好落在最小间隙上，检查布局是否保持合法，并读取过程报告的 improved 标志。可以在舞台下方的试一试面板中拖动单元。"
+ },
+ "note": {
+  "en": "Every number comes from the Lab 06 checker (compact_1d_check.py --json on the tiny instance): after the X pass A ends at 4 and B starts at 5 (gap 1), B ends at 9 and C starts at 10 (gap 1) — exactly min_gap 1 — and improved is true (span 20 → 14). The compaction checker's --json is not yet accepted by build_lesson.py --data (engine wish Q7(a)); the compact_x run is pinned in this storyboard from the same file. The measured gap overlay with a verdict badge is engine Wish 3 — until it lands, the gap numbers ride in tag text.",
+  "fr": "Chaque nombre vient du vérificateur du Lab 06 (compact_1d_check.py --json sur l'instance tiny) : après la passe X, A finit à 4 et B commence à 5 (écart 1), B finit à 9 et C commence à 10 (écart 1) — exactement l'écart minimum 1 — et improved est vrai (envergure 20 → 14). Le --json du vérificateur de compactage n'est pas encore accepté par build_lesson.py --data (souhait moteur Q7(a)) ; la passe compact_x est épinglée dans ce storyboard depuis le même fichier. La mesure d'écart avec badge de verdict est le souhait moteur n° 3 — en attendant, les nombres d'écart voyagent dans le texte des étiquettes.",
+  "zh": "所有数字均来自实验六检查器（compact_1d_check.py --json，tiny 实例）：X 过程之后 A 在 4 结束、B 从 5 开始（间隙 1），B 在 9 结束、C 从 10 开始（间隙 1）——恰好是最小间隙 1——且 improved 为真（跨度 20 → 14）。压实检查器的 --json 尚未被 build_lesson.py --data 接受（引擎愿望 Q7(a)）；compact_x 运行在本故事板中从同一文件固定。带判定徽标的间隙测量覆盖层是引擎愿望 3——在它实现之前，间隙数字由标签文字承载。"
+ },
+ "placement": {
+  "run": "compact_x",
+  "base": {
+   "cells": ["A", "B", "C", "W"],
+   "nets": [],
+   "walls": { "min": 0, "max": 24 },
+   "moves": 0,
+   "start": { "A": { "x": 0, "y": 2 }, "B": { "x": 5, "y": 2 }, "C": { "x": 10, "y": 1 }, "W": { "x": 0, "y": 7 } }
+  },
+  "runs": {
+   "compact_x": {
+    "moves": 0,
+    "start": { "A": { "x": 0, "y": 2 }, "B": { "x": 5, "y": 2 }, "C": { "x": 10, "y": 1 }, "W": { "x": 0, "y": 7 } }
+   }
+  },
+  "sizes": { "A": [4, 3], "B": [4, 3], "C": [4, 5], "W": [12, 0] },
+  "colors": { "A": "#1565c0", "B": "#ef6c00", "C": "#2e7d32", "W": "#ad1457" },
+  "floorBox": [36, 168, 344, 143.3]
+ },
+ "anchors": {
+  "minimum":   { "slide": 14, "en": "minimum",       "fr": "minimum",         "zh": "最小间隙" },
+  "gapAB":     { "slide": 16, "en": "gap",           "fr": "écart",           "zh": "间隙" },
+  "shrankAB":  { "slide": 16, "en": "shrank",        "fr": "rétréci",         "zh": "缩小了" },
+  "oneAB":     { "slide": 16, "en": "one",           "fr": "d'un",            "zh": "1" },
+  "endsA":     { "slide": 16, "en": "ends",          "fr": "finit",           "zh": "结束" },
+  "fourBC":    { "slide": 17, "en": "four",          "fr": "quatre",          "zh": "4" },
+  "threeBC":   { "slide": 17, "en": "three",         "fr": "trois",           "zh": "三个" },
+  "oneBC":     { "slide": 17, "en": "one",           "fr": "d'un",            "zh": "1" },
+  "nineB":     { "slide": 17, "en": "nine",          "fr": "neuf",            "zh": "9" },
+  "stillLegal": { "slide": 18, "en": "still legal",  "fr": "toujours légale", "zh": "仍然合法" },
+  "trueFlag":  { "slide": 19, "en": "true",          "fr": "vrai",            "zh": "为真" },
+  "strictly":  { "slide": 19, "en": "strictly",      "fr": "strictement",     "zh": "严格" }
+ },
+ "pausing": { "between": 0.55, "scene": 0.9, "question": 1.3, "tail": 2.0 },
+ "pauses": [
+  { "after": "@minimum", "sec": 1.0 },
+  { "after": "slide:14:end", "sec": 2.5 },
+  { "after": "slide:17:end", "sec": 2.5 },
+  { "after": "@trueFlag", "sec": 1.2 }
+ ],
+ "initial": { "run": "compact_x", "move": 0, "side": 0 },
+ "timeline": [
+  { "at": "slide:14:end-0.3", "dim": 0.12 },
+  { "at": "slide:15", "dim": 1 },
+  { "at": "slide:17:end-0.3", "dim": 0.12 },
+  { "at": "slide:18", "dim": 1 },
+  { "at": "slide:20:end-0.3", "dim": 0.12 }
+ ],
+ "show": [
+  { "show": "highlight", "from": "@gapAB", "to": "@shrankAB", "ids": ["A", "B"] },
+  { "show": "highlight", "from": "@fourBC", "to": "@threeBC", "ids": ["B", "C"] }
+ ],
+ "overlays": [
+  {
+   "from": "start",
+   "to": "slide:14:end",
+   "x": 3,
+   "y": 4,
+   "type": "headline",
+   "text": {
+    "en": "Exactly the **minimum**",
+    "fr": "Exactement le **minimum**",
+    "zh": "恰好是**最小值**"
+   }
+  },
+  {
+   "from": "@minimum",
+   "to": "slide:14:end",
+   "x": 75,
+   "y": 30,
+   "type": "tag",
+   "text": {
+    "en": "min gap = ##1##",
+    "fr": "écart min = ##1##",
+    "zh": "最小间隙 = ##1##"
+   }
+  },
+  {
+   "from": "slide:14:end",
+   "to": "slide:15",
+   "type": "question",
+   "q": 0
+  },
+  {
+   "from": "slide:15",
+   "to": "slide:16",
+   "x": 3,
+   "y": 4,
+   "type": "headline",
+   "text": {
+    "en": "As far left as **allowed**",
+    "fr": "Aussi loin à gauche que **permis**",
+    "zh": "尽可能**最靠左**"
+   }
+  },
+  {
+   "from": "slide:16",
+   "to": "slide:17",
+   "x": 3,
+   "y": 4,
+   "type": "headline",
+   "text": {
+    "en": "Gap A B: four to **one**",
+    "fr": "Écart A B : quatre à **un**",
+    "zh": "间隙 A B：4 到 **1**"
+   }
+  },
+  {
+   "from": "@oneAB",
+   "to": "slide:17",
+   "x": 75,
+   "y": 30,
+   "type": "tag",
+   "text": {
+    "en": "##4## → ##1##",
+    "fr": "##4## → ##1##",
+    "zh": "##4## → ##1##"
+   }
+  },
+  {
+   "from": "@endsA",
+   "to": "slide:17",
+   "x": 75,
+   "y": 42,
+   "type": "tag",
+   "text": {
+    "en": "A ends ##4##, B starts ##5##",
+    "fr": "A finit à ##4##, B commence à ##5##",
+    "zh": "A 在 ##4## 结束，B 从 ##5## 开始"
+   }
+  },
+  {
+   "from": "slide:17",
+   "to": "slide:17:end",
+   "x": 3,
+   "y": 4,
+   "type": "headline",
+   "text": {
+    "en": "Gap B C: four to **one**",
+    "fr": "Écart B C : quatre à **un**",
+    "zh": "间隙 B C：4 到 **1**"
+   }
+  },
+  {
+   "from": "@oneBC",
+   "to": "slide:17:end",
+   "x": 75,
+   "y": 30,
+   "type": "tag",
+   "text": {
+    "en": "##4## → ##1##",
+    "fr": "##4## → ##1##",
+    "zh": "##4## → ##1##"
+   }
+  },
+  {
+   "from": "@nineB",
+   "to": "slide:17:end",
+   "x": 75,
+   "y": 42,
+   "type": "tag",
+   "text": {
+    "en": "B ends ##9##, C starts ##10##",
+    "fr": "B finit à ##9##, C commence à ##10##",
+    "zh": "B 在 ##9## 结束，C 从 ##10## 开始"
+   }
+  },
+  {
+   "from": "slide:17:end",
+   "to": "slide:18",
+   "type": "question",
+   "q": 1
+  },
+  {
+   "from": "slide:18",
+   "to": "slide:19",
+   "x": 3,
+   "y": 4,
+   "type": "headline",
+   "text": {
+    "en": "Still **legal**",
+    "fr": "Toujours **légal**",
+    "zh": "仍然**合法**"
+   }
+  },
+  {
+   "from": "@stillLegal",
+   "to": "slide:19",
+   "x": 42,
+   "y": 40,
+   "width": 52,
+   "type": "stamp",
+   "text": {
+    "en": "legal before and after",
+    "fr": "légal avant et après",
+    "zh": "前后都合法"
+   }
+  },
+  {
+   "from": "slide:19",
+   "to": "slide:20",
+   "x": 3,
+   "y": 4,
+   "type": "headline",
+   "text": {
+    "en": "The improved **flag**",
+    "fr": "Le drapeau **improved**",
+    "zh": "**improved** 标志"
+   },
+   "sub": {
+    "en": "{true only when the after span is strictly smaller@strictly}",
+    "fr": "{vrai seulement si l'envergure après est strictement plus petite@strictly}",
+    "zh": "{只有之后的跨度严格更小时才为真@strictly}"
+   }
+  },
+  {
+   "from": "@trueFlag",
+   "to": "slide:20",
+   "x": 42,
+   "y": 40,
+   "width": 52,
+   "type": "stamp",
+   "text": {
+    "en": "improved: true",
+    "fr": "improved: vrai",
+    "zh": "improved：为真"
+   }
+  },
+  {
+   "from": "slide:20",
+   "to": "slide:20:end",
+   "x": 3,
+   "y": 4,
+   "type": "headline",
+   "text": {
+    "en": "Already **compact**?",
+    "fr": "Déjà **compact** ?",
+    "zh": "已经**压实**？"
+   }
+  },
+  {
+   "from": "slide:20:end",
+   "to": "end",
+   "type": "question"
+  }
+ ],
+ "questions": [
+  {
+   "at": "slide:14:end+0.3",
+   "text": {
+    "en": "The gaps stopped at exactly **one** square — not zero, not two. Why doesn't a cell slide further left?",
+    "fr": "Les écarts se sont arrêtés exactement à **une** case — ni zéro, ni deux. Pourquoi une cellule ne glisse-t-elle pas plus à gauche ?",
+    "zh": "间隙恰好停在 **1** 个方格——不是 0，也不是 2。为什么单元不再继续向左滑动？"
+   },
+   "hint": {
+    "en": "What stops a sliding cell?",
+    "fr": "Qu'est-ce qui arrête une cellule qui glisse ?",
+    "zh": "是什么停住了滑动的单元？"
+   },
+   "options": [
+    {
+     "label": { "en": "A rule stops it at the minimum gap", "fr": "Une règle l'arrête à l'écart minimum", "zh": "一条规则把它停在最小间隙上" },
+     "reply": {
+      "en": "Right: each cell slides left until a rule stops it — the next slide names the rule.",
+      "fr": "Exact : chaque cellule glisse vers la gauche jusqu'à ce qu'une règle l'arrête — la suite nomme la règle.",
+      "zh": "对：每个单元向左滑动，直到某条规则停住它——接下来就会说出这条规则。"
+     },
+     "correct": true
+    },
+    {
+     "label": { "en": "The left wall stops every cell", "fr": "Le mur gauche arrête chaque cellule", "zh": "左墙挡住了每个单元" },
+     "reply": {
+      "en": "No: only A touches the left wall — B and C stop in open space. The next slide names what stops them.",
+      "fr": "Non : seule A touche le mur gauche — B et C s'arrêtent en espace libre. La suite nomme ce qui les arrête.",
+      "zh": "不对：只有 A 贴着左墙——B 和 C 停在空旷处。接下来会说明是什么停住它们。"
+     },
+     "correct": false
+    },
+    {
+     "label": { "en": "Cells stop when they touch", "fr": "Les cellules s'arrêtent quand elles se touchent", "zh": "单元接触时就停下" },
+     "reply": {
+      "en": "No: the cells stop one square apart, not touching. The next slide names the rule that keeps the square open.",
+      "fr": "Non : les cellules s'arrêtent à une case l'une de l'autre, sans se toucher. La suite nomme la règle qui garde cette case ouverte.",
+      "zh": "不对：单元停在相隔 1 个方格处，并没有接触。接下来会说明保留这格空隙的规则。"
+     },
+     "correct": false
+    }
+   ]
+  },
+  {
+   "at": "slide:17:end+0.3",
+   "text": {
+    "en": "Both cell gaps now sit exactly at the minimum — **one** square. Is the layout still legal?",
+    "fr": "Les deux écarts de cellules sont maintenant exactement au minimum — **une** case. La disposition est-elle toujours légale ?",
+    "zh": "两个单元间隙现在都恰好位于最小值——**1** 个方格。布局仍然合法吗？"
+   },
+   "hint": {
+    "en": "Recall Lab three's spacing check.",
+    "fr": "Rappelez-vous le contrôle d'espacement du Lab trois.",
+    "zh": "回想实验三的间距检查。"
+   },
+   "options": [
+    {
+     "label": { "en": "Yes — a gap exactly at the minimum is allowed", "fr": "Oui — un écart exactement au minimum est permis", "zh": "合法——间隙恰好等于最小值是允许的" },
+     "reply": {
+      "en": "Right: the spacing check allows a gap exactly at the minimum, so the layout stays legal. The next slide confirms it.",
+      "fr": "Exact : le contrôle d'espacement autorise un écart exactement au minimum, donc la disposition reste légale. La suite le confirme.",
+      "zh": "对：间距检查允许间隙恰好等于最小值，所以布局保持合法。接下来会确认这一点。"
+     },
+     "correct": true
+    },
+    {
+     "label": { "en": "No — the gap must be strictly more than the minimum", "fr": "Non — l'écart doit être strictement plus grand que le minimum", "zh": "不合法——间隙必须严格大于最小值" },
+     "reply": {
+      "en": "No: equality at the minimum passes — the next slide runs the check.",
+      "fr": "Non : l'égalité au minimum passe — la suite exécute le contrôle.",
+      "zh": "不对：恰好等于最小值也能通过——接下来会执行检查。"
+     },
+     "correct": false
+    },
+    {
+     "label": { "en": "No — compaction always breaks the rules", "fr": "Non — le compactage enfreint toujours les règles", "zh": "不合法——压实总会破坏规则" },
+     "reply": {
+      "en": "No: the pass preserves legality — the next slide checks it.",
+      "fr": "Non : la passe préserve la légalité — la suite la vérifie.",
+      "zh": "不对：过程保持合法性——接下来会验证。"
+     },
+     "correct": false
+    }
+   ]
+  }
+ ],
+ "question": {
+  "at": "slide:20:end+0.3",
+  "text": {
+   "en": "On our layout, improved is **true**. If the layout were already compact, would improved still be true?",
+   "fr": "Sur notre disposition, improved est **vrai**. Si la disposition était déjà compactée, improved serait-il encore vrai ?",
+   "zh": "在我们的布局上，improved 为**真**。如果布局已经压实，improved 还会为真吗？"
+  },
+  "hint": {
+   "en": "Strictly smaller — what if nothing can shrink?",
+   "fr": "Strictement plus petit — et si rien ne peut rétrécir ?",
+   "zh": "严格更小——如果什么都无法再缩小呢？"
+  },
+  "options": [
+   {
+    "label": { "en": "Yes, always true", "fr": "Oui, toujours vrai", "zh": "是的，永远为真" },
+    "reply": {
+     "en": "No: Part 4 runs the pass on an already compact layout.",
+     "fr": "Non : la partie 4 exécute la passe sur une disposition déjà compactée.",
+     "zh": "不对：第四部分会对已经压实的布局执行过程。"
+    },
+    "correct": false
+   },
+   {
+    "label": { "en": "No, false", "fr": "Non, faux", "zh": "不，为假" },
+    "reply": {
+     "en": "Right: Part 4 shows fourteen staying fourteen.",
+     "fr": "Exact : la partie 4 montre quatorze restant quatorze.",
+     "zh": "对：第四部分会展示 14 保持 14。"
+    },
+    "correct": true
+   },
+   {
+    "label": { "en": "It depends", "fr": "Ça dépend", "zh": "这取决于" },
+    "reply": {
+     "en": "On one thing only: whether the span strictly shrinks. Part 4 shows it.",
+     "fr": "D'une seule chose : si l'envergure rétrécit strictement. La partie 4 le montre.",
+     "zh": "只取决于一件事：跨度是否严格缩小。第四部分会展示。"
+    },
+    "correct": false
+   }
+  ]
+ },
+ "chapters": [
+  {
+   "at": "start",
+   "title": {
+    "en": "Exactly the minimum",
+    "fr": "Exactement le minimum",
+    "zh": "恰好是最小值"
+   }
+  },
+  {
+   "at": "slide:16",
+   "title": {
+    "en": "The gaps",
+    "fr": "Les écarts",
+    "zh": "间隙"
+   }
+  },
+  {
+   "at": "slide:19",
+   "title": {
+    "en": "The improved flag",
+    "fr": "Le drapeau improved",
+    "zh": "improved 标志"
+   }
+  }
+ ]
+}

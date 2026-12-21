@@ -1,0 +1,449 @@
+{
+ "scene": "placement",
+ "pageTitle": {
+  "en": "The rewrite, cell by cell · Lab 06 · part 2",
+  "fr": "La réécriture, cellule par cellule · Lab 06 · partie 2",
+  "zh": "逐个单元重写 · 实验六 · 第二部分"
+ },
+ "eyebrow": {
+  "en": "Lab 06 · 1-D compaction · animated lesson, part 2 of 5",
+  "fr": "Lab 06 · compactage 1-D · leçon animée, partie 2 sur 5",
+  "zh": "实验六 · 一维压实 · 动画课，共 5 部分，这是第 2 部分"
+ },
+ "title": {
+  "en": "The rewrite, cell by cell",
+  "fr": "La réécriture, cellule par cellule",
+  "zh": "逐个单元重写"
+ },
+ "lede": {
+  "en": "Part 1 asked whether the width would shrink. It does. This lesson watches the rewrite move each object to its label's position, one at a time, in file order — A stays, B slides to five, C to ten, and the wire W slides too — until the width drops from twenty to fourteen. Drag a cell in the try-it panel under the stage.",
+  "fr": "La partie 1 demandait si la largeur allait diminuer. Elle diminue. Cette leçon regarde la réécriture déplacer chaque objet à la position de son étiquette, un par un, dans l'ordre du fichier — A reste, B glisse à cinq, C à dix, et le fil W glisse aussi — jusqu'à ce que la largeur passe de vingt à quatorze. Faites glisser une cellule dans le panneau d'essai sous la scène.",
+  "zh": "第一部分问宽度会不会变小。会变小。本课观看重写如何按文件顺序、一个一个地把每个对象移动到其标签的位置——A 不动，B 滑到 5，C 滑到 10，导线 W 也会滑动——直到宽度从 20 降到 14。可以在舞台下方的试一试面板中拖动单元。"
+ },
+ "note": {
+  "en": "Every number comes from the Lab 06 checker (compact_1d_check.py --json on the tiny instance): the rewrite slides B 8→5, C 16→10 and the wire W 4→0 (left ends), and the span drops 20 → 14. The compaction checker's --json is not yet accepted by build_lesson.py --data (engine wish Q7(a)); both static runs are pinned in this storyboard from the same file. The ordered per-cell glides are engine Wish 1 — until it lands, one run switch at 'Watch' plus the highlight rings and tags carry the per-cell story.",
+  "fr": "Chaque nombre vient du vérificateur du Lab 06 (compact_1d_check.py --json sur l'instance tiny) : la réécriture glisse B de 8 à 5, C de 16 à 10 et le fil W de 4 à 0 (extrémités gauches), et l'envergure passe de 20 à 14. Le --json du vérificateur de compactage n'est pas encore accepté par build_lesson.py --data (souhait moteur Q7(a)) ; les deux passes statiques sont épinglées dans ce storyboard depuis le même fichier. Les glissements cellule par cellule, dans l'ordre, sont le souhait moteur n° 1 — en attendant, un seul changement de passe à « Watch » plus les anneaux de surbrillance et les étiquettes portent l'histoire cellule par cellule.",
+  "zh": "所有数字均来自实验六检查器（compact_1d_check.py --json，tiny 实例）：重写把 B 从 8 滑到 5、C 从 16 滑到 10、导线 W 从 4 滑到 0（左端），跨度从 20 降到 14。压实检查器的 --json 尚未被 build_lesson.py --data 接受（引擎愿望 Q7(a)）；两个静态运行都在本故事板中从同一文件固定。按顺序逐个单元的滑动是引擎愿望 1——在它实现之前，由“Watch”处的一次运行切换加高亮环和标签来讲述逐个单元的故事。"
+ },
+ "placement": {
+  "run": "starter",
+  "base": {
+   "cells": ["A", "B", "C", "W"],
+   "nets": [],
+   "walls": { "min": 0, "max": 24 },
+   "moves": 0,
+   "start": { "A": { "x": 0, "y": 2 }, "B": { "x": 8, "y": 2 }, "C": { "x": 16, "y": 1 }, "W": { "x": 4, "y": 7 } }
+  },
+  "runs": {
+   "starter": {
+    "moves": 0,
+    "start": { "A": { "x": 0, "y": 2 }, "B": { "x": 8, "y": 2 }, "C": { "x": 16, "y": 1 }, "W": { "x": 4, "y": 7 } }
+   },
+   "compact_x": {
+    "moves": 0,
+    "start": { "A": { "x": 0, "y": 2 }, "B": { "x": 5, "y": 2 }, "C": { "x": 10, "y": 1 }, "W": { "x": 0, "y": 7 } }
+   }
+  },
+  "sizes": { "A": [4, 3], "B": [4, 3], "C": [4, 5], "W": [12, 0] },
+  "colors": { "A": "#1565c0", "B": "#ef6c00", "C": "#2e7d32", "W": "#ad1457" },
+  "floorBox": [36, 168, 344, 143.3]
+ },
+ "anchors": {
+  "watch":    { "slide": 7,  "en": "Watch",    "fr": "Regardez", "zh": "看" },
+  "zero":     { "slide": 7,  "en": "zero",     "fr": "zéro",     "zh": "0" },
+  "file":     { "slide": 8,  "en": "file",     "fr": "fichier",  "zh": "文件" },
+  "first":    { "slide": 8,  "en": "first",    "fr": "d'abord",  "zh": "先" },
+  "listed":   { "slide": 8,  "en": "listed",   "fr": "listés",   "zh": "列出" },
+  "eight":    { "slide": 9,  "en": "eight",    "fr": "huit",     "zh": "8" },
+  "five":     { "slide": 9,  "en": "five",     "fr": "cinq",     "zh": "5" },
+  "width":    { "slide": 9,  "en": "width",    "fr": "largeur",  "zh": "宽度" },
+  "sixteen":  { "slide": 10, "en": "sixteen",  "fr": "seize",    "zh": "16" },
+  "ten":      { "slide": 10, "en": "ten",      "fr": "dix",      "zh": "10" },
+  "wire":     { "slide": 11, "en": "wire",     "fr": "fil",      "zh": "导线" },
+  "four":     { "slide": 11, "en": "four",     "fr": "quatre",   "zh": "4" },
+  "measure":  { "slide": 12, "en": "measure",  "fr": "Mesurons", "zh": "测量" },
+  "fourteen": { "slide": 12, "en": "fourteen", "fr": "quatorze", "zh": "14" },
+  "six":      { "slide": 12, "en": "Six",      "fr": "Six",      "zh": "六" }
+ },
+ "pausing": { "between": 0.55, "scene": 0.9, "question": 1.3, "tail": 2.0 },
+ "pauses": [
+  { "after": "@watch", "sec": 1.2 },
+  { "after": "slide:10:end", "sec": 2.5 },
+  { "after": "slide:11:end", "sec": 2.5 },
+  { "after": "@fourteen", "sec": 1.2 }
+ ],
+ "initial": { "run": "starter", "move": 0, "side": 0 },
+ "timeline": [
+  { "at": "@watch", "run": "compact_x" },
+  { "at": "slide:10:end-0.3", "dim": 0.12 },
+  { "at": "slide:11", "dim": 1 },
+  { "at": "slide:11:end-0.3", "dim": 0.12 },
+  { "at": "slide:12", "dim": 1 },
+  { "at": "slide:13:end-0.3", "dim": 0.12 }
+ ],
+ "show": [
+  { "show": "highlight", "from": "@zero", "to": "@file", "ids": ["A"] },
+  { "show": "highlight", "from": "@eight", "to": "@sixteen", "ids": ["B"] },
+  { "show": "highlight", "from": "@sixteen", "to": "@wire", "ids": ["C"] },
+  { "show": "highlight", "from": "@wire", "to": "@measure", "ids": ["W"] }
+ ],
+ "overlays": [
+  {
+   "from": "start",
+   "to": "slide:8",
+   "x": 3,
+   "y": 4,
+   "type": "headline",
+   "text": {
+    "en": "It **shrinks**",
+    "fr": "Elle **diminue**",
+    "zh": "它会**变小**"
+   },
+   "sub": {
+    "en": "{A's label is zero — A stays@zero}",
+    "fr": "{L'étiquette de A est zéro — A reste@zero}",
+    "zh": "{A 的标签是 0——A 不动@zero}"
+   }
+  },
+  {
+   "from": "slide:8",
+   "to": "slide:9",
+   "x": 3,
+   "y": 4,
+   "type": "headline",
+   "text": {
+    "en": "One object at a **time**",
+    "fr": "Un objet à la **fois**",
+    "zh": "一次**一个对象**"
+   }
+  },
+  {
+   "from": "slide:8",
+   "to": "slide:9",
+   "x": 45,
+   "y": 28,
+   "type": "tags",
+   "items": [
+    {
+     "at": "@first",
+     "text": {
+      "en": "A, then B, then C, then W",
+      "fr": "A, puis B, puis C, puis le fil",
+      "zh": "先 A，再 B，再 C，最后导线"
+     }
+    },
+    {
+     "at": "@listed",
+     "text": {
+      "en": "file order",
+      "fr": "l'ordre du fichier",
+      "zh": "文件顺序"
+     }
+    }
+   ]
+  },
+  {
+   "from": "slide:9",
+   "to": "slide:10",
+   "x": 3,
+   "y": 4,
+   "type": "headline",
+   "text": {
+    "en": "B slides to **five**",
+    "fr": "B glisse à **cinq**",
+    "zh": "B 滑到 **5**"
+   }
+  },
+  {
+   "from": "@five",
+   "to": "slide:10",
+   "x": 75,
+   "y": 30,
+   "type": "tag",
+   "text": {
+    "en": "##8## → ##5##",
+    "fr": "##8## → ##5##",
+    "zh": "##8## → ##5##"
+   }
+  },
+  {
+   "from": "@width",
+   "to": "slide:10",
+   "x": 75,
+   "y": 42,
+   "type": "tag",
+   "text": {
+    "en": "width stays ##4##",
+    "fr": "la largeur reste ##4##",
+    "zh": "宽度保持 ##4##"
+   }
+  },
+  {
+   "from": "slide:10",
+   "to": "slide:10:end",
+   "x": 3,
+   "y": 4,
+   "type": "headline",
+   "text": {
+    "en": "C slides to **ten**",
+    "fr": "C glisse à **dix**",
+    "zh": "C 滑到 **10**"
+   }
+  },
+  {
+   "from": "@ten",
+   "to": "slide:10:end",
+   "x": 75,
+   "y": 30,
+   "type": "tag",
+   "text": {
+    "en": "##16## → ##10##",
+    "fr": "##16## → ##10##",
+    "zh": "##16## → ##10##"
+   }
+  },
+  {
+   "from": "slide:10:end",
+   "to": "slide:11",
+   "type": "question",
+   "q": 0
+  },
+  {
+   "from": "slide:11",
+   "to": "slide:11:end",
+   "x": 3,
+   "y": 4,
+   "type": "headline",
+   "text": {
+    "en": "The wire slides **too**",
+    "fr": "Le fil glisse **aussi**",
+    "zh": "导线**也**滑动"
+   }
+  },
+  {
+   "from": "@four",
+   "to": "slide:11:end",
+   "x": 75,
+   "y": 30,
+   "type": "tag",
+   "text": {
+    "en": "W: ##4##→##0##, ##16##→##12##",
+    "fr": "W : ##4##→##0##, ##16##→##12##",
+    "zh": "W：##4##→##0##，##16##→##12##"
+   }
+  },
+  {
+   "from": "slide:11:end",
+   "to": "slide:12",
+   "type": "question",
+   "q": 1
+  },
+  {
+   "from": "slide:12",
+   "to": "slide:13",
+   "x": 3,
+   "y": 4,
+   "type": "headline",
+   "text": {
+    "en": "Twenty becomes **fourteen**",
+    "fr": "Vingt devient **quatorze**",
+    "zh": "20 变成 **14**"
+   }
+  },
+  {
+   "from": "@fourteen",
+   "to": "slide:13",
+   "x": 75,
+   "y": 30,
+   "type": "tag",
+   "text": {
+    "en": "##20## → ##14##",
+    "fr": "##20## → ##14##",
+    "zh": "##20## → ##14##"
+   }
+  },
+  {
+   "from": "@six",
+   "to": "slide:13",
+   "x": 75,
+   "y": 42,
+   "type": "tag",
+   "text": {
+    "en": "##6## units gone",
+    "fr": "##6## unités en moins",
+    "zh": "消失 ##6## 个单位"
+   }
+  },
+  {
+   "from": "slide:13",
+   "to": "slide:13:end",
+   "x": 3,
+   "y": 4,
+   "type": "headline",
+   "text": {
+    "en": "Still four, or **smaller**?",
+    "fr": "Toujours quatre, ou **plus petit** ?",
+    "zh": "仍然是 4，还是**更小**？"
+   }
+  },
+  {
+   "from": "slide:13:end",
+   "to": "end",
+   "type": "question"
+  }
+ ],
+ "questions": [
+  {
+   "at": "slide:10:end+0.3",
+   "text": {
+    "en": "The wire W is last in file order. Its left end starts at **four**; its label says **zero**. When the pass reaches W, where does its left end go?",
+    "fr": "Le fil W est le dernier dans l'ordre du fichier. Son extrémité gauche commence à **quatre** ; son étiquette dit **zéro**. Quand la passe atteint W, où va son extrémité gauche ?",
+    "zh": "导线 W 在文件顺序中最后一个被重写。它的左端从 **4** 开始，标签写的是 **0**。当过程轮到 W 时，它的左端会到哪里？"
+   },
+   "hint": {
+    "en": "Every object is rewritten — W has a label too.",
+    "fr": "Chaque objet est réécrit — W a une étiquette aussi.",
+    "zh": "每个对象都会被重写——W 也有标签。"
+   },
+   "options": [
+    {
+     "label": { "en": "At zero", "fr": "À zéro", "zh": "到 0" },
+     "reply": {
+      "en": "Right: W slides left, from four to zero — the pass moves the wire too.",
+      "fr": "Exact : W glisse vers la gauche, de quatre à zéro — la passe déplace le fil aussi.",
+      "zh": "对：W 向左滑动，从 4 到 0——过程也会移动导线。"
+     },
+     "correct": true
+    },
+    {
+     "label": { "en": "It stays at four", "fr": "Il reste à quatre", "zh": "停在 4" },
+     "reply": {
+      "en": "No: W's label says zero, and the pass rewrites every object in file order.",
+      "fr": "Non : l'étiquette de W dit zéro, et la passe réécrit chaque objet dans l'ordre du fichier.",
+      "zh": "不对：W 的标签是 0，而过程按文件顺序重写每个对象。"
+     },
+     "correct": false
+    },
+    {
+     "label": { "en": "At twelve", "fr": "À douze", "zh": "到 12" },
+     "reply": {
+      "en": "No: twelve is the wire's length — its left end goes to zero.",
+      "fr": "Non : douze est la longueur du fil — son extrémité gauche va à zéro.",
+      "zh": "不对：12 是导线的长度——它的左端会到 0。"
+     },
+     "correct": false
+    }
+   ]
+  },
+  {
+   "at": "slide:11:end+0.3",
+   "text": {
+    "en": "A stayed at zero. B slid to five. C slid to ten. All three cells are four wide, and the wire — twelve long — slid to zero. The layout was **twenty** wide. What is the width after the pass?",
+    "fr": "A est resté à zéro. B a glissé à cinq. C a glissé à dix. Les trois cellules font quatre de large, et le fil — long de douze — a glissé à zéro. La disposition faisait **vingt** de large. Quelle est la largeur après la passe ?",
+    "zh": "A 停在 0。B 滑到 5。C 滑到 10。三个单元都宽 4，导线长 12，也滑到了 0。布局原本宽 **20**。过程之后，宽度是多少？"
+   },
+   "hint": {
+    "en": "The width is set by the rightmost right edge.",
+    "fr": "La largeur est fixée par le bord droit le plus à droite.",
+    "zh": "宽度由最靠右的右边缘决定。"
+   },
+   "options": [
+    {
+     "label": { "en": "Fourteen", "fr": "Quatorze", "zh": "14" },
+     "reply": {
+      "en": "Right: C's right edge lands at ten + four = fourteen, and nothing reaches further right. The next slide measures it.",
+      "fr": "Exact : le bord droit de C arrive à dix + quatre = quatorze, et rien ne va plus loin. La suite le mesure.",
+      "zh": "对：C 的右边缘到 10 + 4 = 14，没有东西更靠右。接下来会测量它。"
+     },
+     "correct": true
+    },
+    {
+     "label": { "en": "Twenty", "fr": "Vingt", "zh": "20" },
+     "reply": {
+      "en": "No: the right edge moved left with C. The next slide measures the new width.",
+      "fr": "Non : le bord droit a reculé avec C. La suite mesure la nouvelle largeur.",
+      "zh": "不对：右边缘随 C 一起左移了。接下来会测量新宽度。"
+     },
+     "correct": false
+    },
+    {
+     "label": { "en": "Twelve", "fr": "Douze", "zh": "12" },
+     "reply": {
+      "en": "No: twelve is the wire's right end — C's right edge reaches fourteen.",
+      "fr": "Non : douze est l'extrémité droite du fil — le bord droit de C atteint quatorze.",
+      "zh": "不对：12 是导线的右端——C 的右边缘到 14。"
+     },
+     "correct": false
+    }
+   ]
+  }
+ ],
+ "question": {
+  "at": "slide:13:end+0.3",
+  "text": {
+   "en": "The gap between A and B was **four**. After the pass, is it still four, or smaller?",
+   "fr": "L'écart entre A et B était de **quatre**. Après la passe, est-il encore de quatre, ou plus petit ?",
+   "zh": "A 和 B 之间的间隙原本是 **4**。过程之后，这个间隙仍然是 4，还是变小了？"
+  },
+  "hint": {
+   "en": "Look at the space between the cells.",
+   "fr": "Regardez l'espace entre les cellules.",
+   "zh": "看看单元之间的空隙。"
+  },
+  "options": [
+   {
+    "label": { "en": "Still four", "fr": "Toujours quatre", "zh": "仍然是 4" },
+    "reply": {
+     "en": "No: Part 3 measures it.",
+     "fr": "Non : la partie 3 le mesure.",
+     "zh": "不对：第三部分会测量它。"
+    },
+    "correct": false
+   },
+   {
+    "label": { "en": "Smaller", "fr": "Plus petit", "zh": "变小了" },
+    "reply": {
+     "en": "Yes: Part 3 measures it exactly.",
+     "fr": "Oui : la partie 3 le mesure exactement.",
+     "zh": "对：第三部分会精确测量它。"
+    },
+    "correct": true
+   },
+   {
+    "label": { "en": "Zero", "fr": "Zéro", "zh": "0" },
+    "reply": {
+     "en": "Not zero — the rules keep a minimum. Part 3 shows which.",
+     "fr": "Pas zéro — les règles gardent un minimum. La partie 3 montre lequel.",
+     "zh": "不是 0——规则保留一个最小值。第三部分会展示是哪个。"
+    },
+    "correct": false
+   }
+  ]
+ },
+ "chapters": [
+  {
+   "at": "start",
+   "title": {
+    "en": "It shrinks",
+    "fr": "Elle diminue",
+    "zh": "它会变小"
+   }
+  },
+  {
+   "at": "slide:9",
+   "title": {
+    "en": "Cell by cell",
+    "fr": "Cellule par cellule",
+    "zh": "逐个单元"
+   }
+  },
+  {
+   "at": "slide:12",
+   "title": {
+    "en": "Twenty to fourteen",
+    "fr": "Vingt à quatorze",
+    "zh": "20 到 14"
+   }
+  }
+ ]
+}

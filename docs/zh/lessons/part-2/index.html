@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>逐个单元重写 · 实验六 · 第二部分</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<script>
+/* v5.3: follow the site-wide light/dark theme (localStorage "site-theme", written by the page that frames this
+   lesson). Same-origin pages hear the "storage" event, so a toggle on the site flips this page live too. */
+try { var __t = localStorage.getItem("site-theme"); if (__t === "dark" || __t === "light") document.documentElement.dataset.theme = __t; } catch (e) {}
+window.addEventListener("storage", function (e) { if (e.key === "site-theme") document.documentElement.dataset.theme = (e.newValue === "dark" || e.newValue === "light") ? e.newValue : ""; });
+</script>
+<style>@font-face{font-family:'Fraunces';font-weight:700;font-style:normal;font-display:swap;src:url(fonts/fraunces-latin-700-normal.woff2) format('woff2')}@font-face{font-family:'IBM Plex Mono';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/ibm-plex-mono-latin-400-normal.woff2) format('woff2')}@font-face{font-family:'IBM Plex Mono';font-weight:500;font-style:normal;font-display:swap;src:url(fonts/ibm-plex-mono-latin-500-normal.woff2) format('woff2')}@font-face{font-family:'Source Sans 3';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/source-sans-3-latin-400-normal.woff2) format('woff2')}@font-face{font-family:'Source Sans 3';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/source-sans-3-latin-600-normal.woff2) format('woff2')}@font-face{font-family:'Source Sans 3';font-weight:700;font-style:normal;font-display:swap;src:url(fonts/source-sans-3-latin-700-normal.woff2) format('woff2')}</style>
+<meta name="lesson:title" content="逐个单元重写">
+<meta name="lesson:duration" content="129.7">
+<meta name="lesson:engine" content="5.9.1">
+<style>
+/* lesson.css — styles for the animated lesson player (lesson-engine.js).
+   Layout: one reading column. A 16:9 stage carries the lesson; captions and transport sit under it,
+   then chapters and the "your turn" bench. Group colours follow the course labs: the group holding
+   the first node name is blue, the next green, then amber and rose; cut edges are red. */
+:root {
+  --bg: #f3f5f2;
+  --surface: #ffffff;
+  --ink: #17201c;
+  --muted: #56625c;
+  --line: #d6ddd8;
+  --stage: #fbfcfa;
+  --edge: #7a8780;
+  --g0: #1d4ed8;
+  --g1: #0f6b5c;
+  --g2: #b45309;
+  --g3: #9f1239;
+  --cut: #dc2626;
+  --heavy: #b45309;
+  --copper: #a8662a;
+  --unplaced: #94a3b8;
+  --tint0: rgba(29, 78, 216, 0.07);
+  --tint1: rgba(15, 107, 92, 0.08);
+  --said: #17201c;
+  --unsaid: #9aa49f;
+  --mark: #fde68a;
+  --display: "Fraunces", Georgia, "Times New Roman", serif;
+  --body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1412; --surface: #151d1a; --ink: #e6ece9; --muted: #9ba7a1; --line: #2a3531;
+    --stage: #111916; --edge: #85938c; --g0: #6f8fff; --g1: #36b39b; --g2: #f59e0b; --g3: #fb7185;
+    --cut: #f87171; --heavy: #f59e0b; --copper: #d39a5c; --unplaced: #66758a;
+    --tint0: rgba(111, 143, 255, 0.10); --tint1: rgba(54, 179, 155, 0.10);
+    --said: #e6ece9; --unsaid: #5f6b66; --mark: #78350f;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1412; --surface: #151d1a; --ink: #e6ece9; --muted: #9ba7a1; --line: #2a3531;
+  --stage: #111916; --edge: #85938c; --g0: #6f8fff; --g1: #36b39b; --g2: #f59e0b; --g3: #fb7185;
+  --cut: #f87171; --heavy: #f59e0b; --copper: #d39a5c; --unplaced: #66758a;
+  --tint0: rgba(111, 143, 255, 0.10); --tint1: rgba(54, 179, 155, 0.10);
+  --said: #e6ece9; --unsaid: #5f6b66; --mark: #78350f;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); }   /* v5.4: the canvas itself follows the theme — an embedded page never falls back to the default white in dark mode */
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 24px 48px; margin: 0;
+}
+.wrap { max-width: 980px; margin: 0 auto; display: grid; gap: 22px; }
+header { display: grid; gap: 6px; }
+.eyebrow { font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+h1 { font-family: var(--display); font-weight: 700; font-size: clamp(30px, 5vw, 46px); line-height: 1.05; margin: 0; text-wrap: balance; }
+.lede { margin: 0; color: var(--muted); max-width: 62ch; }
+.lede a, .note a { color: inherit; }
+
+/* ---------- player ---------- */
+.player { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.stage { position: relative; aspect-ratio: 16 / 9; max-width: 100%; background: var(--stage); container-type: inline-size; overflow: hidden; }
+.stage svg.scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.layer { position: absolute; inset: 0; pointer-events: none; }
+.ov { position: absolute; opacity: 0; will-change: opacity, transform; }
+.ov [data-a] { display: inline-block; opacity: 0; }
+
+.hl { font-family: var(--display); font-weight: 700; font-size: 4.3cqw; line-height: 1.08; letter-spacing: -0.01em; max-width: 60cqw; }
+.hl b, .tag b, .sub b, .qcard b { color: var(--g0); font-weight: 700; }
+.red { color: var(--cut); }
+.sub { font-family: var(--body); font-size: 2.1cqw; color: var(--muted); font-weight: 600; margin-top: .6cqw; }
+.term { display: grid; gap: .4cqw; background: var(--surface); border: 1px solid var(--line); border-radius: 1.2cqw; padding: 1.4cqw 1.8cqw; box-shadow: 0 .6cqw 2cqw rgba(0,0,0,.06); }
+.term .t { font-family: var(--display); font-size: 3.4cqw; font-weight: 700; }
+.term .d { font-size: 1.9cqw; color: var(--muted); }
+.chip { display: inline-block; font-family: var(--mono); font-size: 2.2cqw; font-weight: 500; padding: .5cqw 1.3cqw; border-radius: 99px; border: 2px solid var(--ink); background: var(--surface); }
+.tag { font-family: var(--body); font-weight: 700; font-size: 2.2cqw; background: var(--surface); border: 1px solid var(--line); border-radius: .9cqw; padding: .6cqw 1.2cqw; }
+.tags { display: grid; gap: 1cqw; justify-items: start; }
+.tag .n, .num { font-family: var(--mono); color: var(--heavy); }
+.label { font-family: var(--display); font-weight: 700; font-size: 2.8cqw; }
+.label.c0 { color: var(--g0); } .label.c1 { color: var(--g1); } .label.c2 { color: var(--g2); } .label.c3 { color: var(--g3); }
+.vocab { display: grid; gap: .8cqw; font-size: 2cqw; }
+.vocab div { background: var(--surface); border: 1px solid var(--line); border-radius: .8cqw; padding: .5cqw 1.1cqw; }
+.vocab b { font-family: var(--display); font-size: 2.3cqw; margin-right: .6cqw; }
+.eq { font-family: var(--mono); font-size: 3.4cqw; font-weight: 500; background: var(--surface); border: 1px solid var(--line); border-radius: 1cqw; padding: 1cqw 1.6cqw; white-space: nowrap; }
+.eq .red { font-weight: 700; }
+.stamp { font-family: var(--display); font-weight: 700; font-size: 6cqw; color: var(--cut); border: .45cqw solid var(--cut); border-radius: 1cqw; padding: .2cqw 1.6cqw; rotate: -9deg; letter-spacing: .06em; text-transform: uppercase; background: color-mix(in srgb, var(--stage) 80%, transparent); }
+.bigq { width: 100cqw; }
+.bigq .q { font-family: var(--display); font-size: 16cqw; font-weight: 700; line-height: 1; color: var(--muted); text-align: center; }
+.bigq .hl { max-width: none; text-align: center; font-size: 3.6cqw; }
+.cmp { display: grid; gap: 1cqw; background: var(--surface); border: 1px solid var(--line); border-radius: 1.4cqw; padding: 2cqw 2.4cqw; width: 62cqw; box-shadow: 0 .8cqw 3cqw rgba(0,0,0,.08); }
+.cmp .row { display: grid; grid-template-columns: 1.4fr .7fr 1.3fr; align-items: baseline; gap: 1.4cqw; font-size: 2.3cqw; }
+.cmp .row .k { font-family: var(--mono); font-size: 3cqw; font-weight: 500; }
+.cmp .bad .k { color: var(--cut); }
+.cmp .good .k { color: var(--g1); }
+/* v5.4 UX: the "Pause & Guess" card is centered in the stage by its overlay — .ov-question spans the whole stage
+   with 12px padding and flex-centers the card, so the storyboard's x/y can no longer push it off the frame. */
+.ov-question { inset: 0; display: flex; align-items: center; justify-content: center; padding: 12px; }
+/* while the auto-pause pins the card, ONLY the asked card (.live, set by the engine) paints above the other
+   checkpoint cards and catches the pointer (scroll a too-tall card, select text); every other card stays
+   click-through, exactly as before — before v5.5 the rule matched every .qcard, so the invisible (opacity-0)
+   later-DOM cards stacked on top of the pinned one and ate its clicks */
+.stage.asking .ov-question.live { z-index: 6; }
+.stage.asking .ov-question.live .qcard { pointer-events: auto; }
+/* v5.4 UX: the card can never be taller than the stage minus the overlay's 24px padding — it scrolls internally
+   (overflow-y) instead of clipping off the bottom edge; vertical spacing tightened a touch for 3-option cards */
+.qcard { background: var(--surface); border: 2px solid var(--ink); border-radius: 1.4cqw; padding: 1.3cqw 2cqw; width: 44cqw; display: grid; gap: .5cqw; max-height: calc(100% - 24px); overflow-y: auto; }
+.qcard .e { font-family: var(--mono); font-size: 1.7cqw; letter-spacing: .1em; text-transform: uppercase; color: var(--heavy); }
+.qcard .q { font-family: var(--display); font-size: 3.1cqw; font-weight: 700; line-height: 1.12; }
+.qcard .h { font-size: 1.8cqw; color: var(--muted); }
+.qbtns { display: none; gap: .8cqw; flex-wrap: wrap; }
+.stage.asking .ov-question.live .qbtns { display: flex; }
+.qbtns .btn { font-size: 1.8cqw; padding: .55cqw 1.2cqw; }
+.qans { color: var(--ink); font-size: 1.9cqw; }
+.qans:empty { display: none; }
+/* v5.4: after an answer the options fold away and Continue ▶ stands out — playback auto-resumes in 2.5 s */
+.qcard.answered .qbtns { display: none; }
+/* v5.4 UX: option buttons render in uniform neutral text before the guess — even if a storyboard label still
+   carried markup, nothing inside a .qbtns button may take the accent colour (the engine also escapes labels) */
+.qcard .qbtns .btn :is(b, strong, .red, .num) { color: inherit; font-weight: inherit; }
+.qrow { display: flex; gap: .9cqw; justify-content: flex-end; }
+.qcard.answered .qrow .qcont { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+/* v5.4 UX: crisp hover/focus on the checkpoint option & action buttons (Skip/Continue too, and the bench copy):
+   an ~11% accent-tinted background + accent border + 1px lift, 120ms — the vars swap, so both themes get it */
+.qbtns .btn, .qrow .btn, .bench-opts .btn { transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, transform 120ms ease; }
+.qbtns .btn:hover, .qbtns .btn:focus-visible,
+.qrow .btn:hover, .qrow .btn:focus-visible,
+.bench-opts .btn:hover, .bench-opts .btn:focus-visible {
+  background: color-mix(in srgb, var(--g0) 11%, var(--surface));
+  border-color: var(--g0); color: var(--ink); cursor: pointer; transform: translateY(-1px);
+}
+/* v5.5 UX: correct/wrong styling appears only AFTER a click (the picked option, plus the right one when the
+   pick is wrong) — before that all options are neutral; the tinted background makes the highlight unmistakable
+   and these rules sit after the hover rules, so they win the equal-specificity tie */
+.qbtns .btn.good { border-color: var(--g1); color: var(--g1); background: color-mix(in srgb, var(--g1) 14%, var(--surface)); }
+.qbtns .btn.bad { border-color: var(--cut); color: var(--cut); background: color-mix(in srgb, var(--cut) 12%, var(--surface)); }
+.thumbs { display: flex; gap: 2cqw; }
+.thumb { background: var(--surface); border: 1px solid var(--line); border-radius: 1.2cqw; padding: 1cqw; display: grid; gap: .4cqw; justify-items: center; width: 22cqw; position: relative; }
+.thumb svg { width: 100%; height: auto; display: block; }
+.thumb .c { font-family: var(--mono); font-size: 1.75cqw; font-weight: 500; white-space: nowrap; }
+.thumb.best { border: 2px solid var(--g1); }
+.thumb .ok { position: absolute; top: -1.6cqw; right: -1.2cqw; background: var(--g1); color: #fff; font-weight: 700; font-size: 1.7cqw; border-radius: 99px; padding: .3cqw 1cqw; }
+
+.counter { display: grid; justify-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: 1.2cqw; padding: .9cqw 1.6cqw; min-width: 15cqw; }
+.counter .l, .balance .l { font-family: var(--mono); font-size: 1.6cqw; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.counter .v { font-family: var(--mono); font-size: 6.2cqw; font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums; }
+.counter.bad .v { color: var(--cut); }
+.counter.good .v { color: var(--g1); }
+.balance { display: grid; gap: .8cqw; background: var(--surface); border: 1px solid var(--line); border-radius: 1.2cqw; padding: 1.2cqw 1.6cqw; width: 19cqw; }
+.bars { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 1.6cqw; height: 15cqw; align-items: end; }
+.bar { background: var(--g0); border-radius: .5cqw .5cqw 0 0; height: 0; display: flex; justify-content: center; align-items: flex-start; color: #fff; font-family: var(--mono); font-size: 2cqw; padding-top: .3cqw; }
+.bar.c1 { background: var(--g1); } .bar.c2 { background: var(--g2); } .bar.c3 { background: var(--g3); }
+.cap { position: absolute; left: -.6cqw; right: -.6cqw; height: 0; border-top: .3cqw dashed var(--cut); opacity: 0; }
+.cap span { position: absolute; right: 0; top: -2.6cqw; font-family: var(--mono); font-size: 1.5cqw; color: var(--cut); }
+.verdict { font-weight: 700; font-size: 1.9cqw; min-height: 1.2em; }
+.verdict.no { color: var(--cut); }
+.verdict.yes { color: var(--g1); }
+.banner { position: absolute; left: 2cqw; top: 2cqw; display: none; gap: 1cqw; align-items: center; pointer-events: auto; font-size: 1.9cqw; }
+.stage.free .banner { display: flex; }
+.banner b { font-family: var(--display); font-size: 2.6cqw; }
+
+/* svg pieces */
+.node rect { transition: fill .45s, stroke .45s; }
+.g0 rect { fill: var(--g0); stroke: var(--g0); }
+.g1 rect { fill: var(--g1); stroke: var(--g1); }
+.g2 rect { fill: var(--g2); stroke: var(--g2); }
+.g3 rect { fill: var(--g3); stroke: var(--g3); }
+.nu rect { fill: var(--unplaced); stroke: var(--unplaced); }
+.ncell rect { fill: var(--surface); stroke: var(--copper); stroke-width: 3; }
+.node text { fill: #fff; font-family: var(--body); font-weight: 700; font-size: 21px; text-anchor: middle; dominant-baseline: central; }
+.ncell text { fill: var(--ink); }
+.node { cursor: pointer; }
+.node:focus-visible rect { stroke: var(--ink); stroke-width: 4; }
+.main { stroke: var(--edge); stroke-linecap: round; transition: stroke .35s; }
+.wire { stroke: var(--copper); stroke-width: 2.2; stroke-linecap: round; }
+.edge.cut .main { stroke: var(--cut); stroke-dasharray: 10 7; }
+.edge.heavy .main { stroke: var(--heavy); }
+.edge.pulse .main { animation: lesson-pulse 1s ease-in-out 2; }
+@keyframes lesson-pulse { 50% { stroke-width: 12; } }
+.wl rect { fill: var(--stage); stroke: var(--line); transition: fill .3s, stroke .3s; }
+.wl text { fill: var(--ink); font-family: var(--mono); font-size: 16px; font-weight: 500; text-anchor: middle; dominant-baseline: central; }
+.edge.cut .wl rect { stroke: var(--cut); }
+.edge.flash .wl rect { fill: var(--mark); stroke: var(--heavy); }
+.chipbody { fill: none; stroke: var(--copper); stroke-width: 3; }
+.pin { fill: var(--copper); }
+.divider { stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: 8 8; }
+.tint0 { fill: var(--tint0); }
+.tint1 { fill: var(--tint1); }
+
+/* captions */
+.captions { padding: 14px 18px; border-top: 1px solid var(--line); min-height: 3.6em; font-size: 19px; line-height: 1.45; }
+.captions span { color: var(--unsaid); transition: color .15s; }
+.captions span.said { color: var(--said); }
+.player.nocc .captions { display: none; }
+
+/* transport */
+.transport { display: grid; grid-template-columns: auto 1fr auto; gap: 10px 14px; align-items: center; padding: 12px 16px 14px; border-top: 1px solid var(--line); }
+.play { width: 46px; height: 46px; border-radius: 50%; border: 0; background: var(--ink); color: var(--bg); font-size: 18px; cursor: pointer; display: grid; place-items: center; }
+.scrub { display: grid; gap: 4px; min-width: 0; }
+.scrub input { width: 100%; accent-color: var(--g0); }
+.time { font-family: var(--mono); font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.opts { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button, .tbtn { font-family: var(--mono); font-size: 13px; padding: 6px 9px; border: 0; background: var(--surface); color: var(--ink); cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.tbtn { border: 1px solid var(--line); border-radius: 8px; }
+.tbtn[aria-pressed="false"] { color: var(--muted); text-decoration: line-through; }
+/* v5.6: questions toggle + volume cluster */
+.qbtn[aria-pressed="false"] { color: var(--muted); text-decoration: line-through; }
+.volbox { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--line); border-radius: 8px; padding: 2px 8px; background: var(--surface); }
+.volbox .vbtn { border: 0; background: none; cursor: pointer; font-size: 14px; padding: 4px 2px; line-height: 1; }
+.volbox .vol { width: 90px; accent-color: var(--g0); }
+.volval { font-family: var(--mono); font-size: 12px; color: var(--muted); min-width: 3ch; text-align: right; font-variant-numeric: tabular-nums; }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--g0); outline-offset: 2px; }
+/* v5.8 (2026-12-15), mobile-responsive player (tested at 375–390 px width, 390x844 portrait):
+   the control bar reflows into a clean 2-row layout — the seek/scrub bar spans the FULL width on
+   top (with a 24px thumb so it is grabbable), the play button + grouped option controls sit below
+   with >= 40px tap targets; the volume cluster compacts (64px slider) and wraps cleanly — the
+   mute button and the GainNode boost chain are untouched. */
+@media (max-width: 640px) {
+  body { padding-block: 14px 32px; }
+  .wrap { gap: 14px; }
+  .transport { grid-template-columns: auto 1fr; grid-template-areas: "scrub scrub" "play opts"; row-gap: 10px; padding: 10px 12px 12px; }
+  .transport .play { grid-area: play; width: 44px; height: 44px; }
+  .scrub { grid-area: scrub; }
+  /* larger, easier-to-grab scrub thumb on touch screens */
+  .scrub input { -webkit-appearance: none; appearance: none; height: 30px; background: transparent; cursor: pointer; }
+  .scrub input::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: var(--line); }
+  .scrub input::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 24px; height: 24px; margin-top: -8px; border-radius: 50%; background: var(--g0); border: 2px solid var(--surface); }
+  .scrub input::-moz-range-track { height: 8px; border-radius: 4px; background: var(--line); }
+  .scrub input::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: var(--g0); border: 2px solid var(--surface); }
+  .opts { grid-area: opts; justify-content: flex-start; gap: 8px; }
+  .opts .seg button, .opts .tbtn, .opts .sbtn, .volbox .vbtn, .subsel select { min-width: 40px; min-height: 40px; padding: 8px 12px; font-size: 14px; }
+  .subsel { font-size: 14px; }
+  /* compact volume cluster: mute + a 64px slider + value wrap cleanly instead of overflowing;
+     the slider still drives the same log curve / GainNode boost (engine untouched) */
+  .volbox { padding: 2px 6px; }
+  .volbox .vol { width: 64px; height: 30px; }
+  .captions { font-size: 16px; padding: 10px 12px; min-height: 3.2em; }
+  /* v5.8: Pause & Predict card on a phone — near full stage width, full-width tappable option
+     buttons (>= 44px tall), readable cqw-scaled text, and an internal scroll fallback so a tall
+     card never clips off the stage (the overlay keeps 8px padding, the card caps at 100% - 16px) */
+  .ov-question { padding: 8px; }
+  .qcard { width: 94cqw; max-height: calc(100% - 16px); padding: 3cqw 4cqw; gap: 1.6cqw; border-radius: 4cqw; }
+  .qcard .e { font-size: 3cqw; }
+  .qcard .q { font-size: 5.4cqw; }
+  .qcard .h, .qcard .qans { font-size: 3.6cqw; }
+  .qbtns { flex-direction: column; gap: 1.6cqw; }
+  .qbtns .btn { width: 100%; min-height: 44px; font-size: 4.2cqw; padding: 2cqw 3cqw; border-radius: 3cqw; }
+  .qrow { gap: 2cqw; }
+  .qrow .btn { flex: 1; min-height: 44px; font-size: 4.2cqw; padding: 2cqw 3cqw; border-radius: 3cqw; }
+}
+
+/* chapters + bench */
+.chapters { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.chapters button { width: 100%; display: grid; grid-template-columns: 4.5em 1fr; gap: 10px; text-align: left; background: none; border: 0; border-left: 3px solid var(--line); padding: 6px 12px; font: inherit; color: var(--muted); cursor: pointer; }
+.chapters button .ts { font-family: var(--mono); font-size: 14px; font-variant-numeric: tabular-nums; }
+.chapters button[aria-current="true"] { border-left-color: var(--g0); color: var(--ink); font-weight: 600; }
+.cols { display: grid; grid-template-columns: 1fr 1.25fr; gap: 22px; align-items: start; }
+@media (max-width: 760px) { .cols { grid-template-columns: 1fr; } }
+h2 { font-family: var(--display); font-size: 24px; margin: 0 0 8px; }
+.bench { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; display: grid; gap: 14px; min-width: 0; }
+.bench.pulse { animation: lesson-benchin 1.2s ease 2; }
+@keyframes lesson-benchin { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--g0) 35%, transparent); } }
+.bench p { margin: 0; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.btn { font: 600 15px var(--body); padding: 8px 14px; border-radius: 9px; border: 1px solid var(--ink); background: var(--surface); color: var(--ink); cursor: pointer; }
+.btn.primary { background: var(--ink); color: var(--bg); }
+.seedbox { width: 5.5em; font: 500 15px var(--mono); padding: 7px 9px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.feedback { border-left: 3px solid var(--g1); padding: 4px 0 4px 12px; }
+.feedback:empty { display: none; }
+.readout { font-family: var(--mono); font-size: 14.5px; background: var(--bg); border-radius: 8px; padding: 10px 12px; font-variant-numeric: tabular-nums; }
+.note { font-size: 14px; color: var(--muted); max-width: 70ch; }
+.ok { color: var(--g1); font-weight: 700; } .no { color: var(--cut); font-weight: 700; }
+.norec .node rect, .norec .main, .norec .wl rect { transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .node rect, .main, .wl rect, .captions span { transition: none !important; }
+  .edge.pulse .main, .bench.pulse { animation: none; }
+}
+
+/* ---------- floorplan scene (B*-tree + floor of blocks) ----------
+   Block colours come from the lab (one fixed colour per block id, the course's paper palette) and are set inline.
+   Tree links: left child = solid ("next door"), right child = dashed ("upstairs"). The skyline is amber. */
+:root { --sky: #d97706; --waste: rgba(220, 38, 38, 0.10); --over: rgba(220, 38, 38, 0.13); --gridline: #e3e8e4; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --sky: #fbbf24; --waste: rgba(248, 113, 113, 0.14); --over: rgba(248, 113, 113, 0.16); --gridline: #1f2a26; } }
+:root[data-theme="dark"] { --sky: #fbbf24; --waste: rgba(248, 113, 113, 0.14); --over: rgba(248, 113, 113, 0.16); --gridline: #1f2a26; }
+.fp-gridlines line { stroke: var(--gridline); stroke-width: 1; }
+.fp-outline { fill: none; stroke: var(--ink); stroke-width: 2; stroke-dasharray: 9 6; opacity: .55; }
+.fp-outline-lab { font-family: var(--mono); font-size: 14px; fill: var(--muted); text-anchor: end; }
+.fp-floorline { stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+.fp-axis text { font-family: var(--mono); font-size: 12.5px; fill: var(--muted); text-anchor: middle; dominant-baseline: central; }
+.fp-axis .fp-axis-y { text-anchor: end; }
+.fp-overzone { fill: url(#fp-over); stroke: none; transition: opacity .3s; }
+.fp-over-line { stroke: var(--cut); stroke-width: 2.4; opacity: .55; }
+.fp-hatch-bg { fill: var(--waste); }
+.fp-hatch-line { stroke: var(--cut); stroke-width: 2; opacity: .35; }
+.fp-waste { fill: url(#fp-hatch); }
+.fpb rect { stroke-width: 2; fill-opacity: .92; }
+.fpb .fp-bid { fill: #fff; font-family: var(--body); font-weight: 700; font-size: 21px; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.fpb .fp-dim { fill: #fff; font-family: var(--mono); font-size: 12.5px; text-anchor: middle; dominant-baseline: central; opacity: .9; pointer-events: none; }
+.fpb.out rect { stroke: var(--cut); stroke-width: 4; stroke-dasharray: 7 4; }
+.fpb.hl rect, .fpn.hl circle:not(.fp-ring) { stroke: var(--ink); stroke-width: 4; }
+.fp-sky { fill: none; stroke: var(--sky); stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; }
+.fp-bbox { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: 10 6; }
+.fp-bboxlab rect { fill: var(--surface); stroke: var(--ink); stroke-width: 1.5; }
+.fp-bboxlab text { font-family: var(--mono); font-size: 15px; font-weight: 500; fill: var(--ink); text-anchor: middle; dominant-baseline: central; }
+.fp-coords circle { fill: var(--ink); }
+.fp-coords text { font-family: var(--mono); font-size: 13px; font-weight: 500; fill: var(--ink); paint-order: stroke; stroke: var(--stage); stroke-width: 4px; }
+.fp-edge { stroke: var(--edge); stroke-width: 3; stroke-linecap: round; }
+.fp-edge.right { stroke-dasharray: 8 6; }
+.fpn circle { stroke-width: 3; }
+.fpn .fp-ring { fill: none; stroke: var(--ink); stroke-width: 3; opacity: 0; }
+.fpn.hl .fp-ring { opacity: 1; }
+.fpn text { font-family: var(--body); font-weight: 700; font-size: 20px; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.fpk { cursor: pointer; }
+.fpk:focus-visible { outline: none; }
+.fpk:focus-visible rect, .fpk:focus-visible circle:not(.fp-ring) { stroke: var(--ink); stroke-width: 4; }
+.fp-badges circle { fill: var(--ink); }
+.fp-badges text { fill: var(--bg); font-family: var(--mono); font-size: 12.5px; font-weight: 500; text-anchor: middle; dominant-baseline: central; }
+.fp-link rect { fill: var(--surface); stroke: var(--line); }
+.fp-link text { font-family: var(--body); font-size: 13px; font-weight: 600; fill: var(--muted); text-anchor: middle; dominant-baseline: central; }
+.fp-legal { font-family: var(--body); font-weight: 700; font-size: 1.9cqw; background: var(--surface); border: 2px solid var(--line); border-radius: .9cqw; padding: .4cqw 1.1cqw; white-space: nowrap; }
+.fp-legal.yes { color: var(--g1); border-color: var(--g1); }
+.fp-legal.no { color: var(--cut); border-color: var(--cut); }
+.fp-counter { min-width: 17cqw; }
+.fp-thumb svg { max-height: 16cqw; }
+.fp-ops .btn[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.norec .fp-overzone { transition: none !important; }
+
+/* ---------- placement scene (v5) ---------- */
+.pl-chip { fill: var(--tint0); stroke: none; }
+.pl-gridlines line { stroke: var(--line); stroke-width: 1; opacity: .55; }
+/* v5.1 heat grid: the GCell lattice and one tile per GCell, painted from the deposit replay */
+.pl-glines line { stroke: var(--heavy); stroke-width: 1.4; stroke-dasharray: 6 4; opacity: .6; }
+.pl-tile { stroke: none; }
+.pl-tilering { fill: none; stroke: var(--ink); stroke-width: 3; opacity: 0; }
+.pl-tilering.hl { opacity: 1; }
+.pl-wall { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: 10 6; opacity: .5; transition: stroke .15s, opacity .15s; }
+.pl-wall.hit { stroke: var(--cut); opacity: 1; }
+.pl-axis text { font-family: var(--mono); font-size: 12px; fill: var(--muted); text-anchor: middle; dominant-baseline: central; }
+.pl-axis .pl-axis-y { text-anchor: end; }
+.pl-net rect { fill: var(--edge); fill-opacity: .05; stroke: var(--edge); stroke-width: 1.6; }
+.pl-net line { stroke: var(--copper); stroke-width: 2.4; stroke-linecap: round; opacity: .8; }
+.pl-net text { font-family: var(--mono); font-size: 13px; font-weight: 500; fill: var(--ink); text-anchor: middle; dominant-baseline: central; paint-order: stroke; stroke: var(--stage); stroke-width: 4px; }
+.pl-net.hot rect { stroke: var(--heavy); stroke-width: 2.6; fill: var(--heavy); fill-opacity: .08; }
+.pl-trial { fill: none; stroke: var(--heavy); stroke-width: 2; stroke-dasharray: 6 5; }
+.plk { cursor: grab; outline: none; touch-action: none; }
+.plk rect { stroke: var(--surface); stroke-width: 1.5; }
+.plk text, .pl-ghost text { fill: #fff; font-family: var(--body); font-weight: 700; font-size: 16px; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.plk .pl-ring { fill: none; stroke: var(--ink); stroke-width: 2.5; opacity: 0; }
+.plk.hl .pl-ring, .plk:focus-visible .pl-ring { opacity: 1; }
+.plk.pad rect:not(.pl-ring) { stroke: var(--ink); stroke-width: 2.5; }
+.pl-ghost rect { fill: var(--heavy); fill-opacity: .35; stroke: var(--heavy); stroke-width: 2; stroke-dasharray: 5 4; }
+.pl-ghost.bad rect { fill: var(--cut); stroke: var(--cut); }
+.pl-ghost text { fill: var(--ink); }
+.pl-bestpos rect { fill: none; stroke-width: 2.2; stroke-dasharray: 4 4; }
+.pl-thermo .tube { fill: var(--surface); stroke: var(--line); stroke-width: 2; }
+.pl-thermo text { font-family: var(--mono); font-size: 13px; fill: var(--muted); text-anchor: middle; }
+.pl-thermo text.v { font-size: 14px; font-weight: 500; fill: var(--ink); font-variant-numeric: tabular-nums; }
+.pl-card text { font-family: var(--body); font-size: 18px; fill: var(--ink); font-variant-numeric: tabular-nums; }
+.pl-card .delta { font-family: var(--mono); font-size: 21px; font-weight: 500; }
+.pl-card .delta.worse, .pl-card .verdict.no { fill: var(--cut); }
+.pl-card .delta.better, .pl-card .verdict.yes { fill: var(--g1); }
+.pl-card .delta.free, .pl-card .verdict.free { fill: var(--muted); }
+.pl-card .verdict { font-weight: 700; font-size: 22px; text-anchor: end; }
+.pl-dice .track { fill: var(--line); fill-opacity: .55; stroke: var(--edge); stroke-width: 1.2; }
+.pl-dice .pfill { fill: var(--g1); opacity: .75; }
+.pl-dice .pfill.sure { opacity: .3; }
+.pl-dice text { font-family: var(--body); font-size: 15.5px; fill: var(--muted); }
+.pl-dice text.u { font-family: var(--mono); font-size: 13.5px; text-anchor: middle; fill: var(--ink); }
+.pl-dice .marker line { stroke: var(--ink); stroke-width: 2.5; }
+.pl-dice .marker circle { fill: var(--ink); stroke: var(--surface); stroke-width: 2; }
+.pl-dice .marker.yes circle { fill: var(--g1); } .pl-dice .marker.no circle { fill: var(--cut); }
+.pl-tally text { font-family: var(--body); font-size: 17px; font-weight: 600; fill: var(--ink); font-variant-numeric: tabular-nums; white-space: pre; }
+.pl-tally text.kinds { font-size: 15px; font-weight: 400; fill: var(--muted); }
+.pl-chart .axis, .pl-spread .axis { stroke: var(--edge); stroke-width: 1.5; }
+.pl-chart .cur { fill: none; stroke: var(--g0); stroke-width: 2.4; stroke-linejoin: round; }
+.pl-chart .best { fill: none; stroke: var(--g1); stroke-width: 2; stroke-dasharray: 5 4; }
+.pl-chart .dot { fill: var(--g0); stroke: var(--surface); stroke-width: 2; }
+.pl-chart .startline { stroke: var(--edge); stroke-width: 1; stroke-dasharray: 3 5; }
+.pl-chart text, .pl-spread text { font-family: var(--mono); font-size: 12.5px; fill: var(--muted); }
+.pl-chart .tick { text-anchor: end; dominant-baseline: central; }
+.pl-chart .tick.x, .pl-spread .tick.x { text-anchor: start; dominant-baseline: auto; }
+.pl-chart .tick.x.end { text-anchor: end; } .pl-spread .tick.x.mid { text-anchor: middle; }
+.pl-chart .lab.start { text-anchor: end; }
+.pl-chart .lab.bestl { fill: var(--g1); font-weight: 500; }
+.pl-spread .d { fill: var(--edge); }
+.pl-spread .d.hot { fill: var(--heavy); stroke: var(--surface); stroke-width: 1.5; }
+.pl-spread .median { stroke: var(--g0); stroke-width: 2; stroke-dasharray: 5 4; }
+.pl-spread .lab.med { fill: var(--g0); }
+.pl-spread .lab.hot { fill: var(--heavy); font-weight: 500; font-size: 13.5px; paint-order: stroke; stroke: var(--stage); stroke-width: 4px; }
+.pl-spread .lab.endl { text-anchor: end; }
+.pl-spread .lead { stroke: var(--heavy); stroke-width: 1.2; }
+.pl-spread .scap { font-family: var(--body); font-size: 15px; fill: var(--ink); }
+.pl-counter { min-width: 17cqw; }
+.pl-ops label { display: inline-flex; gap: 6px; align-items: center; font-size: 14.5px; }
+.pl-seed { width: 5.5em; font: inherit; padding: 5px 7px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); }
+.pl-thumb svg { width: 11cqw; }
+.pl-piles rect { fill: none; stroke: var(--cut); stroke-width: 3; }
+.pl-piles circle { fill: var(--cut); stroke: var(--surface); stroke-width: 2; }
+.pl-piles text { fill: #fff; font-family: var(--mono); font-weight: 500; font-size: 13px; text-anchor: middle; dominant-baseline: central; }
+.pl-land .ground { fill: var(--tint1); stroke: none; }
+.pl-land .line { fill: none; stroke: var(--g1); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.pl-land .ball { fill: var(--heavy); stroke: var(--surface); stroke-width: 2.5; }
+.pl-land .lab { font-family: var(--body); font-size: 15.5px; font-weight: 600; fill: var(--ink); text-anchor: middle; }
+
+/* ---------- inside the all-parts player ---------- */
+html.embedded body { background: transparent; padding: 0; margin: 0; }
+html.embedded .wrap { padding: 14px 16px 6px; }   /* v5.4: clean padding when framed by the player (was 0) */
+/* v5.4: the part-title header is a surface card in BOTH themes, so dark mode keeps a readable heading on a
+   dark surface instead of pale text on the transparent (white-default) canvas */
+html.embedded .wrap > header { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
+html.embedded .wrap > header .eyebrow { display: none; }
+html.embedded .wrap > header h1 { font-size: clamp(20px, 2.6vw, 28px); margin-top: 0; }
+
+/* ---------- subtitles menu ---------- */
+.subsel { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.subsel select { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 5px 6px; }
+.captions:lang(zh) { font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif; letter-spacing: .02em; }
+
+/* ---------- sounds button ---------- */
+.sbtn { font-family: var(--mono); font-size: 13px; padding: 6px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); cursor: pointer; }
+.sbtn[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.sbtn[aria-pressed="false"] { color: var(--muted); }
+.opts { flex-wrap: wrap; }
+
+/* ---------- v5.7 routing scene (detailed-routing labs: track grid, blockages, pins, access points) ---------- */
+.rt-chip { fill: color-mix(in srgb, var(--stage) 82%, transparent); stroke: var(--copper); stroke-width: 3; }
+.rt-line { stroke: var(--line); stroke-width: 1; opacity: .8; }
+.rt-dot { fill: var(--edge); opacity: .55; }
+.rt-block { fill: color-mix(in srgb, var(--cut) 26%, var(--stage)); stroke: var(--cut); stroke-width: 2.4; stroke-dasharray: 8 5; }
+.rt-block.on { fill: color-mix(in srgb, var(--cut) 45%, var(--stage)); stroke-width: 3.4; }
+.rt-block.bad { fill: color-mix(in srgb, var(--cut) 60%, var(--stage)); }
+.rt-pin { cursor: pointer; }
+.rt-pin .rt-pinbody { fill: var(--g0); stroke: var(--ink); stroke-width: 2; }
+.rt-pin.sel .rt-pinbody { fill: var(--g2); stroke-width: 3.4; }
+.rt-pin .rt-pinlabel { fill: #fff; font-family: var(--body); font-weight: 700; font-size: 17px; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.rt-accbox { fill: var(--g1); stroke: var(--ink); stroke-width: 1.6; }
+.rt-accbox.blocked { fill: var(--cut); }
+.rt-acclabel { fill: var(--ink); font-family: var(--mono); font-size: 15px; font-weight: 500; }
+.rt-arrowline { stroke: var(--heavy); stroke-width: 3; }
+.rt-arrowhead { fill: var(--heavy); }
+.rt-arrow.hot .rt-arrowline { stroke: var(--cut); stroke-width: 5; }
+.rt-arrow.hot .rt-arrowhead { fill: var(--cut); }
+.rt-ring { stroke: var(--g2); }
+.rt-react.ok { stroke: var(--g1); }
+.rt-react.bad { stroke: var(--cut); }
+.rt-react.okfill { fill: var(--g1); stroke: none; }
+.rt-react.badfill { fill: var(--cut); stroke: none; }
+
+/* ---------- v5.9 pattern scene (DRC-style layout pattern matching: layers, rules, markers) ----------
+   Layer fills come from the lab (the course core's palette: M1 #2a6f97, M2 #bc4749, VIA #6a994e), set as
+   presentation attributes in the engine, so the CSS classes below only add strokes and effects. */
+.pt-chip { fill: color-mix(in srgb, var(--stage) 82%, transparent); stroke: var(--copper); stroke-width: 3; }
+.pt-grid line { stroke: var(--line); stroke-width: 1; opacity: .5; }
+.pt-shape { cursor: pointer; }
+.pt-shape rect { fill-opacity: .85; stroke-width: 2; }
+.pt-shape text { fill: #fff; font-family: var(--body); font-weight: 700; font-size: 17px; text-anchor: middle; dominant-baseline: central; pointer-events: none; paint-order: stroke; stroke: rgba(0, 0, 0, .25); stroke-width: 3px; }
+.pt-shape.hl rect { stroke: var(--ink); stroke-width: 4; fill-opacity: 1; }
+.pt-shape:focus-visible { outline: none; }
+.pt-shape:focus-visible rect { stroke: var(--ink); stroke-width: 4; }
+.pt-shape rect.bad { stroke: var(--cut); stroke-width: 4; }
+.pt-edge { stroke: var(--heavy); stroke-width: 5; stroke-linecap: round; opacity: 0; pointer-events: none; }
+.pt-medge { stroke: var(--heavy); stroke-width: 5; stroke-linecap: round; }
+.pt-marrow { stroke: var(--ink); stroke-width: 2.5; }
+.pt-mhead { fill: var(--ink); }
+.pt-mval { font-family: var(--mono); font-size: 15px; font-weight: 500; fill: var(--ink); text-anchor: middle; paint-order: stroke; stroke: var(--stage); stroke-width: 4px; }
+.pt-note { font-family: var(--body); font-size: 14px; font-weight: 600; fill: var(--muted); text-anchor: middle; paint-order: stroke; stroke: var(--stage); stroke-width: 4px; }
+.pt-badge rect { fill: var(--surface); stroke: var(--ink); stroke-width: 1.5; }
+.pt-badge text { font-family: var(--mono); font-size: 13px; font-weight: 500; fill: var(--ink); text-anchor: middle; dominant-baseline: central; }
+.pt-badge.ok rect { stroke: var(--g1); fill: color-mix(in srgb, var(--g1) 14%, var(--surface)); }
+.pt-badge.ok text { fill: var(--g1); font-weight: 700; }
+.pt-badge.no rect { stroke: var(--cut); fill: color-mix(in srgb, var(--cut) 12%, var(--surface)); }
+.pt-badge.no text { fill: var(--cut); font-weight: 700; }
+.pt-marker .pt-badge rect { fill: var(--cut); stroke: var(--cut); }
+.pt-marker .pt-badge text { fill: #fff; font-weight: 700; }
+.pt-marker.ok .pt-badge rect { fill: var(--g1); stroke: var(--g1); }
+.pt-mpole { stroke: var(--cut); stroke-width: 2.5; }
+.pt-marker.ok .pt-mpole { stroke: var(--g1); }
+.pt-react { fill: none; stroke-width: 5; }
+.pt-react.ok { stroke: var(--g1); }
+.pt-react.bad { stroke: var(--cut); }
+.pt-modes .btn[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+
+</style>
+</head>
+<body>
+<div id="lesson-root"></div>
+<audio id="lesson-audio" preload="metadata" src="lesson-zh.m4a"></audio>
+<script src="../lesson-engine.js"></script>
+<script>
+LessonEngine.mount({"sb": {"scene": "placement", "pageTitle": {"en": "The rewrite, cell by cell · Lab 06 · part 2", "fr": "La réécriture, cellule par cellule · Lab 06 · partie 2", "zh": "逐个单元重写 · 实验六 · 第二部分"}, "eyebrow": {"en": "Lab 06 · 1-D compaction · animated lesson, part 2 of 5", "fr": "Lab 06 · compactage 1-D · leçon animée, partie 2 sur 5", "zh": "实验六 · 一维压实 · 动画课，共 5 部分，这是第 2 部分"}, "title": {"en": "The rewrite, cell by cell", "fr": "La réécriture, cellule par cellule", "zh": "逐个单元重写"}, "lede": {"en": "Part 1 asked whether the width would shrink. It does. This lesson watches the rewrite move each object to its label's position, one at a time, in file order — A stays, B slides to five, C to ten, and the wire W slides too — until the width drops from twenty to fourteen. Drag a cell in the try-it panel under the stage.", "fr": "La partie 1 demandait si la largeur allait diminuer. Elle diminue. Cette leçon regarde la réécriture déplacer chaque objet à la position de son étiquette, un par un, dans l'ordre du fichier — A reste, B glisse à cinq, C à dix, et le fil W glisse aussi — jusqu'à ce que la largeur passe de vingt à quatorze. Faites glisser une cellule dans le panneau d'essai sous la scène.", "zh": "第一部分问宽度会不会变小。会变小。本课观看重写如何按文件顺序、一个一个地把每个对象移动到其标签的位置——A 不动，B 滑到 5，C 滑到 10，导线 W 也会滑动——直到宽度从 20 降到 14。可以在舞台下方的试一试面板中拖动单元。"}, "note": {"en": "Every number comes from the Lab 06 checker (compact_1d_check.py --json on the tiny instance): the rewrite slides B 8→5, C 16→10 and the wire W 4→0 (left ends), and the span drops 20 → 14. The compaction checker's --json is not yet accepted by build_lesson.py --data (engine wish Q7(a)); both static runs are pinned in this storyboard from the same file. The ordered per-cell glides are engine Wish 1 — until it lands, one run switch at 'Watch' plus the highlight rings and tags carry the per-cell story.", "fr": "Chaque nombre vient du vérificateur du Lab 06 (compact_1d_check.py --json sur l'instance tiny) : la réécriture glisse B de 8 à 5, C de 16 à 10 et le fil W de 4 à 0 (extrémités gauches), et l'envergure passe de 20 à 14. Le --json du vérificateur de compactage n'est pas encore accepté par build_lesson.py --data (souhait moteur Q7(a)) ; les deux passes statiques sont épinglées dans ce storyboard depuis le même fichier. Les glissements cellule par cellule, dans l'ordre, sont le souhait moteur n° 1 — en attendant, un seul changement de passe à « Watch » plus les anneaux de surbrillance et les étiquettes portent l'histoire cellule par cellule.", "zh": "所有数字均来自实验六检查器（compact_1d_check.py --json，tiny 实例）：重写把 B 从 8 滑到 5、C 从 16 滑到 10、导线 W 从 4 滑到 0（左端），跨度从 20 降到 14。压实检查器的 --json 尚未被 build_lesson.py --data 接受（引擎愿望 Q7(a)）；两个静态运行都在本故事板中从同一文件固定。按顺序逐个单元的滑动是引擎愿望 1——在它实现之前，由“Watch”处的一次运行切换加高亮环和标签来讲述逐个单元的故事。"}, "placement": {"run": "starter", "base": {"cells": ["A", "B", "C", "W"], "nets": [], "walls": {"min": 0, "max": 24}, "moves": 0, "start": {"A": {"x": 0, "y": 2}, "B": {"x": 8, "y": 2}, "C": {"x": 16, "y": 1}, "W": {"x": 4, "y": 7}}}, "runs": {"starter": {"moves": 0, "start": {"A": {"x": 0, "y": 2}, "B": {"x": 8, "y": 2}, "C": {"x": 16, "y": 1}, "W": {"x": 4, "y": 7}}}, "compact_x": {"moves": 0, "start": {"A": {"x": 0, "y": 2}, "B": {"x": 5, "y": 2}, "C": {"x": 10, "y": 1}, "W": {"x": 0, "y": 7}}}}, "sizes": {"A": [4, 3], "B": [4, 3], "C": [4, 5], "W": [12, 0]}, "colors": {"A": "#1565c0", "B": "#ef6c00", "C": "#2e7d32", "W": "#ad1457"}, "floorBox": [36, 168, 344, 143.3]}, "anchors": {"watch": {"slide": 7, "en": "Watch", "fr": "Regardez", "zh": "看"}, "zero": {"slide": 7, "en": "zero", "fr": "zéro", "zh": "0"}, "file": {"slide": 8, "en": "file", "fr": "fichier", "zh": "文件"}, "first": {"slide": 8, "en": "first", "fr": "d'abord", "zh": "先"}, "listed": {"slide": 8, "en": "listed", "fr": "listés", "zh": "列出"}, "eight": {"slide": 9, "en": "eight", "fr": "huit", "zh": "8"}, "five": {"slide": 9, "en": "five", "fr": "cinq", "zh": "5"}, "width": {"slide": 9, "en": "width", "fr": "largeur", "zh": "宽度"}, "sixteen": {"slide": 10, "en": "sixteen", "fr": "seize", "zh": "16"}, "ten": {"slide": 10, "en": "ten", "fr": "dix", "zh": "10"}, "wire": {"slide": 11, "en": "wire", "fr": "fil", "zh": "导线"}, "four": {"slide": 11, "en": "four", "fr": "quatre", "zh": "4"}, "measure": {"slide": 12, "en": "measure", "fr": "Mesurons", "zh": "测量"}, "fourteen": {"slide": 12, "en": "fourteen", "fr": "quatorze", "zh": "14"}, "six": {"slide": 12, "en": "Six", "fr": "Six", "zh": "六"}}, "pausing": {"between": 0.55, "scene": 0.9, "question": 1.3, "tail": 2.0}, "pauses": [{"after": "@watch", "sec": 1.2}, {"after": "slide:10:end", "sec": 2.5}, {"after": "slide:11:end", "sec": 2.5}, {"after": "@fourteen", "sec": 1.2}], "initial": {"run": "starter", "move": 0, "side": 0}, "timeline": [{"at": "@watch", "run": "compact_x"}, {"at": "slide:10:end-0.3", "dim": 0.12}, {"at": "slide:11", "dim": 1}, {"at": "slide:11:end-0.3", "dim": 0.12}, {"at": "slide:12", "dim": 1}, {"at": "slide:13:end-0.3", "dim": 0.12}], "show": [{"show": "highlight", "from": "@zero", "to": "@file", "ids": ["A"]}, {"show": "highlight", "from": "@eight", "to": "@sixteen", "ids": ["B"]}, {"show": "highlight", "from": "@sixteen", "to": "@wire", "ids": ["C"]}, {"show": "highlight", "from": "@wire", "to": "@measure", "ids": ["W"]}], "overlays": [{"from": "start", "to": "slide:8", "x": 3, "y": 4, "type": "headline", "text": {"en": "It **shrinks**", "fr": "Elle **diminue**", "zh": "它会**变小**"}, "sub": {"en": "{A's label is zero — A stays@zero}", "fr": "{L'étiquette de A est zéro — A reste@zero}", "zh": "{A 的标签是 0——A 不动@zero}"}}, {"from": "slide:8", "to": "slide:9", "x": 3, "y": 4, "type": "headline", "text": {"en": "One object at a **time**", "fr": "Un objet à la **fois**", "zh": "一次**一个对象**"}}, {"from": "slide:8", "to": "slide:9", "x": 45, "y": 28, "type": "tags", "items": [{"at": "@first", "text": {"en": "A, then B, then C, then W", "fr": "A, puis B, puis C, puis le fil", "zh": "先 A，再 B，再 C，最后导线"}}, {"at": "@listed", "text": {"en": "file order", "fr": "l'ordre du fichier", "zh": "文件顺序"}}]}, {"from": "slide:9", "to": "slide:10", "x": 3, "y": 4, "type": "headline", "text": {"en": "B slides to **five**", "fr": "B glisse à **cinq**", "zh": "B 滑到 **5**"}}, {"from": "@five", "to": "slide:10", "x": 75, "y": 30, "type": "tag", "text": {"en": "##8## → ##5##", "fr": "##8## → ##5##", "zh": "##8## → ##5##"}}, {"from": "@width", "to": "slide:10", "x": 75, "y": 42, "type": "tag", "text": {"en": "width stays ##4##", "fr": "la largeur reste ##4##", "zh": "宽度保持 ##4##"}}, {"from": "slide:10", "to": "slide:10:end", "x": 3, "y": 4, "type": "headline", "text": {"en": "C slides to **ten**", "fr": "C glisse à **dix**", "zh": "C 滑到 **10**"}}, {"from": "@ten", "to": "slide:10:end", "x": 75, "y": 30, "type": "tag", "text": {"en": "##16## → ##10##", "fr": "##16## → ##10##", "zh": "##16## → ##10##"}}, {"from": "slide:10:end", "to": "slide:11", "type": "question", "q": 0}, {"from": "slide:11", "to": "slide:11:end", "x": 3, "y": 4, "type": "headline", "text": {"en": "The wire slides **too**", "fr": "Le fil glisse **aussi**", "zh": "导线**也**滑动"}}, {"from": "@four", "to": "slide:11:end", "x": 75, "y": 30, "type": "tag", "text": {"en": "W: ##4##→##0##, ##16##→##12##", "fr": "W : ##4##→##0##, ##16##→##12##", "zh": "W：##4##→##0##，##16##→##12##"}}, {"from": "slide:11:end", "to": "slide:12", "type": "question", "q": 1}, {"from": "slide:12", "to": "slide:13", "x": 3, "y": 4, "type": "headline", "text": {"en": "Twenty becomes **fourteen**", "fr": "Vingt devient **quatorze**", "zh": "20 变成 **14**"}}, {"from": "@fourteen", "to": "slide:13", "x": 75, "y": 30, "type": "tag", "text": {"en": "##20## → ##14##", "fr": "##20## → ##14##", "zh": "##20## → ##14##"}}, {"from": "@six", "to": "slide:13", "x": 75, "y": 42, "type": "tag", "text": {"en": "##6## units gone", "fr": "##6## unités en moins", "zh": "消失 ##6## 个单位"}}, {"from": "slide:13", "to": "slide:13:end", "x": 3, "y": 4, "type": "headline", "text": {"en": "Still four, or **smaller**?", "fr": "Toujours quatre, ou **plus petit** ?", "zh": "仍然是 4，还是**更小**？"}}, {"from": "slide:13:end", "to": "end", "type": "question"}], "questions": [{"at": "slide:10:end+0.3", "text": {"en": "The wire W is last in file order. Its left end starts at **four**; its label says **zero**. When the pass reaches W, where does its left end go?", "fr": "Le fil W est le dernier dans l'ordre du fichier. Son extrémité gauche commence à **quatre** ; son étiquette dit **zéro**. Quand la passe atteint W, où va son extrémité gauche ?", "zh": "导线 W 在文件顺序中最后一个被重写。它的左端从 **4** 开始，标签写的是 **0**。当过程轮到 W 时，它的左端会到哪里？"}, "hint": {"en": "Every object is rewritten — W has a label too.", "fr": "Chaque objet est réécrit — W a une étiquette aussi.", "zh": "每个对象都会被重写——W 也有标签。"}, "options": [{"label": {"en": "At zero", "fr": "À zéro", "zh": "到 0"}, "reply": {"en": "Right: W slides left, from four to zero — the pass moves the wire too.", "fr": "Exact : W glisse vers la gauche, de quatre à zéro — la passe déplace le fil aussi.", "zh": "对：W 向左滑动，从 4 到 0——过程也会移动导线。"}, "correct": true}, {"label": {"en": "It stays at four", "fr": "Il reste à quatre", "zh": "停在 4"}, "reply": {"en": "No: W's label says zero, and the pass rewrites every object in file order.", "fr": "Non : l'étiquette de W dit zéro, et la passe réécrit chaque objet dans l'ordre du fichier.", "zh": "不对：W 的标签是 0，而过程按文件顺序重写每个对象。"}, "correct": false}, {"label": {"en": "At twelve", "fr": "À douze", "zh": "到 12"}, "reply": {"en": "No: twelve is the wire's length — its left end goes to zero.", "fr": "Non : douze est la longueur du fil — son extrémité gauche va à zéro.", "zh": "不对：12 是导线的长度——它的左端会到 0。"}, "correct": false}]}, {"at": "slide:11:end+0.3", "text": {"en": "A stayed at zero. B slid to five. C slid to ten. All three cells are four wide, and the wire — twelve long — slid to zero. The layout was **twenty** wide. What is the width after the pass?", "fr": "A est resté à zéro. B a glissé à cinq. C a glissé à dix. Les trois cellules font quatre de large, et le fil — long de douze — a glissé à zéro. La disposition faisait **vingt** de large. Quelle est la largeur après la passe ?", "zh": "A 停在 0。B 滑到 5。C 滑到 10。三个单元都宽 4，导线长 12，也滑到了 0。布局原本宽 **20**。过程之后，宽度是多少？"}, "hint": {"en": "The width is set by the rightmost right edge.", "fr": "La largeur est fixée par le bord droit le plus à droite.", "zh": "宽度由最靠右的右边缘决定。"}, "options": [{"label": {"en": "Fourteen", "fr": "Quatorze", "zh": "14"}, "reply": {"en": "Right: C's right edge lands at ten + four = fourteen, and nothing reaches further right. The next slide measures it.", "fr": "Exact : le bord droit de C arrive à dix + quatre = quatorze, et rien ne va plus loin. La suite le mesure.", "zh": "对：C 的右边缘到 10 + 4 = 14，没有东西更靠右。接下来会测量它。"}, "correct": true}, {"label": {"en": "Twenty", "fr": "Vingt", "zh": "20"}, "reply": {"en": "No: the right edge moved left with C. The next slide measures the new width.", "fr": "Non : le bord droit a reculé avec C. La suite mesure la nouvelle largeur.", "zh": "不对：右边缘随 C 一起左移了。接下来会测量新宽度。"}, "correct": false}, {"label": {"en": "Twelve", "fr": "Douze", "zh": "12"}, "reply": {"en": "No: twelve is the wire's right end — C's right edge reaches fourteen.", "fr": "Non : douze est l'extrémité droite du fil — le bord droit de C atteint quatorze.", "zh": "不对：12 是导线的右端——C 的右边缘到 14。"}, "correct": false}]}], "question": {"at": "slide:13:end+0.3", "text": {"en": "The gap between A and B was **four**. After the pass, is it still four, or smaller?", "fr": "L'écart entre A et B était de **quatre**. Après la passe, est-il encore de quatre, ou plus petit ?", "zh": "A 和 B 之间的间隙原本是 **4**。过程之后，这个间隙仍然是 4，还是变小了？"}, "hint": {"en": "Look at the space between the cells.", "fr": "Regardez l'espace entre les cellules.", "zh": "看看单元之间的空隙。"}, "options": [{"label": {"en": "Still four", "fr": "Toujours quatre", "zh": "仍然是 4"}, "reply": {"en": "No: Part 3 measures it.", "fr": "Non : la partie 3 le mesure.", "zh": "不对：第三部分会测量它。"}, "correct": false}, {"label": {"en": "Smaller", "fr": "Plus petit", "zh": "变小了"}, "reply": {"en": "Yes: Part 3 measures it exactly.", "fr": "Oui : la partie 3 le mesure exactement.", "zh": "对：第三部分会精确测量它。"}, "correct": true}, {"label": {"en": "Zero", "fr": "Zéro", "zh": "0"}, "reply": {"en": "Not zero — the rules keep a minimum. Part 3 shows which.", "fr": "Pas zéro — les règles gardent un minimum. La partie 3 montre lequel.", "zh": "不是 0——规则保留一个最小值。第三部分会展示是哪个。"}, "correct": false}]}, "chapters": [{"at": "start", "title": {"en": "It shrinks", "fr": "Elle diminue", "zh": "它会变小"}}, {"at": "slide:9", "title": {"en": "Cell by cell", "fr": "Cellule par cellule", "zh": "逐个单元"}}, {"at": "slide:12", "title": {"en": "Twenty to fourteen", "fr": "Vingt à quatorze", "zh": "20 到 14"}}]}, "timing": {"lang": "zh", "slides": [7, 13], "source": "edge-tts", "voice": "zh-CN-YunxiNeural", "rate": "-4%", "words": "exact", "duration": 129.684, "sentences": [{"slide": 7, "text": "它会变小。", "start": 0.102, "end": 0.975, "pause_after": 0.55, "words": [{"w": "它", "t": 0.102}, {"w": "会", "t": 0.297}, {"w": "变", "t": 0.428}, {"w": "小", "t": 0.597}]}, {"slide": 7, "text": "看单元一个一个滑动。", "start": 2.524, "end": 3.956, "pause_after": 1.2, "words": [{"w": "看", "t": 2.524}, {"w": "单元", "t": 2.758}, {"w": "一个", "t": 3.11}, {"w": "一个", "t": 3.357}, {"w": "滑动", "t": 3.514}]}, {"slide": 7, "text": "单元 A 的标签是 0，所以 A 完全不动。", "start": 6.172, "end": 10.143, "pause_after": 0.55, "words": [{"w": "单元", "t": 6.172}, {"w": "A", "t": 6.537}, {"w": "的", "t": 6.719}, {"w": "标签", "t": 6.823}, {"w": "是", "t": 7.513}, {"w": "0", "t": 7.8}, {"w": "所以", "t": 8.425}, {"w": "A", "t": 8.893}, {"w": "完全", "t": 9.349}, {"w": "不", "t": 9.792}, {"w": "动", "t": 9.922}]}, {"slide": 7, "text": "其左边缘始终在 0。", "start": 11.714, "end": 13.745, "pause_after": 0.55, "words": [{"w": "其", "t": 11.714}, {"w": "左", "t": 12.066}, {"w": "边缘", "t": 12.248}, {"w": "始终", "t": 12.717}, {"w": "在", "t": 13.146}, {"w": "0", "t": 13.316}]}, {"slide": 7, "text": "A 已经尽可能最靠左了。", "start": 15.312, "end": 17.096, "pause_after": 1.4500000000000002, "words": [{"w": "A", "t": 15.312}, {"w": "已经", "t": 15.507}, {"w": "尽可能", "t": 15.807}, {"w": "最", "t": 16.25}, {"w": "靠", "t": 16.406}, {"w": "左", "t": 16.588}, {"w": "了", "t": 16.809}]}, {"slide": 8, "text": "过程按照文件顺序重写对象。", "start": 19.546, "end": 21.968, "pause_after": 0.55, "words": [{"w": "过程", "t": 19.546}, {"w": "按照", "t": 20.041}, {"w": "文件", "t": 20.392}, {"w": "顺序", "t": 20.731}, {"w": "重写", "t": 21.148}, {"w": "对象", "t": 21.512}]}, {"slide": 8, "text": "先 A，然后 B，然后 C，最后是导线。", "start": 23.552, "end": 27.302, "pause_after": 0.55, "words": [{"w": "先", "t": 23.552}, {"w": "A", "t": 23.943}, {"w": "然后", "t": 24.594}, {"w": "B", "t": 24.945}, {"w": "然后", "t": 25.518}, {"w": "C", "t": 25.87}, {"w": "最后", "t": 26.469}, {"w": "是", "t": 26.781}, {"w": "导线", "t": 26.885}]}, {"slide": 8, "text": "文件顺序指对象被列出的顺序。", "start": 28.854, "end": 31.211, "pause_after": 0.55, "words": [{"w": "文件", "t": 28.854}, {"w": "顺序", "t": 29.284}, {"w": "指", "t": 29.635}, {"w": "对象", "t": 29.766}, {"w": "被", "t": 30.247}, {"w": "列出", "t": 30.391}, {"w": "的", "t": 30.677}, {"w": "顺序", "t": 30.755}]}, {"slide": 8, "text": "每个对象恰好移动一次。", "start": 32.788, "end": 34.676, "pause_after": 1.4500000000000002, "words": [{"w": "每个", "t": 32.788}, {"w": "对象", "t": 33.088}, {"w": "恰好", "t": 33.621}, {"w": "移动", "t": 34.038}, {"w": "一次", "t": 34.325}]}, {"slide": 9, "text": "单元 B 从 8 开始。", "start": 37.142, "end": 38.991, "pause_after": 0.55, "words": [{"w": "单元", "t": 37.142}, {"w": "B", "t": 37.559}, {"w": "从", "t": 37.975}, {"w": "8", "t": 38.275}, {"w": "开始", "t": 38.496}]}, {"slide": 9, "text": "其标签写的是 5。", "start": 40.572, "end": 41.835, "pause_after": 0.55, "words": [{"w": "其", "t": 40.572}, {"w": "标", "t": 40.885}, {"w": "签写", "t": 41.054}, {"w": "的", "t": 41.34}, {"w": "是", "t": 41.418}, {"w": "5", "t": 41.588}]}, {"slide": 9, "text": "B 向左滑动三个方格。", "start": 43.402, "end": 45.342, "pause_after": 0.55, "words": [{"w": "B", "t": 43.402}, {"w": "向", "t": 43.741}, {"w": "左滑动", "t": 43.988}, {"w": "三", "t": 44.535}, {"w": "个", "t": 44.743}, {"w": "方格", "t": 44.821}]}, {"slide": 9, "text": "其左边缘停在 5，右边缘停在 9。", "start": 46.928, "end": 49.975, "pause_after": 0.55, "words": [{"w": "其", "t": 46.928}, {"w": "左", "t": 47.188}, {"w": "边缘", "t": 47.397}, {"w": "停", "t": 47.853}, {"w": "在", "t": 48.048}, {"w": "5", "t": 48.204}, {"w": "右", "t": 48.764}, {"w": "边缘", "t": 48.946}, {"w": "停", "t": 49.363}, {"w": "在", "t": 49.519}, {"w": "9", "t": 49.662}]}, {"slide": 9, "text": "B 保持宽度 4 不变。", "start": 51.534, "end": 53.383, "pause_after": 1.4500000000000002, "words": [{"w": "B", "t": 51.534}, {"w": "保持", "t": 51.86}, {"w": "宽度", "t": 52.185}, {"w": "4", "t": 52.615}, {"w": "不", "t": 52.849}, {"w": "变", "t": 52.979}]}, {"slide": 10, "text": "单元 C 从 16 开始。", "start": 55.84, "end": 57.741, "pause_after": 0.55, "words": [{"w": "单元", "t": 55.84}, {"w": "C", "t": 56.205}, {"w": "从", "t": 56.634}, {"w": "16", "t": 56.934}, {"w": "开始", "t": 57.272}]}, {"slide": 10, "text": "其标签写的是 10。", "start": 59.294, "end": 60.818, "pause_after": 0.55, "words": [{"w": "其", "t": 59.294}, {"w": "标签", "t": 59.528}, {"w": "写", "t": 59.984}, {"w": "的", "t": 60.14}, {"w": "是", "t": 60.232}, {"w": "10", "t": 60.414}]}, {"slide": 10, "text": "C 向左滑动六个方格。", "start": 62.388, "end": 64.445, "pause_after": 0.55, "words": [{"w": "C", "t": 62.388}, {"w": "向", "t": 62.857}, {"w": "左滑动", "t": 63.104}, {"w": "六", "t": 63.664}, {"w": "个", "t": 63.82}, {"w": "方格", "t": 63.898}]}, {"slide": 10, "text": "其左边缘停在 10，右边缘停在 14。", "start": 66.01, "end": 69.239, "pause_after": 2.5, "words": [{"w": "其", "t": 66.01}, {"w": "左", "t": 66.27}, {"w": "边缘", "t": 66.479}, {"w": "停", "t": 66.895}, {"w": "在", "t": 67.065}, {"w": "10", "t": 67.208}, {"w": "右", "t": 67.846}, {"w": "边缘", "t": 68.028}, {"w": "停在", "t": 68.432}, {"w": "14", "t": 68.744}]}, {"slide": 11, "text": "导线 W 也会滑动。", "start": 72.758, "end": 74.308, "pause_after": 0.55, "words": [{"w": "导线", "t": 72.758}, {"w": "W", "t": 73.162}, {"w": "也", "t": 73.63}, {"w": "会", "t": 73.761}, {"w": "滑动", "t": 73.878}]}, {"slide": 11, "text": "其左端从 4 移到 0。", "start": 75.876, "end": 77.855, "pause_after": 0.55, "words": [{"w": "其", "t": 75.876}, {"w": "左端", "t": 76.189}, {"w": "从", "t": 76.696}, {"w": "4", "t": 76.996}, {"w": "移", "t": 77.191}, {"w": "到", "t": 77.282}, {"w": "0", "t": 77.452}]}, {"slide": 11, "text": "其右端从 16 移到 12。", "start": 79.426, "end": 81.535, "pause_after": 0.55, "words": [{"w": "其", "t": 79.426}, {"w": "右端", "t": 79.739}, {"w": "从", "t": 80.246}, {"w": "16", "t": 80.507}, {"w": "移到", "t": 80.806}, {"w": "12", "t": 81.002}]}, {"slide": 11, "text": "W 也有标签，所以过程会移动它。", "start": 83.12, "end": 86.011, "pause_after": 0.55, "words": [{"w": "W", "t": 83.12}, {"w": "也有", "t": 83.68}, {"w": "标签", "t": 83.862}, {"w": "所以", "t": 84.63}, {"w": "过程", "t": 84.904}, {"w": "会", "t": 85.321}, {"w": "移动", "t": 85.451}, {"w": "它", "t": 85.737}]}, {"slide": 11, "text": "四个对象中实际上有三个在移动。", "start": 87.582, "end": 90.186, "pause_after": 2.5, "words": [{"w": "四个", "t": 87.582}, {"w": "对象", "t": 87.96}, {"w": "中", "t": 88.298}, {"w": "实际上", "t": 88.715}, {"w": "有", "t": 89.262}, {"w": "三个", "t": 89.392}, {"w": "在", "t": 89.744}, {"w": "移动", "t": 89.848}]}, {"slide": 12, "text": "现在再次测量宽度。", "start": 93.706, "end": 95.295, "pause_after": 0.55, "words": [{"w": "现在", "t": 93.706}, {"w": "再次", "t": 94.175}, {"w": "测量", "t": 94.487}, {"w": "宽度", "t": 94.8}]}, {"slide": 12, "text": "过程之前是 20。", "start": 96.872, "end": 98.487, "pause_after": 0.55, "words": [{"w": "过程", "t": 96.872}, {"w": "之前", "t": 97.302}, {"w": "是", "t": 97.771}, {"w": "20", "t": 97.888}]}, {"slide": 12, "text": "过程之后是 14。", "start": 100.062, "end": 101.638, "pause_after": 1.2, "words": [{"w": "过程", "t": 100.062}, {"w": "之后", "t": 100.466}, {"w": "是", "t": 100.908}, {"w": "14", "t": 101.104}]}, {"slide": 12, "text": "六个单位的宽度消失了。", "start": 103.854, "end": 105.56, "pause_after": 0.55, "words": [{"w": "六个", "t": 103.854}, {"w": "单位", "t": 104.206}, {"w": "的", "t": 104.453}, {"w": "宽度", "t": 104.544}, {"w": "消失", "t": 104.883}, {"w": "了", "t": 105.338}]}, {"slide": 12, "text": "布局周围的芯片大小从未改变。", "start": 107.116, "end": 109.785, "pause_after": 0.55, "words": [{"w": "布局", "t": 107.116}, {"w": "周围", "t": 107.481}, {"w": "的", "t": 107.741}, {"w": "芯片", "t": 107.871}, {"w": "大小", "t": 108.288}, {"w": "从未", "t": 108.874}, {"w": "改变", "t": 109.356}]}, {"slide": 12, "text": "布局的右边缘从 20 移到了 14。", "start": 111.362, "end": 114.044, "pause_after": 1.4500000000000002, "words": [{"w": "布局", "t": 111.362}, {"w": "的", "t": 111.675}, {"w": "右边", "t": 111.766}, {"w": "缘从", "t": 112.508}, {"w": "20", "t": 112.886}, {"w": "移", "t": 113.263}, {"w": "到", "t": 113.38}, {"w": "了", "t": 113.497}, {"w": "14", "t": 113.589}]}, {"slide": 13, "text": "A 和 B 之间的间隙原本是 4 个方格。", "start": 116.508, "end": 119.477, "pause_after": 0.55, "words": [{"w": "A", "t": 116.508}, {"w": "和", "t": 116.808}, {"w": "B", "t": 117.016}, {"w": "之间", "t": 117.198}, {"w": "的", "t": 117.42}, {"w": "间隙", "t": 117.511}, {"w": "原本", "t": 118.188}, {"w": "是", "t": 118.539}, {"w": "4 个", "t": 118.696}, {"w": "方格", "t": 118.995}]}, {"slide": 13, "text": "先暂停猜一猜：过程之后，这个间隙仍然是 4，还是变小了？", "start": 121.042, "end": 126.771, "pause_after": 2.0, "words": [{"w": "先", "t": 121.042}, {"w": "暂停", "t": 121.342}, {"w": "猜一猜", "t": 121.667}, {"w": "过程", "t": 122.696}, {"w": "之后", "t": 123.073}, {"w": "这个", "t": 123.946}, {"w": "间隙", "t": 124.206}, {"w": "仍然", "t": 124.636}, {"w": "是", "t": 124.935}, {"w": "4", "t": 125.079}, {"w": "还是", "t": 125.873}, {"w": "变", "t": 126.198}, {"w": "小", "t": 126.329}, {"w": "了", "t": 126.563}]}]}, "lang": "zh", "subs": {"en": ["It shrinks.", "Watch the cells slide, one by one.", "Cell A's label is zero, so A does not move at all.", "Its left edge stays at zero.", "A is already as far left as it can go.", "The pass rewrites the objects in file order.", "A first, then B, then C, then the wire.", "File order means the order the objects are listed in.", "Each object moves exactly once.", "Cell B starts at eight.", "Its label says five.", "B slides left by three squares.", "Its left edge stops at five, and its right edge at nine.", "B keeps its width of four.", "Cell C starts at sixteen.", "Its label says ten.", "C slides left by six squares.", "Its left edge stops at ten, and its right edge at fourteen.", "The wire W slides as well.", "Its left end moves from four to zero.", "Its right end moves from sixteen to twelve.", "W has a label too, so the pass moves it.", "Three of the four objects actually move.", "Now measure the width again.", "Before the pass it was twenty.", "After the pass it is fourteen.", "Six units of width are gone.", "The chip around the layout never changed size.", "The layout's right edge moved from twenty to fourteen.", "The gap between A and B was four squares.", "Pause and guess: after the pass, is that gap still four, or is it smaller?"], "fr": ["Elle diminue.", "Regardez les cellules glisser, une par une.", "L'étiquette de la cellule A est zéro, donc A ne bouge pas du tout.", "Son bord gauche reste à zéro.", "A est déjà aussi loin à gauche que possible.", "La passe réécrit les objets dans l'ordre du fichier.", "A d'abord, puis B, puis C, puis le fil.", "L'ordre du fichier signifie l'ordre dans lequel les objets sont listés.", "Chaque objet bouge exactement une fois.", "La cellule B commence à huit.", "Son étiquette dit cinq.", "B glisse vers la gauche de trois cases.", "Son bord gauche s'arrête à cinq, et son bord droit à neuf.", "B garde sa largeur de quatre.", "La cellule C commence à seize.", "Son étiquette dit dix.", "C glisse vers la gauche de six cases.", "Son bord gauche s'arrête à dix, et son bord droit à quatorze.", "Le fil W glisse aussi.", "Son extrémité gauche passe de quatre à zéro.", "Son extrémité droite passe de seize à douze.", "W a aussi une étiquette, donc la passe le déplace.", "Trois des quatre objets bougent réellement.", "Mesurons maintenant à nouveau la largeur.", "Avant la passe, elle était de vingt.", "Après la passe, elle est de quatorze.", "Six unités de largeur ont disparu.", "La puce autour de la disposition n'a jamais changé de taille.", "Le bord droit de la disposition est passé de vingt à quatorze.", "L'écart entre A et B était de quatre cases.", "Faites une pause et devinez : après la passe, cet écart est-il encore de quatre ou est-il plus petit ?"]}, "storageKey": "lab06-lesson-speed"});
+</script>
+</body>
+</html>

@@ -1,0 +1,818 @@
+{
+ "scene": "placement",
+ "pageTitle": {
+  "en": "When the pass changes nothing · Lab 06 · part 4",
+  "fr": "Quand la passe ne change rien · Lab 06 · partie 4",
+  "zh": "当过程什么都不改变时 · 实验六 · 第四部分"
+ },
+ "eyebrow": {
+  "en": "Lab 06 · 1-D compaction · animated lesson, part 4 of 5",
+  "fr": "Lab 06 · compactage 1-D · leçon animée, partie 4 sur 5",
+  "zh": "实验六 · 一维压实 · 动画课，共 5 部分，这是第 4 部分"
+ },
+ "title": {
+  "en": "When the pass changes nothing",
+  "fr": "Quand la passe ne change rien",
+  "zh": "当过程什么都不改变时"
+ },
+ "lede": {
+  "en": "Part 3 asked whether improved would still be true on an already compact layout. No — this lesson shows fourteen staying fourteen, a pass that can even grow a layout, the rounding rule the rewrite needs, and a bigger minimum gap that changes the answer. Drag a cell in the try-it panel under the stage.",
+  "fr": "La partie 3 demandait si improved resterait vrai sur une disposition déjà compacte. Non — cette leçon montre quatorze restant quatorze, une passe qui peut même agrandir une disposition, la règle d'arrondi qu'exige la réécriture et un écart minimum plus grand qui change la réponse. Faites glisser une cellule dans le panneau d'essai sous la scène.",
+  "zh": "第三部分问：如果布局已经压实，improved 还会为真吗？不会——本课展示 14 保持 14、过程甚至能让布局变宽、重写所需的舍入规则，以及更大的最小间隙如何改变答案。可以在舞台下方的试一试面板中拖动单元。"
+ },
+ "note": {
+  "en": "Every number comes from the Lab 06 checker (compact_1d_check.py --json): already_compact keeps span 14 with improved false, touching grows 8 → 9 (B slides 4 → 5), min_gap3 reaches 18 with every gap on 3 (B 8 → 7, C 16 → 14), and the rounding probe gives 2.5 → 2 and 4.5 → 4 (half to even). The compaction checker's --json is not yet accepted by build_lesson.py --data (engine wish Q7(a)); the static runs, sizes and colors are pinned in this storyboard from the same files. The touching instance has only cells A and B; the engine draws every base cell in every run, so C and W are parked off-stage (y = 24, above the clipped stage) during the two touching runs.",
+  "fr": "Chaque nombre vient du vérificateur du Lab 06 (compact_1d_check.py --json) : already_compact garde une envergure de 14 avec improved faux, touching grandit de 8 → 9 (B glisse de 4 → 5), min_gap3 atteint 18 avec chaque écart sur 3 (B 8 → 7, C 16 → 14), et la sonde d'arrondi donne 2,5 → 2 et 4,5 → 4 (moitié au pair). Le --json du vérificateur de compactage n'est pas encore accepté par build_lesson.py --data (souhait moteur Q7(a)) ; les passes statiques, tailles et couleurs sont épinglées dans ce storyboard depuis les mêmes fichiers. L'instance touching n'a que les cellules A et B ; le moteur dessine chaque cellule de base dans chaque passe, donc C et W sont garés hors scène (y = 24, au-dessus de la scène rognée) pendant les deux passes touching.",
+  "zh": "所有数字均来自实验六检查器（compact_1d_check.py --json）：already_compact 保持跨度 14 且 improved 为假，touching 从 8 增长到 9（B 从 4 滑到 5），min_gap3 达到 18 且每个间隙都落在 3 上（B 8 → 7，C 16 → 14），舍入探针给出 2.5 → 2 和 4.5 → 4（五入到偶数）。压实检查器的 --json 尚未被 build_lesson.py --data 接受（引擎愿望 Q7(a)）；静态运行、尺寸和颜色在本故事板中从同一文件固定。touching 实例只有单元 A 和 B；引擎在每个运行中都绘制所有基础单元，因此在两个 touching 运行期间 C 和 W 停在舞台外（y = 24，舞台裁剪范围之上）。"
+ },
+ "placement": {
+  "run": "already_compact",
+  "base": {
+   "cells": [
+    "A",
+    "B",
+    "C",
+    "W"
+   ],
+   "nets": [],
+   "walls": {
+    "min": 0,
+    "max": 24
+   },
+   "moves": 0,
+   "start": {
+    "A": {
+     "x": 0,
+     "y": 2
+    },
+    "B": {
+     "x": 5,
+     "y": 2
+    },
+    "C": {
+     "x": 10,
+     "y": 1
+    },
+    "W": {
+     "x": 0,
+     "y": 7
+    }
+   }
+  },
+  "runs": {
+   "already_compact": {
+    "moves": 0,
+    "start": {
+     "A": {
+      "x": 0,
+      "y": 2
+     },
+     "B": {
+      "x": 5,
+      "y": 2
+     },
+     "C": {
+      "x": 10,
+      "y": 1
+     },
+     "W": {
+      "x": 0,
+      "y": 7
+     }
+    }
+   },
+   "compact_x": {
+    "moves": 0,
+    "start": {
+     "A": {
+      "x": 0,
+      "y": 2
+     },
+     "B": {
+      "x": 5,
+      "y": 2
+     },
+     "C": {
+      "x": 10,
+      "y": 1
+     },
+     "W": {
+      "x": 0,
+      "y": 7
+     }
+    }
+   },
+   "touching": {
+    "moves": 0,
+    "start": {
+     "A": {
+      "x": 0,
+      "y": 0
+     },
+     "B": {
+      "x": 4,
+      "y": 0
+     },
+     "C": {
+      "x": 0,
+      "y": 24
+     },
+     "W": {
+      "x": 0,
+      "y": 24
+     }
+    }
+   },
+   "touching_after": {
+    "moves": 0,
+    "start": {
+     "A": {
+      "x": 0,
+      "y": 0
+     },
+     "B": {
+      "x": 5,
+      "y": 0
+     },
+     "C": {
+      "x": 0,
+      "y": 24
+     },
+     "W": {
+      "x": 0,
+      "y": 24
+     }
+    }
+   },
+   "min_gap3": {
+    "moves": 0,
+    "start": {
+     "A": {
+      "x": 0,
+      "y": 2
+     },
+     "B": {
+      "x": 7,
+      "y": 2
+     },
+     "C": {
+      "x": 14,
+      "y": 1
+     },
+     "W": {
+      "x": 0,
+      "y": 7
+     }
+    }
+   }
+  },
+  "sizes": {
+   "A": [
+    4,
+    3
+   ],
+   "B": [
+    4,
+    3
+   ],
+   "C": [
+    4,
+    5
+   ],
+   "W": [
+    12,
+    0
+   ]
+  },
+  "colors": {
+   "A": "#1565c0",
+   "B": "#ef6c00",
+   "C": "#2e7d32",
+   "W": "#ad1457"
+  },
+  "floorBox": [
+   36,
+   168,
+   344,
+   143.3
+  ]
+ },
+ "anchors": {
+  "no": {
+   "slide": 21,
+   "en": "No",
+   "fr": "Non",
+   "zh": "不"
+  },
+  "fourteen": {
+   "slide": 21,
+   "en": "Fourteen",
+   "fr": "Quatorze",
+   "zh": "14"
+  },
+  "falseFlag": {
+   "slide": 21,
+   "en": "false",
+   "fr": "faux",
+   "zh": "为假"
+  },
+  "another": {
+   "slide": 22,
+   "en": "Another",
+   "fr": "autre",
+   "zh": "另一个"
+  },
+  "touch": {
+   "slide": 22,
+   "en": "touch",
+   "fr": "touchent",
+   "zh": "接触"
+  },
+  "apart": {
+   "slide": 22,
+   "en": "apart",
+   "fr": "écartent",
+   "zh": "推开"
+  },
+  "nine": {
+   "slide": 22,
+   "en": "nine",
+   "fr": "neuf",
+   "zh": "9"
+  },
+  "growing": {
+   "slide": 22,
+   "en": "Growing",
+   "fr": "élargissement",
+   "zh": "变宽#1"
+  },
+  "labels": {
+   "slide": 23,
+   "en": "Labels",
+   "fr": "étiquettes",
+   "zh": "标签"
+  },
+  "half": {
+   "slide": 24,
+   "en": "half",
+   "fr": "moitié",
+   "zh": "五入"
+  },
+  "deterministic": {
+   "slide": 25,
+   "en": "deterministic",
+   "fr": "déterministe",
+   "zh": "确定性"
+  },
+  "third": {
+   "slide": 26,
+   "en": "third",
+   "fr": "troisième",
+   "zh": "第三个"
+  },
+  "threeLand": {
+   "slide": 26,
+   "en": "three#1",
+   "fr": "trois#2",
+   "zh": "3#1"
+  },
+  "eighteen": {
+   "slide": 26,
+   "en": "eighteen",
+   "fr": "dix-huit",
+   "zh": "18"
+  },
+  "stricter": {
+   "slide": 26,
+   "en": "stricter",
+   "fr": "stricte",
+   "zh": "严格"
+  },
+  "every": {
+   "slide": 27,
+   "en": "Every",
+   "fr": "Chaque",
+   "zh": "每个"
+  }
+ },
+ "pausing": {
+  "between": 0.55,
+  "scene": 0.9,
+  "question": 1.3,
+  "tail": 2.0
+ },
+ "pauses": [
+  {
+   "after": "@falseFlag",
+   "sec": 1.2
+  },
+  {
+   "after": "@nine",
+   "sec": 1.2
+  },
+  {
+   "after": "slide:23:end",
+   "sec": 2.5
+  },
+  {
+   "after": "slide:25:end",
+   "sec": 2.5
+  },
+  {
+   "after": "@eighteen",
+   "sec": 1.2
+  }
+ ],
+ "initial": {
+  "run": "already_compact",
+  "move": 0,
+  "side": 0
+ },
+ "timeline": [
+  {
+   "at": "@another",
+   "run": "touching"
+  },
+  {
+   "at": "@apart",
+   "run": "touching_after"
+  },
+  {
+   "at": "@labels",
+   "run": "compact_x"
+  },
+  {
+   "at": "slide:23:end-0.3",
+   "dim": 0.12
+  },
+  {
+   "at": "slide:24",
+   "dim": 1
+  },
+  {
+   "at": "slide:25:end-0.3",
+   "dim": 0.12
+  },
+  {
+   "at": "slide:26",
+   "dim": 1
+  },
+  {
+   "at": "@third",
+   "run": "min_gap3"
+  },
+  {
+   "at": "@every",
+   "run": "compact_x"
+  },
+  {
+   "at": "slide:27:end-0.3",
+   "dim": 0.12
+  }
+ ],
+ "show": [
+  {
+   "show": "highlight",
+   "from": "@touch",
+   "to": "@growing",
+   "ids": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "show": "highlight",
+   "from": "@stricter",
+   "to": "@every",
+   "ids": [
+    "A",
+    "B",
+    "C"
+   ]
+  }
+ ],
+ "overlays": [
+  {
+   "from": "start",
+   "to": "slide:22",
+   "x": 3,
+   "y": 4,
+   "type": "headline",
+   "text": {
+    "en": "No — fourteen stays **fourteen**",
+    "fr": "Non — quatorze reste **quatorze**",
+    "zh": "不——14 依然是 **14**"
+   }
+  },
+  {
+   "from": "@fourteen",
+   "to": "slide:22",
+   "x": 75,
+   "y": 22,
+   "type": "tag",
+   "text": {
+    "en": "##14## → ##14##",
+    "fr": "##14## → ##14##",
+    "zh": "##14## → ##14##"
+   }
+  },
+  {
+   "from": "@falseFlag",
+   "to": "slide:22",
+   "x": 42,
+   "y": 40,
+   "width": 52,
+   "type": "stamp",
+   "text": {
+    "en": "improved: false",
+    "fr": "improved: faux",
+    "zh": "improved：为假"
+   }
+  },
+  {
+   "from": "slide:22",
+   "to": "slide:23",
+   "x": 3,
+   "y": 4,
+   "type": "headline",
+   "text": {
+    "en": "The pass can even **grow**",
+    "fr": "La passe peut même **élargir**",
+    "zh": "过程甚至能**变宽**"
+   },
+   "sub": {
+    "en": "{two cells that touch get pushed apart@apart}",
+    "fr": "{deux cellules qui se touchent sont écartées@apart}",
+    "zh": "{两个接触的单元被推开@apart}"
+   }
+  },
+  {
+   "from": "@nine",
+   "to": "slide:23",
+   "x": 75,
+   "y": 30,
+   "type": "tag",
+   "text": {
+    "en": "##8## → ##9##",
+    "fr": "##8## → ##9##",
+    "zh": "##8## → ##9##"
+   }
+  },
+  {
+   "from": "slide:23",
+   "to": "slide:23:end",
+   "x": 3,
+   "y": 4,
+   "type": "headline",
+   "text": {
+    "en": "Labels between **squares**",
+    "fr": "Étiquettes entre les **cases**",
+    "zh": "标签在**方格**之间"
+   }
+  },
+  {
+   "from": "slide:23:end",
+   "to": "slide:24",
+   "type": "question",
+   "q": 0
+  },
+  {
+   "from": "slide:24",
+   "to": "slide:25",
+   "x": 3,
+   "y": 4,
+   "type": "headline",
+   "text": {
+    "en": "Half rounds to **even**",
+    "fr": "La moitié arrondit au **pair**",
+    "zh": "五入到**偶数**"
+   }
+  },
+  {
+   "from": "@half",
+   "to": "slide:25",
+   "x": 19,
+   "y": 64,
+   "type": "compare",
+   "rows": [
+    {
+     "tone": "good",
+     "label": {
+      "en": "half to even",
+      "fr": "au pair",
+      "zh": "五入到偶数"
+     },
+     "value": {
+      "en": "2.5→2",
+      "fr": "2,5→2",
+      "zh": "2.5→2"
+     },
+     "note": {
+      "en": "4.5→4",
+      "fr": "4,5→4",
+      "zh": "4.5→4"
+     }
+    },
+    {
+     "tone": "bad",
+     "label": {
+      "en": "half up",
+      "fr": "au supérieur",
+      "zh": "四舍五入"
+     },
+     "value": {
+      "en": "2.5→3",
+      "fr": "2,5→3",
+      "zh": "2.5→3"
+     },
+     "note": {
+      "en": "4.5→5",
+      "fr": "4,5→5",
+      "zh": "4.5→5"
+     }
+    }
+   ]
+  },
+  {
+   "from": "slide:25",
+   "to": "slide:25:end",
+   "x": 3,
+   "y": 4,
+   "type": "headline",
+   "text": {
+    "en": "Same layout, same **result**",
+    "fr": "Même disposition, même **résultat**",
+    "zh": "相同布局，相同**结果**"
+   }
+  },
+  {
+   "from": "@deterministic",
+   "to": "slide:25:end",
+   "x": 75,
+   "y": 30,
+   "type": "tag",
+   "text": {
+    "en": "deterministic",
+    "fr": "déterministe",
+    "zh": "确定性"
+   }
+  },
+  {
+   "from": "slide:25:end",
+   "to": "slide:26",
+   "type": "question",
+   "q": 1
+  },
+  {
+   "from": "slide:26",
+   "to": "slide:27",
+   "x": 3,
+   "y": 4,
+   "type": "headline",
+   "text": {
+    "en": "A bigger minimum **gap**",
+    "fr": "Un écart minimum plus **grand**",
+    "zh": "更大的最小**间隙**"
+   }
+  },
+  {
+   "from": "@eighteen",
+   "to": "slide:27",
+   "x": 75,
+   "y": 22,
+   "type": "tag",
+   "text": {
+    "en": "min gap ##3## → width ##18##",
+    "fr": "écart min ##3## → largeur ##18##",
+    "zh": "最小间隙 ##3## → 宽度 ##18##"
+   }
+  },
+  {
+   "from": "@threeLand",
+   "to": "slide:27",
+   "x": 75,
+   "y": 42,
+   "type": "tag",
+   "text": {
+    "en": "gaps land on ##3##",
+    "fr": "les écarts atterrissent sur ##3##",
+    "zh": "间隙落在 ##3## 上"
+   }
+  },
+  {
+   "from": "slide:27",
+   "to": "slide:27:end",
+   "x": 3,
+   "y": 4,
+   "type": "headline",
+   "text": {
+    "en": "Did any height **change**?",
+    "fr": "Une hauteur a-t-elle **changé** ?",
+    "zh": "任何**高度**有变化吗？"
+   }
+  },
+  {
+   "from": "slide:27:end",
+   "to": "end",
+   "type": "question"
+  }
+ ],
+ "questions": [
+  {
+   "at": "slide:23:end+0.3",
+   "text": {
+    "en": "A longest path can end between two squares — say at **two point five**. The rewrite must round it to a whole square. Which square does 2.5 become?",
+    "fr": "Un plus long chemin peut se terminer entre deux cases — disons à **deux virgule cinq**. La réécriture doit l'arrondir à une case entière. À quelle case 2,5 arrive-t-il ?",
+    "zh": "最长路径可能结束在两个方格之间——比如 **2.5**。重写必须把它舍入到整方格。2.5 会变成哪一格？"
+   },
+   "hint": {
+    "en": "Rounding goes to a whole square — but which one?",
+    "fr": "L'arrondi va à une case entière — mais laquelle ?",
+    "zh": "舍入会到整方格——但到哪一格？"
+   },
+   "options": [
+    {
+     "label": {
+      "en": "Up to three",
+      "fr": "Vers le haut, à trois",
+      "zh": "向上到 3"
+     },
+     "reply": {
+      "en": "No: the next slide gives the rule — half to even — and 2.5 rounds down to 2.",
+      "fr": "Non : la suite donne la règle — moitié au pair — et 2,5 arrondit vers le bas, à 2.",
+      "zh": "不对：接下来会给出规则——五入到偶数——2.5 向下舍入到 2。"
+     },
+     "correct": false
+    },
+    {
+     "label": {
+      "en": "Down to two",
+      "fr": "Vers le bas, à deux",
+      "zh": "向下到 2"
+     },
+     "reply": {
+      "en": "Right: 2.5 rounds to 2. The next slide names the rule — half to even — and shows 4.5 rounding to 4.",
+      "fr": "Exact : 2,5 arrondit à 2. La suite nomme la règle — moitié au pair — et montre 4,5 qui arrondit à 4.",
+      "zh": "对：2.5 舍入为 2。接下来会说出规则——五入到偶数——并展示 4.5 舍入为 4。"
+     },
+     "correct": true
+    },
+    {
+     "label": {
+      "en": "It stays between squares",
+      "fr": "Il reste entre les cases",
+      "zh": "保持在方格之间"
+     },
+     "reply": {
+      "en": "No: the rewrite rounds every position to a whole square — the next slide shows how.",
+      "fr": "Non : la réécriture arrondit chaque position à une case entière — la suite montre comment.",
+      "zh": "不对：重写会把每个位置舍入到整方格——接下来会展示做法。"
+     },
+     "correct": false
+    }
+   ]
+  },
+  {
+   "at": "slide:25:end+0.3",
+   "text": {
+    "en": "A third instance sets the minimum gap to **three** — every gap must land on three now. The cells are the same, four wide each. What width does the pass reach?",
+    "fr": "Une troisième instance fixe l'écart minimum à **trois** — chaque écart doit maintenant atterrir sur trois. Les cellules sont les mêmes, quatre de large chacune. Quelle largeur la passe atteint-elle ?",
+    "zh": "第三个实例把最小间隙设为 **3**——现在每个间隙都必须落在 3 上。单元不变，每个宽 4。过程会达到什么宽度？"
+   },
+   "hint": {
+    "en": "Add the cell widths and the gaps between them.",
+    "fr": "Additionnez les largeurs des cellules et les écarts entre elles.",
+    "zh": "把单元宽度和之间的间隙相加。"
+   },
+   "options": [
+    {
+     "label": {
+      "en": "Fourteen, same as before",
+      "fr": "Quatorze, comme avant",
+      "zh": "14，和之前一样"
+     },
+     "reply": {
+      "en": "No: gaps of three cannot pack as tight — the next slide measures eighteen.",
+      "fr": "Non : des écarts de trois ne permettent pas de tasser autant — la suite mesure dix-huit.",
+      "zh": "不对：间隙为 3 时无法压得那么紧——接下来会测量出 18。"
+     },
+     "correct": false
+    },
+    {
+     "label": {
+      "en": "Eighteen",
+      "fr": "Dix-huit",
+      "zh": "18"
+     },
+     "reply": {
+      "en": "Right: 4 + 3 + 4 + 3 + 4 = 18. The next slide confirms it.",
+      "fr": "Exact : 4 + 3 + 4 + 3 + 4 = 18. La suite le confirme.",
+      "zh": "对：4 + 3 + 4 + 3 + 4 = 18。接下来会确认。"
+     },
+     "correct": true
+    },
+    {
+     "label": {
+      "en": "Twenty — no shrinking at all",
+      "fr": "Vingt — aucun rétrécissement",
+      "zh": "20——完全不收缩"
+     },
+     "reply": {
+      "en": "No: the pass still shrinks, just less — the next slide measures eighteen.",
+      "fr": "Non : la passe rétrécit encore, juste moins — la suite mesure dix-huit.",
+      "zh": "不对：过程仍然收缩，只是少一些——接下来会测量出 18。"
+     },
+     "correct": false
+    }
+   ]
+  }
+ ],
+ "question": {
+  "at": "slide:27:end+0.3",
+  "text": {
+   "en": "Every cell slid to the left. Did any cell's **height** change?",
+   "fr": "Chaque cellule a glissé vers la gauche. La hauteur d'une cellule a-t-elle **changé** ?",
+   "zh": "每个单元都向左滑动了。任何单元的**高度**有变化吗？"
+  },
+  "hint": {
+   "en": "This pass runs on one axis only.",
+   "fr": "Cette passe ne travaille que sur un axe.",
+   "zh": "这个过程只在一个轴上运行。"
+  },
+  "options": [
+   {
+    "label": {
+     "en": "Yes, some grew",
+     "fr": "Oui, certaines ont grandi",
+     "zh": "是的，有些变高了"
+    },
+    "reply": {
+     "en": "No: Part 5 checks every y value.",
+     "fr": "Non : la partie 5 vérifie chaque valeur y.",
+     "zh": "不对：第五部分会检查每个 y 值。"
+    },
+    "correct": false
+   },
+   {
+    "label": {
+     "en": "No, none changed",
+     "fr": "Non, aucune n'a changé",
+     "zh": "不，没有变化"
+    },
+    "reply": {
+     "en": "Right: Part 5 checks every y value.",
+     "fr": "Exact : la partie 5 vérifie chaque valeur y.",
+     "zh": "对：第五部分会检查每个 y 值。"
+    },
+    "correct": true
+   },
+   {
+    "label": {
+     "en": "Only the wire's",
+     "fr": "Seulement celle du fil",
+     "zh": "只有导线的"
+    },
+    "reply": {
+     "en": "No: the wire keeps its height too. Part 5 shows it.",
+     "fr": "Non : le fil garde sa hauteur aussi. La partie 5 le montre.",
+     "zh": "不对：导线也保持高度。第五部分会展示。"
+    },
+    "correct": false
+   }
+  ]
+ },
+ "chapters": [
+  {
+   "at": "start",
+   "title": {
+    "en": "No",
+    "fr": "Non",
+    "zh": "不"
+   }
+  },
+  {
+   "at": "slide:22",
+   "title": {
+    "en": "The pass can grow",
+    "fr": "La passe peut agrandir",
+    "zh": "过程能变大"
+   }
+  },
+  {
+   "at": "slide:24",
+   "title": {
+    "en": "Rounding",
+    "fr": "L'arrondi",
+    "zh": "舍入"
+   }
+  },
+  {
+   "at": "slide:26",
+   "title": {
+    "en": "A bigger gap",
+    "fr": "Un écart plus grand",
+    "zh": "更大的间隙"
+   }
+  }
+ ]
+}

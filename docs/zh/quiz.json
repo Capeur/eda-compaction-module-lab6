@@ -1,0 +1,105 @@
+{
+  "id": "module02-05-compact-1d",
+  "title": "一维压实（X 轴过程）检查",
+  "passing_score": 0.75,
+  "items": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "prompt": "在标准实例（单元 A、B、C + 导线 W，min_gap 1）上，X 轴压实过程使宽度从…变为？",
+      "choices": [
+        "20 到 14",
+        "20 到 12",
+        "24 到 14",
+        "20 到 20（没有任何变化）"
+      ],
+      "answer": 0,
+      "explain": "before_span 20 -> after_span 14（检查器在 examples/tiny_compact.json 上的黄金值）。12 会是三个宽度 4 的单元紧密排列且没有间隙；间隙边 (R4) 强制 A-B 和 B-C 保持在恰好 min_gap 1，所以 4+1+4+1+4 = 14。24 是芯片宽度，不是布局的跨度。"
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "prompt": "在标准实例上运行 X 轴过程之后，间隙 A-B 和 B-C 是…",
+      "choices": [
+        "恰好 min_gap = 1（相等是合法的）",
+        "0（单元相接触）",
+        "4（不变）",
+        "2（两倍 min_gap）"
+      ],
+      "answer": 0,
+      "explain": "间隙边 [L_B,R_A,1] 和 [L_C,R_B,1] 加上最长路径位置，把每个间隙驱动到恰好 min_gap：A-B 4 -> 1，B-C 4 -> 1（规则 R10）。在恰好 min_gap 处相等通过 is_legal（规则 R12），所以结果是合法的。相接触（间隙 0）会是不合法的：dx==0 && dy==0。"
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "prompt": "在 examples/already_compact.json（间隙已经在 min_gap）上再次运行 X 轴过程得到…",
+      "choices": [
+        "跨度 14 -> 14，improved = false",
+        "跨度 14 -> 14，improved = true",
+        "跨度 14 -> 10，improved = true",
+        "一个不合法的布局"
+      ],
+      "answer": 0,
+      "explain": "没有任何移动：before_span == after_span == 14，且 improved = after < before 严格（规则 R9），所以相等给出 false。该过程在已经压实的布局上是幂等的。"
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "prompt": "在 examples/touching.json（A(0,0)-(4,4) 和 B(4,0)-(8,4) 相接触）上，X 轴过程…",
+      "choices": [
+        "把 B 从 x=4 推到 x=5：跨度增长 8 -> 9，improved = false，且合法性翻转 illegal -> legal",
+        "让两个单元都保持不动（相接触意味着没有约束）",
+        "把跨度缩小 8 -> 4",
+        "使两个单元重叠"
+      ],
+      "answer": 0,
+      "explain": "相接触的对 (left.hi <= right.lo) 仍然获得间隙边（规则 R4），所以最长路径把 L_B 放在 R_A + min_gap = 5：B 移动 4 -> 5，间隙变为恰好 1，且跨度增长 8 -> 9（improved = false，规则 R9：after > before）。过程之前单元相接触（dx==0 && dy==0 -> illegal，规则 R12）；之后，间隙恰好是 min_gap -> legal。"
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "prompt": "在 examples/no_wire.json（没有导线 W 的标准单元）上，X 轴过程仍给出 20 -> 14，但测得的高度从 6 变为…",
+      "choices": [
+        "5，因为 bbox 覆盖所有对象，且导线设定了 y1 = 7",
+        "6，X 轴过程中高度从不改变",
+        "7，因为导线被移除了",
+        "4，最高的单元"
+      ],
+      "answer": 0,
+      "explain": "规则 R1：bbox 覆盖包括导线在内的所有对象。有 W(4,7)-(16,7) 时，bbox.y1 = 7 且 height = 7 - 1 = 6；没有导线时，bbox.y1 = 6（单元 C 的顶部）且 height = 6 - 1 = 5。object_area 翻转 56 -> 44，whitespace 184 -> 196。X 轴跨度不变（20 -> 14），因为导线在这里没有扩展 x 的 bbox。"
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "prompt": "手动向 apply_axis_positions 输入位置 {L_A: 0.5, R_A: 2.5} 会把单元 A 放在 x…",
+      "choices": [
+        "[0, 2] —— Python 的 round() 是 half-even（0.5 -> 0，2.5 -> 2）",
+        "[1, 3] —— 舍入是 half-up（0.5 -> 1，2.5 -> 3）",
+        "[0, 3] —— lo 向下舍入，hi 向上舍入",
+        "[1, 2] —— 两者都向零舍入"
+      ],
+      "answer": 0,
+      "explain": "规则 R8：重写是 int(round(pos))，使用 Python 的 round-half-EVEN：0.5 -> 0，2.5 -> 2，所以 A 落在 x[0, 2]。JS 的 Math.round 是 half-up（0.5 -> 1，2.5 -> 3），会给出 [1, 3] —— 这是 Gate 0 的奇偶性陷阱 P4。在整数值位置上两种规则一致，所以手动输入的 .5 探针正是能发现这个 bug 的检查。"
+    },
+    {
+      "id": "q7",
+      "type": "true_false",
+      "prompt": "纯 X 轴压实过程会修改它移动的单元的 Y 坐标。",
+      "answer": false,
+      "explain": "规则 R11：纯 X 轴过程只重写 x0/x1 —— 每个 y0/y1 都保持不动（检查器：六个实例上 y_untouched = true）。导线 W 在 X 轴上滑动（标准实例上 4 -> 0，16 -> 12），因为导线被保留在 x 图中（规则 R2），但它仍豁免 is_legal。这是到 Lab 07 的移交钩子，Lab 07 先运行 X 再运行 Y。"
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "prompt": "在标准实例上，X 约束图有多少条边，属于哪几种？",
+      "choices": [
+        "10 = 4 大小 + 2 间隙 + 4 锚",
+        "8 = 4 大小 + 2 间隙 + 2 锚",
+        "6 = 3 大小 + 2 间隙 + 1 锚",
+        "12 = 4 大小 + 4 间隙 + 4 锚"
+      ],
+      "answer": 0,
+      "explain": "检查器的黄金值：9 个节点，10 条边 —— 大小 [R_A,L_A,4] [R_B,L_B,4] [R_C,L_C,4] [R_W,L_W,12]，间隙 [L_B,R_A,1] [L_C,R_B,1]（导线 W 不投影到任何单元，所以 W 没有间隙边），锚 [L_*,SRC_X,0] x4。上游 JS 的 GOLDENS.xConstraintMin = 8 已过时（Gate 0 在两个孪生实现中都确认是 10）。"
+    }
+  ]
+}

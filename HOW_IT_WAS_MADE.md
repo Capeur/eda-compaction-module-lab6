@@ -1,0 +1,199 @@
+# HOW_IT_WAS_MADE — eda-compaction-module-lab6 (learn_compaction Lab 06, 1-D compaction / X pass)
+
+Built 2026-12-22 by the auto-lab pipeline (Full-Auto, no approval pauses) for course `learn_compaction`,
+module `module02-05-compact-1d`, tool `compact-1d`, **Lab 06** (website crumb `data-lab-crumb` verified
+three ways: static HTML, `platform/assets/catalog.json`, rendered headless), scene `placement`
+(lesson-animator v5.9.1 engine; the legalization-course precedent for cell-moving lessons on a chip
+floor, SA widgets auto-hidden per v5.5). Teacher clone `eda-learning-lab06` was never committed or
+pushed (read-only source repo rule). One mid-pipeline recovery: the Stage 5b Part 1 session hit its
+turn limit; Part 1 was re-verified manually and the remaining parts resumed individually (details in
+§3/§4 and `tools/lab06-notes/compaction_UPGRADE_NOTES.md` §16–§18).
+
+## 1. Skill & Engine Provenance
+
+- `~/.vibe/skills` git commit at publish time: **`06a37d3898456b6c988c2f576d5ce6f0dea80fe9`**
+  (Step 7 follow-up, this lab; parent **`77cfd837004d02b588e2c38abc121fc02d54e9eb`** = this lab's
+  main Step 7 commit; before that `a5e57d2` auto-lab mandatory last-question gate, `acf32e7`
+  lesson-animator v5.9.1 engine fix).
+- auto-lab gate version: standing gates 2026-12-15 + 2026-12-21 pre-flight checks + ZH-native runner,
+  plus the 2026-12-22 additions folded back from this lab (see §5): `MAX_TURNS=250` for
+  `--stage 5b --part N`, `run_vibe` turn-limit tolerance, the shared `tools/lab<NN>-notes/` convention,
+  and standing UI rule 8 (dark-theme semantic colors). See `~/.vibe/skills/auto-lab/SKILL.md`.
+- lesson-animator **`VERSION = "5.9.1"`** (engine, `scripts/build_lesson.py`), scene `placement`;
+  scripts at **5.9.2** (scripts-only `build_player.py` verbatim-link warning — engine intentionally
+  not bumped, no part-page rebuild required; see `lesson-animator/CHANGELOG.md`).
+- Voices: Edge TTS `en-US-AndrewMultilingualNeural` / `fr-FR-RemyMultilingualNeural` /
+  `zh-CN-YunxiNeural`, all at `--rate=-4%`, word-exact WordBoundary timings, resumable per-sentence
+  cache (site repo `.cache/voice/`). The ZH voice track was built per the ZH-native runner prompt,
+  overriding the site AGENTS.md's earlier subtitles-only plan (D3) — recorded in
+  `compaction_UPGRADE_NOTES.md` §18 and `WHAT_CHANGED.md`.
+- Curriculum boundaries: `tools/compaction-synthesis/CURRICULUM_MAP.md` (course-level map for
+  learn_compaction Labs 01–12, drafted for this run; Lab 06 row: owns the 1-D pass
+  `compact_1d(layout,'x')` — coordinate rewrite, before/after span 20→14, improved flag, gaps →
+  min_gap, Y untouched; N−1 bridge from Lab 05 longest-path labels; handoff hook to Lab 07 2-D;
+  N+1 ban: no Compact Y / 2D / jog / shear / sequential / benchmark).
+
+## 2. Phase-1 Audit Findings (Gate 0 — read-only, 2026-12-22)
+
+Full report + evidence: `tools/lab06-notes/GATE0_AUDIT.md` (probes: `compaction_probe_core.{mjs,py}`,
+`compaction_diff_dumps.py`, `compaction_antigame.py`, `compaction_dump_{js,py}.json`,
+`compaction_diff.txt`, `compaction_antigame.json`, `compaction_shots/`). Clone verified clean before
+and after (`git status --porcelain` empty, still `main` @ `003bcd4`).
+
+1. **Anti-gaming loopholes (upstream `platform/tools/compact-1d`): 8/8 challenges auto-pass** on
+   Start→Check with zero learner edits — 6/8 run `api.compactX()` inside `setup` (the setup performs
+   the task), the `reset` challenge's `check()` itself calls `compactX()+reset()` (state-mutating),
+   the `golden` challenge tests the constant `GOLDENS.compactXWidth === 14`; Start+Reset+Check also
+   crashed 3 challenges on unguarded `getLast()` null reads. Load-only was 0/8 (Check disabled — the
+   only working guard). The same pattern exists in all 10 upstream compaction tools.
+2. **N+1 widget leaks (empirically confirmed on the rendered Lab 06 page):** the shared toolbar
+   (`platform/assets/interactive-compaction-lab.js` `extraActions`) renders and wires **Compact Y,
+   Compact 2D, Jog W, Shear, Sequential** (Labs 07/07/08/09/10) plus **X graph** (Lab 04) on the
+   Lab 06 page; the title/idle prompt said "X or Y". None of Lab 06's four owned widgets (replay
+   stepper, span counter, gap-shrink overlay, Y-untouched indicator) existed upstream.
+3. **JS-vs-Python parity DELTAs** (JS twin `platform/assets/compaction-core.js` vs
+   `common/solvers.py`, canonical `tiny_compact.json` + synthetic probes; 43 diff lines, classified):
+   - **Wire-bbox class (largest):** JS `bbox`/`layoutStats` exclude wires, Python includes them →
+     height 5 vs 6, `bbox.y1` 6 vs 7, `object_area` 44 vs 56, whitespace 196 vs 184; cascades into
+     `compact_1d_y` spans (5→5 vs 6→7), `compact_2d` heights + missing `height_improved`,
+     `sequential_compact` heights. Visible live on the upstream page (`span: 20 × 5`).
+   - **Rounding:** `Math.round` half-up vs `int(round())` half-even (diverge at 0.5/2.5/4.5/10.5);
+     JS `applyPositions` not exported; float end-to-end probe diverges (after_span 6 vs 5).
+   - **Weight cast:** Python `longest_path_compact` `int()`-casts edge weights (2.5→2.0), making its
+     1e-12 epsilon unreachable via the public API (JS 2.000000000002 vs PY 2.0).
+   - **Structural:** JS always adds the SRC anchor even without a chip (5 vs 3 edges); default
+     `is_legal` uses hardcoded `MIN_GAP=1` vs Python reading `layout["min_gap"]` (true vs false at
+     min_gap=3).
+   - **Hardcoded constants:** `MIN_GAP`/`CHIP`/`STARTER` match the JSON today but are never read from
+     it; `GOLDENS.initialHeight: 6` contradicts the JS core's own derived 5; **`GOLDENS.xConstraintMin:
+     8` is stale — the actual x-axis edge count is 10 in BOTH twins** (4 size + 2 gap + 4 anchor).
+   - **0 DELTA (parity confirmed) on Lab 06's owned pass:** x/y constraint graphs (identical ordered
+     edge lists), longest-path positions (`L_A=0…R_C=14`, `L_W=0, R_W=12`), **compact_1d X 20→14 with
+     identical coordinates, Y untouched**, `is_legal` starter/after-x/after-y, and the shared quirks
+     (first-overlap `break`, wire-only-in-x-graph, diagonal near-miss blind spot, equality-at-gap
+     passing, touching pairs get gap edges, epsilon-below/source-forcing).
+4. **Binding fix list** (report §5) fed the Stage 1/2/4 prompts via `GATE0_READ`; closure map
+   (P1–P10 parity/rules, A1–A7 anti-gaming, N1–N5 scope) recorded in
+   `compaction_UPGRADE_NOTES.md` §12/§14 — all closed by the rebuild.
+
+## 3. Build Pipeline (exact commands)
+
+Orchestration: `tools/run_lab.sh --course learn_compaction --module module02-05-compact-1d --tool
+compact-1d --lab 06 --scene placement` — full run at `MAX_TURNS=120` (stages 1–5 + 5b part 1), then
+per-part resumes at `MAX_TURNS=250 --stage 5b --part N` (N=2..5) and `--stage 6`, after the Part 1
+turn-limit stop (vibe exit 3 killed the runner at the `run_vibe` line before the gate — runner bug
+fixed in Step 7, see §5). Each stage ran in its own fresh `vibe` session; logs in
+`tools/lab06-notes/logs/` (2026-12-22 timestamps; the directory is shared with the learn_congestion
+Lab 06 notes — see `tools/lab06-notes/README-shared-dir.md`).
+
+- **Stage 1 (audit):** `lab-upgrade/scripts/audit_lab.py` + `lint_transcript.py`, goldens
+  cross-checked against `platform/assets/*.js` with node → module `UPGRADE_NOTES.md` §0–§11.
+- **Stage 2 (content/goldens):** `examples/compact_1d_check.py` (rules R1–R13, `--show`, `--impl`,
+  `--vs-node`, `--json` placement-scene format) + `examples/compact_node.mjs`, 6 instances
+  (tiny_compact, already_compact, touching, min_gap3, no_wire, two_rows) + `wrong/` implementations
+  (all proven to fail), EXAMPLES.md, quiz.json, CHECKLIST.md, README.md, `assets/_demo.sh`.
+- **Stage 3 (script):** `transcript.md` rewritten — 34 slides, 5 parts, 145 sentences, 1,129 spoken
+  words, lint 0 problems; `tools/lab06-notes/compaction_LESSON_PLANS.md` (placement-scene plans,
+  existing engine features only) + `compaction_stage3_facts.py`.
+- **Stage 4 (browser lab):** `platform/tools/compact-1d/` rebuilt as pure model
+  (`compact-1d-lab-model.js`, rules ported from the checker, JSON-derived expectations, half-even
+  rounding, exported `applyAxisPositions`) + strings (`compact-1d-strings.js`, EN/FR/ZH same-shape) +
+  UI on the read-only generic chrome (upstream `interactive-compaction-lab.js` deliberately not
+  imported); 9 challenges, X-only scope; pedagogy widgets as pure views (min_gap trade-off slider
+  with live winner badge, pass trace table, Compact-X replay stepper, live rule checklist, hatched
+  forbidden zones for pinned objects, span/improved badge, gap-shrink overlay, Y-untouched
+  indicator); tests `test_model_vs_checker.py` + `test_lab_playwright.py`.
+- **Stage 5 (site):** `eda-compaction-module-lab6` created from `eda-placement-module-lab7`
+  (fresh `git init -b main`); `build_site.py --repo <clone>` builds trilingual `docs/{,fr/,zh/}`
+  shells + lab copies + ZH strings; EN|FR|中文 switcher, Light/Dark toggle (`localStorage
+  ["site-theme"]`, storage-event sync into iframes), wide lesson-player wrap, Part-1 auto-load gates.
+- **Stage 5b (lessons, per part):** `draft_timing.py` → `check_lesson.py` 0/0 → `voice_build.py`
+  (EN/FR/ZH, `--rate=-4%`, workdir `.cache/voice`) → `subs_build.py` → `build_lesson.py --subs`
+  into `docs/<lang>/lessons/part-N` → `check_lesson.py` 0/0 on all three → `build_player.py` per
+  language (`--back ../index.html#lessons --next-url ../tools/compact-1d/index.html --storage-key
+  lab06-lessons`) → `build_site.py` rebuild → `tools/test_site.py` + `tools/test_lab_site.py`.
+  Mid-part "Pause & Predict" checkpoints (2 per part + closing question) placed pre-reveal.
+- **Stage 6 (hand-off):** site rebuilt, both suites re-run, `WHAT_CHANGED.md` +
+  `ai-workflow/README.md` written, `UPGRADE_NOTES.md` copied to
+  `tools/lab06-notes/compaction_UPGRADE_NOTES.md` and deleted from the module.
+- **Orchestrator recoveries (zero TTS):** (a) Part 1 gate re-verified manually after the turn-limit
+  stop (`check_lesson.py` 0/0 ×3 languages, site rebuild, both suites); (b) FR/ZH players rebuilt
+  with correct `--back`/`--next-url` depth (the cut session had shipped `../../…` — one level too
+  deep; both flags are emitted verbatim by `build_player.py`); (c) Gate 5 extras run (below).
+
+## 4. Verification Evidence (exact commands and recorded counts)
+
+| Check | Command | Result |
+|---|---|---|
+| Sentence parity | `~/eda-venv/bin/python -B tools/check_sentences.py` (site repo) | 34 slides; EN = FR = ZH, 145 sentences per slide; clean, exit 0 |
+| Checker self-test | `python -B examples/compact_1d_check.py` (module) | **103 PASS, 0 FAIL, 0 SKIP** (6 instances + rounding/quirk/is_legal probes) |
+| JS-vs-Python parity | `python -B examples/compact_1d_check.py --vs-node` | **bit-for-bit agreement, 1 PASS 0 FAIL** (6 instances + all probes) |
+| Spoken-facts check | `python -B tools/lab06-notes/compaction_stage3_facts.py` | **81 PASS, exit 0** (negative test on a copy: FAIL, exit 1) |
+| Transcript lint | `python ~/.vibe/skills/lab-upgrade/scripts/lint_transcript.py <transcript>` | 0 problems, 0 info lines; 1,129 words (~7.5 min) |
+| Lab model vs checker | `python -B platform/tools/compact-1d/tests/test_model_vs_checker.py` (clone) | **276 PASS, 0 FAIL** (0 DELTA vs checker + GOLDENS + `common/solvers.py` twin; 4 tamper negatives caught) |
+| Lab Playwright | `python -B platform/tools/compact-1d/tests/test_lab_playwright.py` (clone) | **89 PASS, 0 FAIL** (positives incl. real canvas clicks, negatives, all widgets, purity, FR smoke) |
+| Anti-gaming invariant | inside both lab suites + site suites | **0/9** cleared on load/Start/Reset/Reveal/Reveal+edit (upstream was **8/8**); real-action passes work; edit-after-method cancels; method-while-pinned refused |
+| Lesson pages (5 parts × 3 languages) | `python ~/.vibe/skills/lesson-animator/scripts/check_lesson.py docs/{,fr,zh}/lessons/part-*/index.html` | all **15 pages: 0 errors, 0 warnings**; words=exact ×3 voices; CJK anchors resolve; 3 checkpoints per part |
+| Site suite (final, incl. Gate 5 extras) | `python -B tools/test_site.py` (serve.py docs :8090, Range support) | **864 checks, 0 failed** = 326 base (EN/FR/ZH 100 each + static 26) + **mobile 390×844+touch 102** + **geometry/WCAG 428** (incl. **328 computed-contrast probes ≥ 4.5:1**, state-driven badges incl.) + **GitHub-Pages-subpath switcher click gate 8** (shell `nav.langs` + in-player `.pl-links a[data-lang]`, EN→FR→ZH→EN, all HTTP 200 under `/eda-compaction-module-lab6/`, zero 404/5xx/console errors) |
+| Lab site suite (final) | `python -B tools/test_lab_site.py` | **221 PASS, 0 FAIL** (EN 110, FR 111; widgets; 0/N anti-gaming; trilingual chrome) |
+| Last-question regression gate (MANDATORY) | `python ~/.vibe/skills/auto-lab/scripts/test_last_question.py <repo> --part part-1` [+ `--prefix fr/`] [+ `--prefix zh/`] [+ `--mobile`] | **exit 0 PASS ×4** (EN, FR, ZH, mobile 390×844): wrong+right branches, no navigation before genuine `ended`, countdown never armed early, tail resumes without EOF overshoot/restart, auto-advance only after `ended` |
+| Player link integrity | orchestrator link-resolution script over all 3 players | **12/12 links resolve** to existing files (back, next-url, voice switchers) — after the FR/ZH depth fix |
+| Clone boundaries | `git -C eda-learning-lab06 status --porcelain` | changes only in `courses/learn_compaction/module02-05-compact-1d/` + `platform/tools/compact-1d/`; nothing committed; no `__pycache__` |
+
+**Bug found and fixed during Gate 5 extras (UI-only, zero TTS):** the lab **dark theme failed WCAG
+contrast** because `build_site.py`'s `LAB_DARK_CSS` overrode only neutral tokens — measured before→
+after: `.panel-head h2` 2.34→12.7, `.rule.ok` 3.3→8.97, `.rule.bad`/`.gap-badge.bad` 2.71→7.52,
+`#lab-status.fail` 1.94→7.34, `#lab-status.pass` 1.73→8.43, `.chal-hint` 2.22→6.13. Fixed with dark
+overrides for `--ok/--err/--warn/--signal` + bg variants + `.panel-head`, then `build_site.py`
+rebuild; light mode unchanged; both pre-existing suites re-run green. Full report:
+`tools/lab06-notes/compaction_GATE5_EXTRAS.md`.
+
+Total lesson audio: **≈ EN 9.7 min / FR 10.9 min / ZH 10.8 min** (5 parts each; per-part lengths in
+`WHAT_CHANGED.md`). Part 1: EN 112.5 s / FR 123.2 s / ZH 120.7 s.
+
+**Known notes (documented, not blocking):** (a) the ZH page/lab text is machine translation — a
+native-reader check is still owed (flagged at Stage 6); (b) on a 390 px phone the 16:9 stage is
+~200 px tall so the Pause & Predict card uses the designed v5.8 internal-scroll fallback (options
+in-viewport, ≥ 44 px, tappable after scroll — verified by the mobile suite); (c) this repo uses a
+warm/teal palette rather than the canonical blue tokens — contrast-compliant (328 probes ≥ 4.5:1),
+deviation documented in `compaction_GATE5_EXTRAS.md`.
+
+## 5. Skill Feedback Loop (Step 7)
+
+Folded back into `~/.vibe/skills` in two commits:
+
+**`77cfd837004d02b588e2c38abc121fc02d54e9eb`** ("Step 7 (learn_compaction Lab 06): runner
+turn-limit robustness, build_player verbatim-link validation, shared notes-dir convention,
+compaction Gate 0 probes"):
+
+1. **`auto-lab/SKILL.md` pre-flight** — `MAX_TURNS=250` for `--stage 5b --part N` (120 proven
+   insufficient for a part session with a cold voice cache: Part 1 hit the limit mid-build);
+   `run_vibe` must tolerate non-zero vibe exits (turn-limit stops) so the stage gate decides
+   pass/fail; the **shared `tools/lab<NN>-notes/` convention** (`<course_short>_` prefixes,
+   `README-shared-dir.md`, pre-launch exact-filename check so gates/injections read the current
+   course's files — proven: Stage 5b would have read the congestion Lab 06 lesson plans).
+2. **Workspace `tools/run_lab.sh`** (outside the skills repo, recorded for provenance): `run_vibe`
+   now wraps the vibe pipeline in `set +e` + `PIPESTATUS` warning instead of dying on vibe's
+   turn-limit exit before the gate. Pre-flight `check_runner_prompts.py` re-run: exit 0.
+3. **`lesson-animator/scripts/build_player.py` v5.9.2 (scripts-only)** — WARNING when `--back` /
+   `--next-url` (emitted verbatim, unlike `--other`) do not resolve to an existing file from the
+   player page; catches the one-level-too-deep link bug that shipped broken FR/ZH player links on
+   this lab. Verified: warns on `../../index.html`, silent on `../index.html`. Engine `VERSION`
+   intentionally not bumped. Plus `lesson-animator/SKILL.md` step 7b link-depth rule and
+   `CHANGELOG.md` 5.9.2 entry.
+4. **`auto-lab/scripts/gate0-harness/examples/compaction/`** (new) — the proven probe set
+   (JS/Python parity dumps, deep-diff, anti-gaming audit) + README with the confirmed parity-trap
+   list, reusable for learn_compaction Labs 07–10; harness README updated.
+
+**`06a37d3898456b6c988c2f576d5ce6f0dea80fe9`** ("Step 7 follow-up … dark-theme semantic-color
+contrast rule"):
+
+5. **`auto-lab/SKILL.md` standing UI rule 8** — dark-theme semantic colors (`--ok/--err/--warn/
+   --signal` + bg variants, panel heads, status badges) need explicit dark overrides; a dark block
+   overriding only neutral tokens leaves them at 1.73–3.3:1 (measured on this lab). The Gate 5
+   contrast gate must probe **state-driven** badges (pass AND fail), not only static ones.
+
+Engine-level observations reported but deliberately not changed: the 390 px Pause & Predict
+internal-scroll fallback is the designed v5.8 behavior (verified tappable); this repo's warm/teal
+palette deviates from the canonical blue tokens but is contrast-compliant (documented, not folded
+in as a rule change).

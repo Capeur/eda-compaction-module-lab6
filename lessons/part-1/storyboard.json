@@ -1,0 +1,395 @@
+{
+ "scene": "placement",
+ "pageTitle": {
+  "en": "Labels are not cells · Lab 06 · part 1",
+  "fr": "Les étiquettes ne sont pas des cellules · Lab 06 · partie 1",
+  "zh": "标签不是单元 · 实验六 · 第一部分"
+ },
+ "eyebrow": {
+  "en": "Lab 06 · 1-D compaction · animated lesson, part 1 of 5",
+  "fr": "Lab 06 · compactage 1-D · leçon animée, partie 1 sur 5",
+  "zh": "实验六 · 一维压实 · 动画课，共 5 部分，这是第 1 部分"
+ },
+ "title": {
+  "en": "Labels are not cells",
+  "fr": "Les étiquettes ne sont pas des cellules",
+  "zh": "标签不是单元"
+ },
+ "lede": {
+  "en": "Lab 05 placed every constraint node at its longest-path distance from the source — but those were labels on graph nodes, not cells. The cells never moved. This lesson shows the layout those labels describe and asks what the rewrite will do to it. Drag a cell in the try-it panel under the stage.",
+  "fr": "Le Lab 5 a placé chaque nœud de contrainte à sa distance de plus long chemin depuis la source — mais c'étaient des étiquettes sur des nœuds de graphe, pas des cellules. Les cellules n'ont jamais bougé. Cette leçon montre la disposition que ces étiquettes décrivent et demande ce que la réécriture y changera. Faites glisser une cellule dans le panneau d'essai sous la scène.",
+  "zh": "实验五把每个约束节点放到了从源点的最长路径距离处——但那些只是图节点上的标签，并不是单元。单元从来没有移动。本课展示这些标签所描述的布局，并猜一猜重写会对它做什么。可以在舞台下方的试一试面板中拖动单元。"
+ },
+ "note": {
+  "en": "Every number comes from the Lab 06 checker (compact_1d_check.py --json on the tiny instance): starter positions A(0,2) B(8,2) C(16,1) W(4,7), span 20 wide × 6 tall. The compaction checker's --json is not yet accepted by build_lesson.py --data (engine wish Q7(a)); the static run is pinned in this storyboard from the same file. The pass itself is replayed in Part 2.",
+  "fr": "Chaque nombre vient du vérificateur du Lab 06 (compact_1d_check.py --json sur l'instance tiny) : positions de départ A(0,2) B(8,2) C(16,1) W(4,7), envergure 20 de large × 6 de haut. Le --json du vérificateur de compactage n'est pas encore accepté par build_lesson.py --data (souhait moteur Q7(a)) ; la passe statique est épinglée dans ce storyboard depuis le même fichier. La passe elle-même est rejouée dans la partie 2.",
+  "zh": "所有数字均来自实验六检查器（compact_1d_check.py --json，tiny 实例）：初始位置 A(0,2) B(8,2) C(16,1) W(4,7)，跨度宽 20 × 高 6。压实检查器的 --json 尚未被 build_lesson.py --data 接受（引擎愿望 Q7(a)）；静态运行直接在本故事板中从同一文件固定。过程本身在第二部分中重放。"
+ },
+ "placement": {
+  "run": "starter",
+  "base": {
+   "cells": ["A", "B", "C", "W"],
+   "nets": [],
+   "walls": { "min": 0, "max": 24 },
+   "moves": 0,
+   "start": { "A": { "x": 0, "y": 2 }, "B": { "x": 8, "y": 2 }, "C": { "x": 16, "y": 1 }, "W": { "x": 4, "y": 7 } }
+  },
+  "runs": {
+   "starter": {
+    "moves": 0,
+    "start": { "A": { "x": 0, "y": 2 }, "B": { "x": 8, "y": 2 }, "C": { "x": 16, "y": 1 }, "W": { "x": 4, "y": 7 } }
+   }
+  },
+  "sizes": { "A": [4, 3], "B": [4, 3], "C": [4, 5], "W": [12, 0] },
+  "colors": { "A": "#1565c0", "B": "#ef6c00", "C": "#2e7d32", "W": "#ad1457" },
+  "floorBox": [36, 168, 344, 143.3]
+ },
+ "anchors": {
+  "compaction": { "slide": 1, "en": "compaction", "fr": "compactage", "zh": "压实" },
+  "three": { "slide": 2, "en": "Three", "fr": "Trois", "zh": "三个" },
+  "whole": { "slide": 2, "en": "whole", "fr": "Toute", "zh": "整个" },
+  "twenty": { "slide": 2, "en": "twenty", "fr": "vingt", "zh": "20" },
+  "build": { "slide": 4, "en": "Build", "fr": "Construisez", "zh": "构建" },
+  "find": { "slide": 4, "en": "Find", "fr": "Trouvez", "zh": "找出" },
+  "rewrite": { "slide": 4, "en": "Rewrite", "fr": "Réécrivez", "zh": "重写" },
+  "books": { "slide": 5, "en": "books", "fr": "livres", "zh": "书#1" },
+  "label": { "slide": 6, "en": "label", "fr": "étiquette", "zh": "标签" }
+ },
+ "pausing": { "between": 0.55, "scene": 0.9, "question": 1.3, "tail": 2.0 },
+ "pauses": [
+  { "after": "slide:2:end", "sec": 2.5 },
+  { "after": "@books", "sec": 1.0 },
+  { "after": "slide:4:end", "sec": 2.5 }
+ ],
+ "initial": { "run": "starter", "move": 0, "side": 0 },
+ "timeline": [
+  { "at": "slide:2:end-0.3", "dim": 0.12 },
+  { "at": "slide:3", "dim": 1 },
+  { "at": "slide:4:end-0.3", "dim": 0.12 },
+  { "at": "slide:5", "dim": 1 },
+  { "at": "slide:6:end-0.3", "dim": 0.12 }
+ ],
+ "show": [
+  { "show": "highlight", "from": "@three", "to": "@twenty", "ids": ["A", "B", "C"] },
+  { "show": "highlight", "from": "@label", "to": "end", "ids": ["B"] }
+ ],
+ "overlays": [
+  {
+   "from": "start",
+   "to": "slide:2",
+   "x": 3,
+   "y": 4,
+   "type": "headline",
+   "size": 3.6,
+   "width": 42,
+   "text": {
+    "en": "Labels are not **cells**",
+    "fr": "Les étiquettes ne sont pas des **cellules**",
+    "zh": "标签不是**单元**"
+   }
+  },
+  {
+   "from": "@compaction",
+   "to": "slide:2",
+   "x": 50,
+   "y": 8,
+   "type": "term",
+   "text": {
+    "en": "Compaction pass",
+    "fr": "Passe de compactage",
+    "zh": "压实过程"
+   },
+   "sub": {
+    "en": "rewrite the real coordinates, one axis",
+    "fr": "réécrire les vraies coordonnées, un axe",
+    "zh": "重写真实坐标，一次一个轴"
+   }
+  },
+  {
+   "from": "slide:2",
+   "to": "slide:3",
+   "x": 3,
+   "y": 4,
+   "type": "headline",
+   "text": {
+    "en": "The layout we **start from**",
+    "fr": "La disposition de **départ**",
+    "zh": "我们的**起始布局**"
+   }
+  },
+  {
+   "from": "@whole",
+   "to": "slide:3",
+   "x": 75,
+   "y": 35,
+   "type": "tag",
+   "text": {
+    "en": "##20## wide",
+    "fr": "##20## de large",
+    "zh": "宽 ##20##"
+   }
+  },
+  {
+   "from": "slide:2:end",
+   "to": "slide:3",
+   "type": "question",
+   "q": 0
+  },
+  {
+   "from": "slide:3",
+   "to": "slide:4",
+   "x": 3,
+   "y": 4,
+   "type": "headline",
+   "text": {
+    "en": "Two steps are **done**",
+    "fr": "Deux étapes sont **faites**",
+    "zh": "两个步骤已**完成**"
+   },
+   "sub": {
+    "en": "graph and labels stay as they are — Labs four and five",
+    "fr": "le graphe et les étiquettes restent tels quels — Labs quatre et cinq",
+    "zh": "约束图和标签保持不变——实验四和实验五"
+   }
+  },
+  {
+   "from": "slide:4",
+   "to": "slide:4:end",
+   "x": 3,
+   "y": 4,
+   "type": "headline",
+   "text": {
+    "en": "The pass in **three steps**",
+    "fr": "La passe en **trois étapes**",
+    "zh": "过程的**三个步骤**"
+   }
+  },
+  {
+   "from": "slide:4",
+   "to": "slide:4:end",
+   "x": 45,
+   "y": 28,
+   "type": "tags",
+   "items": [
+    {
+     "at": "@build",
+     "text": {
+      "en": "build the graph",
+      "fr": "construire le graphe",
+      "zh": "构建图"
+     }
+    },
+    {
+     "at": "@find",
+     "text": {
+      "en": "find the longest path",
+      "fr": "trouver le plus long chemin",
+      "zh": "找出最长路径"
+     }
+    },
+    {
+     "at": "@rewrite",
+     "text": {
+      "en": "rewrite the coordinates",
+      "fr": "réécrire les coordonnées",
+      "zh": "重写坐标"
+     }
+    }
+   ]
+  },
+  {
+   "from": "slide:4:end",
+   "to": "slide:5",
+   "type": "question",
+   "q": 1
+  },
+  {
+   "from": "slide:5",
+   "to": "slide:6",
+   "x": 3,
+   "y": 4,
+   "type": "headline",
+   "text": {
+    "en": "Rewrite means cells **move**",
+    "fr": "Réécrire signifie que les cellules **bougent**",
+    "zh": "重写意味着单元**移动**"
+   },
+   "sub": {
+    "en": "{books on a shelf, each to its marked spot@books}",
+    "fr": "{des livres sur une étagère, chacun à sa place marquée@books}",
+    "zh": "{书架上的书，每本滑到自己的标记位置@books}"
+   }
+  },
+  {
+   "from": "slide:6",
+   "to": "slide:6:end",
+   "x": 3,
+   "y": 4,
+   "type": "headline",
+   "text": {
+    "en": "Twenty, or **smaller**?",
+    "fr": "Vingt, ou **plus petit** ?",
+    "zh": "20，还是**更小**？"
+   }
+  },
+  {
+   "from": "slide:6:end",
+   "to": "end",
+   "type": "question"
+  }
+ ],
+ "questions": [
+  {
+   "at": "slide:2:end+0.3",
+   "text": {
+    "en": "Cell A starts at **zero**, against the left wall. When the pass slides cells left, which cell cannot move at all?",
+    "fr": "La cellule A commence à **zéro**, contre le mur gauche. Quand la passe glisse les cellules vers la gauche, laquelle ne peut pas bouger du tout ?",
+    "zh": "单元 A 从 **0** 开始，紧贴左墙。当过程把单元向左滑动时，哪个单元完全无法移动？"
+   },
+   "hint": {
+    "en": "Look at where each cell starts.",
+    "fr": "Regardez où chaque cellule commence.",
+    "zh": "看看每个单元从哪里开始。"
+   },
+   "options": [
+    {
+     "label": { "en": "Cell A", "fr": "La cellule A", "zh": "单元 A" },
+     "reply": {
+      "en": "Right: A is already at zero, as far left as the walls allow. Part 2 watches it stay.",
+      "fr": "Exact : A est déjà à zéro, aussi loin à gauche que les murs le permettent. La partie 2 la regarde rester.",
+      "zh": "对：A 已经在 0，已尽可能最靠左。第二部分会看到它保持不动。"
+     },
+     "correct": true
+    },
+    {
+     "label": { "en": "Cell B", "fr": "La cellule B", "zh": "单元 B" },
+     "reply": {
+      "en": "No: B starts at eight and has room to slide. Part 2 shows it.",
+      "fr": "Non : B commence à huit et a de la place pour glisser. La partie 2 le montre.",
+      "zh": "不对：B 从 8 开始，还有空间滑动。第二部分会展示。"
+     },
+     "correct": false
+    },
+    {
+     "label": { "en": "Cell C", "fr": "La cellule C", "zh": "单元 C" },
+     "reply": {
+      "en": "No: C starts at sixteen and slides the farthest. Part 2 shows it.",
+      "fr": "Non : C commence à seize et glisse le plus loin. La partie 2 le montre.",
+      "zh": "不对：C 从 16 开始，滑动距离最大。第二部分会展示。"
+     },
+     "correct": false
+    }
+   ]
+  },
+  {
+   "at": "slide:4:end+0.3",
+   "text": {
+    "en": "Build the graph. Find the longest path. Rewrite the coordinates. Which step makes the cells on the chip actually **move**?",
+    "fr": "Construisez le graphe. Trouvez le plus long chemin. Réécrivez les coordonnées. Quelle étape fait vraiment **bouger** les cellules sur la puce ?",
+    "zh": "构建图。找出最长路径。重写坐标。哪个步骤会让芯片上的单元真正**移动**？"
+   },
+   "hint": {
+    "en": "Labs four and five did the first two — and the cells never moved.",
+    "fr": "Les Labs quatre et cinq ont fait les deux premières — et les cellules n'ont jamais bougé.",
+    "zh": "实验四和实验五完成了前两个步骤——但单元从未移动。"
+   },
+   "options": [
+    {
+     "label": { "en": "Build the graph", "fr": "Construire le graphe", "zh": "构建图" },
+     "reply": {
+      "en": "No: the graph is constraints on paper — Lab 4 built it and no cell moved.",
+      "fr": "Non : le graphe est des contraintes sur le papier — le Lab 4 l'a construit et aucune cellule n'a bougé.",
+      "zh": "不对：约束图只是纸上的约束——实验四构建了它，但没有单元移动。"
+     },
+     "correct": false
+    },
+    {
+     "label": { "en": "Find the longest path", "fr": "Trouver le plus long chemin", "zh": "找出最长路径" },
+     "reply": {
+      "en": "No: the longest path gives labels on graph nodes — Lab 5 did it and the cells never moved.",
+      "fr": "Non : le plus long chemin donne des étiquettes sur les nœuds — le Lab 5 l'a fait et les cellules n'ont jamais bougé.",
+      "zh": "不对：最长路径给出图节点上的标签——实验五做了这一步，但单元从未移动。"
+     },
+     "correct": false
+    },
+    {
+     "label": { "en": "Rewrite the coordinates", "fr": "Réécrire les coordonnées", "zh": "重写坐标" },
+     "reply": {
+      "en": "Right: the rewrite slides each cell to its label's position. Watch the next slide.",
+      "fr": "Exact : la réécriture glisse chaque cellule à la position de son étiquette. Regardez la suite.",
+      "zh": "对：重写把每个单元滑到其标签的位置。看下面的内容。"
+     },
+     "correct": true
+    }
+   ]
+  }
+ ],
+ "question": {
+  "at": "slide:6:end+0.3",
+  "text": {
+   "en": "B's label says **five**. After the rewrite, does the width stay **twenty**, or does it shrink?",
+   "fr": "L'étiquette de B dit **cinq**. Après la réécriture, la largeur reste-t-elle à **vingt**, ou diminue-t-elle ?",
+   "zh": "B 的标签写的是 **5**。重写之后，宽度仍是 **20**，还是会变小？"
+  },
+  "hint": {
+   "en": "Watch cell B.",
+   "fr": "Regardez la cellule B.",
+   "zh": "看看单元 B。"
+  },
+  "options": [
+   {
+    "label": { "en": "Stays twenty", "fr": "Reste à vingt", "zh": "仍是 20" },
+    "reply": {
+     "en": "No: Part 2 watches the cells slide.",
+     "fr": "Non : la partie 2 regarde les cellules glisser.",
+     "zh": "不对：第二部分会看到单元滑动。"
+    },
+    "correct": false
+   },
+   {
+    "label": { "en": "Shrinks", "fr": "Diminue", "zh": "会变小" },
+    "reply": {
+     "en": "Yes: Part 2 watches the cells slide.",
+     "fr": "Oui : la partie 2 regarde les cellules glisser.",
+     "zh": "对：第二部分会看到单元滑动。"
+    },
+    "correct": true
+   },
+   {
+    "label": { "en": "Grows", "fr": "Augmente", "zh": "会变大" },
+    "reply": {
+     "en": "No: compaction shrinks — Part 2 shows by how much.",
+     "fr": "Non : le compactage rétrécit — la partie 2 montre de combien.",
+     "zh": "不对：压实是缩小——第二部分会展示缩小多少。"
+    },
+    "correct": false
+   }
+  ]
+ },
+ "chapters": [
+  {
+   "at": "start",
+   "title": {
+    "en": "Labels are not cells",
+    "fr": "Les étiquettes ne sont pas des cellules",
+    "zh": "标签不是单元"
+   }
+  },
+  {
+   "at": "slide:4",
+   "title": {
+    "en": "Three steps",
+    "fr": "Trois étapes",
+    "zh": "三个步骤"
+   }
+  },
+  {
+   "at": "slide:6",
+   "title": {
+    "en": "Guess",
+    "fr": "Devinez",
+    "zh": "猜一猜"
+   }
+  }
+ ]
+}

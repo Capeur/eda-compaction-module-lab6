@@ -1,0 +1,12 @@
+{
+  "name": "two_rows",
+  "chip": {"x0": 0, "y0": 0, "x1": 24, "y1": 10},
+  "min_gap": 1,
+  "objects": [
+    {"id": "A", "x0": 0, "y0": 0, "x1": 4, "y1": 3, "kind": "cell"},
+    {"id": "B", "x0": 8, "y0": 0, "x1": 12, "y1": 3, "kind": "cell"},
+    {"id": "C", "x0": 4, "y0": 5, "x1": 8, "y1": 8, "kind": "cell"},
+    {"id": "D", "x0": 12, "y0": 5, "x1": 16, "y1": 8, "kind": "cell"}
+  ],
+  "notes": "Four cells in TWO y-rows that do not overlap in y (row 1: y 0-3, row 2: y 5-8). Gap edges exist only BETWEEN projection-overlapping pairs (rule R4): A->B within row 1 and C->D within row 2, but NO edge between the rows. Each row compacts independently to x 0..9, so the span drops 16 -> 9. Flips the idea that every pair of cells constrains each other."
+}
