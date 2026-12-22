@@ -1,0 +1,31 @@
+{
+  "tool": "build_player.py",
+  "argv": [
+    "--lessons",
+    "docs/zh/lessons",
+    "--lang",
+    "zh",
+    "--heading",
+    "一维压实（X 轴过程）",
+    "--eyebrow",
+    "实验六 · 动画课",
+    "--other",
+    "en=../lessons/index.html",
+    "--other",
+    "fr=../fr/lessons/index.html",
+    "--back",
+    "../index.html#lessons",
+    "--back-label",
+    "返回实验页面",
+    "--next-url",
+    "../tools/compact-1d/index.html",
+    "--next-label",
+    "打开浏览器实验",
+    "--storage-key",
+    "lab06-lessons",
+    "--titles",
+    "build/lessons/part-5/titles-zh.json"
+  ],
+  "cwd": "/home/capeur/Documents/3A/SJTU/VLSI_Mort/test2/eda-compaction-module-lab6",
+  "timestamp_utc": "2026-12-22T12:12:27+00:00"
+}

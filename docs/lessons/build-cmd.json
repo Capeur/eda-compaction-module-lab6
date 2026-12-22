@@ -1,0 +1,31 @@
+{
+  "tool": "build_player.py",
+  "argv": [
+    "--lessons",
+    "docs/lessons",
+    "--lang",
+    "en",
+    "--heading",
+    "1-D compaction (X pass)",
+    "--eyebrow",
+    "Lab 06 · animated lessons",
+    "--other",
+    "fr=fr/lessons/index.html",
+    "--other",
+    "zh=zh/lessons/index.html",
+    "--back",
+    "../index.html#lessons",
+    "--back-label",
+    "Back to the lab page",
+    "--next-url",
+    "../tools/compact-1d/index.html",
+    "--next-label",
+    "Open the browser lab",
+    "--storage-key",
+    "lab06-lessons",
+    "--titles",
+    "build/lessons/part-5/titles-en.json"
+  ],
+  "cwd": "/home/capeur/Documents/3A/SJTU/VLSI_Mort/test2/eda-compaction-module-lab6",
+  "timestamp_utc": "2026-12-22T12:12:27+00:00"
+}

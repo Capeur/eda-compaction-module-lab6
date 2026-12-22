@@ -72,6 +72,38 @@ h1 { font-family: var(--display); font-weight: 700; font-size: clamp(24px, 3.4vw
   .pl-frame { min-height: 420px; }
   .pl-next { padding: 9px 12px; }
 }
+/* v5.11.0 (2026-12-22): hybrid adaptive mobile video.
+   (a) Pseudo-fullscreen relay (iPhone Safari has no Fullscreen API): the part page posts
+       {type:"lesson-pseudo-fs", active} up; we expand .pl-frame to the full viewport and relay
+       to the site shell so the TOP-LEVEL iframe expands too. Height auto-sizing pauses while
+       active (the frame is viewport-locked by CSS; inline heights would fight position:fixed).
+   (b) Automatic landscape theater mode: at (orientation:landscape) and (max-height:500px) the
+       player chrome compacts (single-line title, one-row scrollable part list, nav bar folded)
+       and .pl-frame is viewport-locked via CSS !important so the part page's stage can size
+       itself from the available height with its 16:9 ratio preserved. Additive only — the
+       >640px desktop and <=640px portrait cascades above are untouched. */
+html.pseudo-fs, html.pseudo-fs body { overflow: hidden; }
+.pl-frame.pseudo-fs { position: fixed; inset: 0; width: 100vw; height: 100dvh !important; min-height: 0 !important; z-index: 9999; background: var(--bg); }
+@media (orientation: landscape) and (max-height: 500px) {
+  body { padding: 4px; }
+  .pl-wrap { gap: 6px; max-width: 100%; }
+  html.embedded .pl-wrap { padding: 4px; gap: 6px; }
+  .pl-top { padding: 4px 10px; gap: 4px 10px; }
+  html.embedded .pl-top { margin: 0; }
+  .pl-eyebrow { display: none; }
+  h1 { font-size: 17px; }
+  .pl-links a, .pl-btn { font-size: 12.5px; padding: 3px 10px; min-height: 0; }
+  .pl-parts { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 4px; margin: 0; }
+  html.embedded .pl-parts { margin: 0; }
+  .pl-parts li { flex: 0 0 auto; }
+  .pl-parts button { min-height: 0; height: auto; padding: 3px 8px; display: flex; gap: 8px; align-items: baseline; }
+  .pl-parts .n { font-size: 10.5px; }
+  .pl-parts .t { font-size: 12px; white-space: nowrap; }
+  .pl-bar { display: none; }   /* theater: prev/next stay reachable via the part list + auto-advance */
+  html.embedded .pl-bar { margin: 0; }
+  .pl-frame { min-height: 0; height: calc(100dvh - 76px) !important; }
+  .pl-next { padding: 6px 10px; margin: 0; }
+}
 </style>
 </head>
 <body>
@@ -82,7 +114,7 @@ h1 { font-family: var(--display); font-weight: 700; font-size: clamp(24px, 3.4vw
   </div>
   <ol class="pl-parts" aria-label="Parties de la leçon"></ol>
   <div class="pl-next" role="status"><span class="grow"></span><button class="pl-btn" type="button" data-act="now"></button><button class="pl-btn" type="button" data-act="stay"></button></div>
-  <iframe class="pl-frame" title="Leçon animée" allow="autoplay"></iframe>
+  <iframe class="pl-frame" title="Leçon animée" allow="autoplay; fullscreen; screen-wake-lock" allowfullscreen></iframe>
   <div class="pl-bar">
     <label><input type="checkbox" class="pl-auto"> Enchaîner la partie suivante</label>
     <div class="pl-nav"><button class="pl-btn" type="button" data-act="prev">← Partie précédente</button><button class="pl-btn" type="button" data-act="next">Partie suivante →</button></div>
@@ -159,7 +191,8 @@ h1 { font-family: var(--display); font-weight: 700; font-size: clamp(24px, 3.4vw
   }
   window.addEventListener("message", (e) => {
     if (e.source !== frame.contentWindow || !e.data || !e.data.lesson) return;
-    if (e.data.ev === "height") frame.style.height = Math.max(400, e.data.h + 8) + "px";
+    // v5.11.0: height auto-sizing pauses while pseudo-fullscreen is active (CSS viewport-locks the frame)
+    if (e.data.ev === "height") { if (!document.documentElement.classList.contains("pseudo-fs")) frame.style.height = Math.max(400, e.data.h + 8) + "px"; }
     else if (e.data.ev === "ended") ended();
     // v5.9.1 ("last question jumps to the next video" fix): NEVER arm the next-part countdown on answer
     // validation. The adaptive reaction clip and the remaining tail must play first; the countdown arms
@@ -171,6 +204,15 @@ h1 { font-family: var(--display); font-weight: 700; font-size: clamp(24px, 3.4vw
   });
   $('[data-act="prev"]').addEventListener("click", () => load(cur - 1, true));
   $('[data-act="next"]').addEventListener("click", () => load(cur + 1, true));
+  // v5.11.0: pseudo-fullscreen relay — the part page (iOS fallback) asks us to expand the frame to the
+  // full viewport; we relay the request up to the site shell so the top-level iframe expands too.
+  window.addEventListener("message", (e) => {
+    if (e.source !== frame.contentWindow || !e.data || e.data.type !== "lesson-pseudo-fs") return;
+    const on = !!e.data.active;
+    document.documentElement.classList.toggle("pseudo-fs", on);
+    frame.classList.toggle("pseudo-fs", on);
+    if (window.parent !== window) { try { window.parent.postMessage({ type: "lesson-pseudo-fs", active: on }, "*"); } catch (err) {} }
+  });
   function fromHash() { const m = /part[-=](\d+)/.exec(location.hash + "&" + location.search); const i = m ? P.findIndex((p) => p.n === +m[1]) : -1; return i < 0 ? 0 : i; }
   window.addEventListener("hashchange", () => { const i = fromHash(); if (i !== cur) load(i, false); });
   // framed by the site page: tell it our height too

@@ -168,7 +168,9 @@ def check_lessons(b, lang: str, t: dict, docs_lang: Path) -> None:
         page.close()
         return
     src = frame_el.get_attribute("src")
-    check(lang, "the iframe points at lessons/index.html and allows autoplay", src == "lessons/index.html" and frame_el.get_attribute("allow") == "autoplay")
+    allow = frame_el.get_attribute("allow") or ""
+    check(lang, "the iframe points at lessons/index.html and allows autoplay + fullscreen (v5.11.0 allow chain)",
+          src == "lessons/index.html" and "autoplay" in allow and "fullscreen" in allow)
     check(lang, "the lessons section is wide (wrap-wide) with a padded title block and a rounded player card",
           page.locator("#lessons .wrap-wide").count() == 1 and page.locator("#lessons .lessons-head").count() == 1
           and page.locator("#lessons .lessons-card").count() == 1 and page.locator("#lessons h2").count() == 1)

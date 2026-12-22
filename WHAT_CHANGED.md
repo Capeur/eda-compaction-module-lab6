@@ -392,3 +392,66 @@ Folded into `~/.vibe/skills/` at commit **`e1a2813d4523bf8da687b23b571fcdcaa4e0b
 - `auto-lab/scripts/mobile_audit.py` — mandatory desktop transport regression assertions at 1280×800
   (validated: the gate FAILS on v5.10.0 builds — scrub 3.4%, time 60px, opts wrapped — and passes on v5.10.1)
 - `auto-lab/SKILL.md` — Gate 5 documents the mandatory desktop transport regression gate
+
+---
+
+## Hybrid Adaptive Mobile Video (2026-12-22) — lesson-animator v5.11.0
+
+UI/HTML/CSS/JS only. **Zero TTS regeneration** — zero `.m4a` or timing files modified (verified via sha256
+before/after snapshots: 76 media files checksummed, 0 changed). Rebuilt from cached audio + timings via
+`build_lesson.py` + `build_player.py` (15 part pages + 3 players) + `build_site.py` (shell regenerated from
+the patched sources: `build_site.py` iframe allow chain, `site_src/index.html.tmpl` sizeFrame guards +
+pseudo-fs listener, `site_src/page.css` v5.11.0 block — applied idempotently by
+`tools/patch_shell_v5110.py`). `tools/test_site.py`'s iframe-allow assertion updated to the new
+`allow="autoplay; fullscreen; screen-wake-lock"` contract.
+
+### What shipped
+
+1. **Smart fullscreen** (`engine/lesson-engine.js`): `.fsbtn` tries native `requestFullscreen()`
+   synchronously inside the tap handler, then `screen.orientation.lock("landscape")` on resolve
+   (`unlock()` on exit). Both chain iframes carry `allowfullscreen` +
+   `allow="autoplay; fullscreen; screen-wake-lock"` (player `.pl-frame`, shell `.lesson-player`).
+2. **iOS pseudo-fullscreen fallback**: when native is unavailable/rejects (iPhone Safari), a CSS
+   pseudo-fullscreen activates and posts `{type:"lesson-pseudo-fs"}` up part → player → shell; the
+   top-level iframe expands to `position:fixed; inset:0; 100vw/100dvh; z-index:9999` with body scroll
+   locked, plus a compact dismissible localized "Rotate phone for widescreen" hint (EN/FR/ZH) in
+   portrait. Second tap restores every level cleanly.
+3. **Screen Wake Lock** while playing (released on pause/ended/visibilitychange, silently skipped
+   when unsupported/denied).
+4. **Automatic landscape theater mode** at `(orientation:landscape) and (max-height:500px)`: shell
+   chrome collapses (title card folded, player iframe viewport-locked via CSS `!important`), player
+   chrome compacts (single-line title, one-row part list, nav folded, `.pl-frame` viewport-locked),
+   part page folds its header and sizes the stage from the available HEIGHT with the exact 16:9 box
+   preserved (`width: min(100%, (100dvh - chrome) * 16/9)`, centered) — zero overflow, zero clipping.
+
+### Measured results (upgraded `viewport_audit.py` — gates validated to FAIL on the pre-v5.11.0 build first)
+
+| Metric | Before (v5.10.1) | After (v5.11.0) |
+|---|---|---|
+| Landscape 844×390 part iframe viewport (via player) | 1250px content-sized (stage overflowed screen) | **314px viewport-locked** |
+| Landscape 844×390 stage (via player / via shell) | 770×433 / 712×401 (overflowing) | **348×196 / 338×190 (16:9, fits)** |
+| Landscape transport | below the fold | **visible, 0 clipped, captions non-overlapping** |
+| Pseudo-fullscreen (stubbed reject) | none | **part→player→shell activate + restore, EN/FR/ZH** |
+| Portrait 390×844 stage | 100% of iframe | **unchanged — 100%, 0 clipped** |
+| Desktop 1280×800 scrub | 96.3–96.4% | **unchanged — 96.3–96.4%, time single line** |
+
+### Verification (all green)
+
+- `check_lesson.py`: 15/15 part pages (5 parts × EN/FR/ZH), **0 errors, 0 warnings**
+- `tools/test_site.py`: **864 checks, 0 failed**
+- `tools/test_lab_site.py`: **221 PASS, 0 FAIL (221 checks)**
+- `test_last_question_parallel.py`: **4/4 PASS** (EN/FR/ZH/mobile concurrent)
+- Upgraded `viewport_audit.py` (with the mandatory v5.11.0 gates): **189 checks, 0 failed** — iframe allow chain,
+  844×390 landscape theater (via player AND shell), pseudo-fs full-chain fallback + restore,
+  portrait + desktop regression passes, fresh screenshots visually inspected
+
+### Step 7 (skill feedback loop)
+
+Folded into `~/.vibe/skills/` at commit **`474e463f09dc2d521df5e6123a7a6b2f16d1fa5f`**:
+- `lesson-animator/engine/lesson-engine.js` — hybrid fsbtn handler (native + orientation lock + pseudo-fs
+  fallback + rotate hint) + Screen Wake Lock; `engine/player.html` — allow chain + pseudo-fs relay +
+  theater CSS; `engine/lesson.css` — pseudo-fs + theater blocks (additive, appended at end of file);
+  `VERSION = "5.11.0"`; CHANGELOG + SKILL.md entries with measured metrics
+- `auto-lab/scripts/viewport_audit.py` — mandatory v5.11.0 gates (allow chain, landscape theater,
+  pseudo-fs fallback), validated to FAIL on pre-v5.11.0 builds (24/24 new assertions failed on v5.10.1)
+- `auto-lab/SKILL.md` — Gate 5 documents the new mandatory gates

@@ -1,0 +1,26 @@
+{
+  "tool": "build_lesson.py",
+  "engine_version": "5.11.0",
+  "argv": [
+    "--storyboard",
+    "lessons/part-3/storyboard.json",
+    "--timing",
+    "build/lessons/part-3/timing-zh.json",
+    "--audio",
+    "build/lessons/part-3/lesson-zh.m4a",
+    "--lang",
+    "zh",
+    "--out",
+    "docs/zh/lessons/part-3",
+    "--fonts",
+    "site_src/fonts",
+    "--storage-key",
+    "lab06-lesson-speed",
+    "--subs",
+    "en=build/lessons/part-3/timing-en.json",
+    "--subs",
+    "fr=build/lessons/part-3/timing-fr.json"
+  ],
+  "cwd": "/home/capeur/Documents/3A/SJTU/VLSI_Mort/test2/eda-compaction-module-lab6",
+  "timestamp_utc": "2026-12-22T12:11:03+00:00"
+}

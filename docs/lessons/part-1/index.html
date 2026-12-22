@@ -14,7 +14,7 @@ window.addEventListener("storage", function (e) { if (e.key === "site-theme") do
 <style>@font-face{font-family:'Fraunces';font-weight:700;font-style:normal;font-display:swap;src:url(fonts/fraunces-latin-700-normal.woff2) format('woff2')}@font-face{font-family:'IBM Plex Mono';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/ibm-plex-mono-latin-400-normal.woff2) format('woff2')}@font-face{font-family:'IBM Plex Mono';font-weight:500;font-style:normal;font-display:swap;src:url(fonts/ibm-plex-mono-latin-500-normal.woff2) format('woff2')}@font-face{font-family:'Source Sans 3';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/source-sans-3-latin-400-normal.woff2) format('woff2')}@font-face{font-family:'Source Sans 3';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/source-sans-3-latin-600-normal.woff2) format('woff2')}@font-face{font-family:'Source Sans 3';font-weight:700;font-style:normal;font-display:swap;src:url(fonts/source-sans-3-latin-700-normal.woff2) format('woff2')}</style>
 <meta name="lesson:title" content="Labels are not cells">
 <meta name="lesson:duration" content="112.5">
-<meta name="lesson:engine" content="5.10.1">
+<meta name="lesson:engine" content="5.11.0">
 <style>
 /* lesson.css — styles for the animated lesson player (lesson-engine.js).
    Layout: one reading column. A 16:9 stage carries the lesson; captions and transport sit under it,
@@ -597,6 +597,75 @@ html.embedded .wrap > header h1 { font-size: clamp(20px, 2.6vw, 28px); margin-to
   .volbox .vol { width: 44px; }
   .volval { display: none; }
   .seg button, .tbtn, .sbtn { font-size: 12px; padding: 5px 7px; }
+}
+
+/* ===== v5.11.0 (2026-12-22): Hybrid Adaptive Mobile Video =====
+   (a) CSS pseudo-fullscreen fallback (iPhone Safari has no Fullscreen API): the engine sets
+       html.pseudo-fs on the part page and posts {type:"lesson-pseudo-fs"} up the iframe chain;
+       player.html and the site shell expand their iframes to position:fixed; inset:0; 100vw/100dvh
+       (z-index 9999, body scroll locked), so the part viewport becomes the full screen and the
+       .player card below fills it. The stage keeps its EXACT 16:9 box (overlays are %/cqw-
+       positioned against it) — width = min(100vw, (100dvh - chrome) * 16/9).
+   (b) Automatic landscape theater mode: at (orientation:landscape) and (max-height:500px) the
+       chrome compacts (embedded part-title card folded, compact captions/transport) and the
+       stage sizes itself from the available HEIGHT with the 16:9 ratio preserved
+       (width = min(100%, (100dvh - chrome) * 16/9), centered) — zero overflow, zero clipping.
+       The shell and player.html lock their iframes to the viewport with CSS !important in the
+       same query, so the height-driven stage cannot feed back into the JS content-height sizing.
+   Additive only: every rule below lives inside the new queries/blocks appended at the END of
+   the file — the >640px desktop (v5.10.1) and <=640px portrait (v5.10.0) cascades are untouched. */
+
+/* ---------- (a) pseudo-fullscreen ---------- */
+html.pseudo-fs, html.pseudo-fs body { overflow: hidden; }
+html.pseudo-fs .player {
+  position: fixed; inset: 0; z-index: 9999; margin: 0;
+  border: 0; border-radius: 0; background: var(--bg);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  --fs-chrome: 150px;   /* captions + transport reserve (tuned per orientation below) */
+  --fs-w: min(100vw, calc((100dvh - var(--fs-chrome)) * 16 / 9));
+}
+html.pseudo-fs .player .stage,
+html.pseudo-fs .player .captions { flex: 0 0 auto; width: var(--fs-w); max-width: 100%; }
+html.pseudo-fs .player .stage { margin-top: auto; }      /* stage + captions center in the space */
+html.pseudo-fs .player .captions { margin-bottom: auto; max-height: 18dvh; overflow-y: auto; }
+html.pseudo-fs .player .transport { flex: 0 0 auto; width: 100%; max-width: 100%; }  /* full-width, pinned bottom */
+/* compact dismissible "rotate phone" hint (portrait pseudo-fs only — the engine shows it) */
+.fs-rotate-hint {
+  position: absolute; left: 50%; top: max(8px, env(safe-area-inset-top, 0px)); transform: translateX(-50%);
+  z-index: 10000; display: flex; gap: 8px; align-items: center;
+  background: var(--ink); color: var(--bg); font-family: var(--body); font-size: 13px; font-weight: 600;
+  padding: 7px 12px; border-radius: 999px; box-shadow: 0 2px 12px rgba(0,0,0,.28);
+  max-width: calc(100% - 20px); white-space: nowrap;
+}
+.fs-rotate-hint button { border: 0; background: none; color: inherit; font-size: 17px; line-height: 1; cursor: pointer; padding: 0 2px; }
+
+/* ---------- (b) automatic landscape theater mode ---------- */
+@media (orientation: landscape) and (max-height: 500px) {
+  html.pseudo-fs .player { --fs-chrome: 110px; }   /* compact captions + full-width transport in landscape */
+  body { padding-block: 6px 10px; }
+  .wrap { gap: 8px; }
+  html.embedded .wrap { padding: 4px 6px; gap: 6px; }
+  /* theater: fold the title header away entirely (the player shell names the part when
+     embedded) so the stage gets maximum vertical space */
+  header { display: none; }
+  html.embedded .player { border: 0; border-radius: 0; }
+  .player { --th-chrome: 118px; }   /* captions + transport reserve (header folded away) */
+  /* stage fills the available height, 16:9 preserved, centered — never taller than the viewport */
+  .stage { width: min(100%, calc((100dvh - var(--th-chrome)) * 16 / 9)); margin-inline: auto; }
+  /* compact, non-overlapping captions + transport so the stage stays large and unobstructed */
+  .captions { font-size: 13px; padding: 4px 10px; min-height: 0; line-height: 1.35; max-height: 3.4em; overflow-y: auto; }
+  .transport { padding: 6px 10px 8px; gap: 4px 8px; }
+  .play { width: 36px; height: 36px; font-size: 15px; }
+  .fsbtn { width: 34px; height: 34px; }
+  /* Pause & Predict card scales with the (smaller) stage via cqw, with px floors for readability */
+  .ov-question { padding: 6px; }
+  .qcard { width: 94cqw; max-height: calc(100% - 12px); padding: 2cqw 3cqw; gap: 1cqw; border-radius: 2.4cqw; }
+  .qcard .e { font-size: max(2.6cqw, 9px); }
+  .qcard .q { font-size: max(4.6cqw, 15px); }
+  .qcard .h, .qcard .qans { font-size: max(3.2cqw, 11px); }
+  .qbtns { gap: 1.4cqw; }
+  .qbtns .btn { font-size: max(3.8cqw, 12px); padding: 1.6cqw 2.4cqw; min-height: 34px; }
+  .qrow .btn { font-size: max(3.8cqw, 12px); padding: 1.6cqw 2.4cqw; min-height: 34px; }
 }
 
 </style>

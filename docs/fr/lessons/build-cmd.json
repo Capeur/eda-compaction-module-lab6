@@ -1,0 +1,31 @@
+{
+  "tool": "build_player.py",
+  "argv": [
+    "--lessons",
+    "docs/fr/lessons",
+    "--lang",
+    "fr",
+    "--heading",
+    "Compactage 1-D (passe X)",
+    "--eyebrow",
+    "Lab 06 · leçons animées",
+    "--other",
+    "en=../lessons/index.html",
+    "--other",
+    "zh=../zh/lessons/index.html",
+    "--back",
+    "../index.html#lessons",
+    "--back-label",
+    "Retour à la page du lab",
+    "--next-url",
+    "../tools/compact-1d/index.html",
+    "--next-label",
+    "Ouvrir le lab dans le navigateur",
+    "--storage-key",
+    "lab06-lessons",
+    "--titles",
+    "build/lessons/part-5/titles-fr.json"
+  ],
+  "cwd": "/home/capeur/Documents/3A/SJTU/VLSI_Mort/test2/eda-compaction-module-lab6",
+  "timestamp_utc": "2026-12-22T12:12:27+00:00"
+}

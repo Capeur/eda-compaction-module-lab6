@@ -54,11 +54,13 @@ window.addEventListener("storage", function (e) { if (e.key === "site-theme") do
         <p>五段简短的动画课，在浏览器中实时绘制，由语音讲解。下一段会自动开始；出现问题时请暂停猜一猜。语音跟随本页的语言，每段课下方的字幕菜单还提供其他语言和中文。</p>
       </div>
       <div class="card lessons-card">
-        <iframe class="lesson-player" src="lessons/index.html" title="动画课" allow="autoplay" style="width:100%;border:0;min-height:700px"></iframe>
+        <iframe class="lesson-player" src="lessons/index.html" title="动画课" allow="autoplay; fullscreen; screen-wake-lock" allowfullscreen style="width:100%;border:0;min-height:700px"></iframe>
       </div>
       <script>
 addEventListener("message", (e) => { const f = document.querySelector(".lesson-player");
-  if (f && e.source === f.contentWindow && e.data && e.data.lessonPlayer && e.data.ev === "height") f.style.height = e.data.h + 16 + "px"; });
+  if (f && e.source === f.contentWindow && e.data && e.data.lessonPlayer && e.data.ev === "height"
+      && !document.documentElement.classList.contains("pseudo-fs")
+      && !matchMedia("(orientation: landscape) and (max-height: 500px)").matches) f.style.height = e.data.h + 16 + "px"; });
       </script>
     </div>
   </section>
@@ -412,6 +414,11 @@ document.querySelectorAll("nav.langs a[data-lang]").forEach((a) =>
    on top of the existing {ev:"height", h} postMessage listener. Zero double scrollbars. */
 (function () {
   function sizeFrame(f) {
+    /* v5.11.0: pseudo-fullscreen viewport-locks frames via CSS; theater mode locks the
+       .lesson-player height via CSS !important — JS content-height sizing must not fight either. */
+    if (document.documentElement.classList.contains("pseudo-fs")) return;
+    if (f.classList && f.classList.contains("lesson-player") && window.matchMedia
+        && window.matchMedia("(orientation: landscape) and (max-height: 500px)").matches) return;
     try {
       var doc = f.contentDocument;
       if (!doc || !doc.documentElement) return;
@@ -442,6 +449,15 @@ document.querySelectorAll("nav.langs a[data-lang]").forEach((a) =>
   window.addEventListener("resize", sizeAll);
   window.addEventListener("orientationchange", function () { setTimeout(sizeAll, 300); });
   if (window.visualViewport) window.visualViewport.addEventListener("resize", sizeAll);
+  /* v5.11.0: pseudo-fullscreen request relayed by the lesson player (iOS fallback) —
+     expand the top-level iframe to the full viewport; CSS locks body scroll. */
+  window.addEventListener("message", function (e) {
+    var f = document.querySelector(".lesson-player");
+    if (!f || e.source !== f.contentWindow || !e.data || e.data.type !== "lesson-pseudo-fs") return;
+    var on = !!e.data.active;
+    document.documentElement.classList.toggle("pseudo-fs", on);
+    f.classList.toggle("pseudo-fs", on);
+  });
 })();
 </script>
 

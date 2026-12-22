@@ -105,6 +105,7 @@
     en: {
       play: "Play", pause: "Pause", position: "Position in the lesson", speed: "Playback speed", captions: "CC",
       fullscreen: "Fullscreen",  // v5.10
+      rotateHint: "Rotate phone for widescreen", dismissHint: "Dismiss",  // v5.11.0
       questions: "Questions", vol: "Volume", mute: "Mute", unmute: "Unmute",  // v5.6
       chapters: "Chapters", yourSplit: "Your split", back: "Back to the lesson", subtitles: "Subtitles", subsOff: "Off", sfx: "Sounds",
       paused: "Paused. You are building your own split.", turn: "Pause and guess",
@@ -148,6 +149,7 @@
     fr: {
       play: "Lecture", pause: "Pause", position: "Position dans la leçon", speed: "Vitesse de lecture", captions: "ST",
       fullscreen: "Plein écran",  // v5.10
+      rotateHint: "Tournez le téléphone pour le format large", dismissHint: "Masquer",  // v5.11.0
       questions: "Questions", vol: "Volume", mute: "Muet", unmute: "Activer le son",  // v5.6
       chapters: "Chapitres", yourSplit: "Votre partition", back: "Revenir à la leçon", subtitles: "Sous-titres", subsOff: "Aucun", sfx: "Sons",
       paused: "En pause. Vous construisez votre propre partition.", turn: "Faites une pause et devinez",
@@ -191,6 +193,7 @@
     zh: {   // v5.4: Chinese voice + slide texts (missing keys fall back to en, see T below)
       play: "播放", pause: "暂停", position: "课程中的位置", speed: "播放速度", captions: "字幕",
       fullscreen: "全屏",  // v5.10
+      rotateHint: "横屏观看更宽敞", dismissHint: "关闭",  // v5.11.0
       questions: "提问", vol: "音量", mute: "静音", unmute: "取消静音",  // v5.6
       chapters: "章节", yourSplit: "你的划分", back: "返回课程", subtitles: "字幕", subsOff: "关闭", sfx: "音效",
       paused: "已暂停。你正在自己尝试。", turn: "暂停并猜一猜",
@@ -874,24 +877,98 @@
     }
     playBtn.addEventListener("click", () => (au.paused ? play() : au.pause()));
     // v5.10: fullscreen toggle on the .player card (stage + captions + transport together)
+    // v5.11.0: hybrid adaptive fullscreen — (1) native requestFullscreen() called synchronously inside the
+    // click/tap user-gesture handler, then screen.orientation.lock("landscape") on resolve (unlock on exit);
+    // (2) when the native API is unavailable or rejects (iPhone Safari), a CSS pseudo-fullscreen mode
+    // (html.pseudo-fs) that posts {type:"lesson-pseudo-fs", active} up the iframe chain (part -> player.html
+    // -> site shell) so the TOP-LEVEL iframe expands to position:fixed; inset:0; 100vw/100dvh with body
+    // scroll locked, plus a compact dismissible localized "rotate phone" hint while in portrait.
     const fsBtn = $(".fsbtn"), playerCard = $(".player");
     if (fsBtn && playerCard) {
+      let pseudoFs = false, hintEl = null, hintDismissed = false;
+      const nativeFsOn = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
       const syncFs = () => {
-        const on = !!(document.fullscreenElement || document.webkitFullscreenElement);
+        const on = nativeFsOn() || pseudoFs;
         fsBtn.textContent = on ? "⤢" : "⛶";
         fsBtn.setAttribute("aria-pressed", String(on));
       };
+      const postUp = (active) => { if (window.parent !== window) { try { window.parent.postMessage({ type: "lesson-pseudo-fs", active }, "*"); } catch (e) {} } };
+      const updateHint = () => {
+        const want = pseudoFs && !hintDismissed && window.innerHeight > window.innerWidth;
+        if (want && !hintEl) {
+          hintEl = document.createElement("div");
+          hintEl.className = "fs-rotate-hint";
+          hintEl.setAttribute("role", "status");
+          const span = document.createElement("span"); span.textContent = T.rotateHint || "Rotate phone for widescreen";
+          const x = document.createElement("button");
+          x.type = "button"; x.textContent = "×"; x.setAttribute("aria-label", T.dismissHint || "Dismiss");
+          x.addEventListener("click", () => { hintDismissed = true; updateHint(); });
+          hintEl.appendChild(span); hintEl.appendChild(x);
+          playerCard.appendChild(hintEl);
+        } else if (!want && hintEl) { hintEl.remove(); hintEl = null; }
+      };
+      const setPseudo = (on) => {
+        pseudoFs = on;
+        if (!on) hintDismissed = false;
+        document.documentElement.classList.toggle("pseudo-fs", on);
+        playerCard.classList.toggle("pseudo-fs", on);
+        postUp(on);
+        syncFs();
+        updateHint();
+      };
       fsBtn.addEventListener("click", () => {
         const el = playerCard;
-        if (document.fullscreenElement || document.webkitFullscreenElement) {
-          (document.exitFullscreen || document.webkitExitFullscreen || (() => {})).call(document);
-        } else if (el.requestFullscreen) { el.requestFullscreen(); }
-        else if (el.webkitRequestFullscreen) { el.webkitRequestFullscreen(); }
+        if (nativeFsOn()) {
+          try { const p = (document.exitFullscreen || document.webkitExitFullscreen || (() => {})).call(document); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+          return;
+        }
+        if (pseudoFs) { setPseudo(false); return; }
+        // native attempt — called synchronously inside the user-gesture handler
+        let req = null, hasApi = false;
+        try {
+          if (el.requestFullscreen) { hasApi = true; req = el.requestFullscreen(); }
+          else if (el.webkitRequestFullscreen) { hasApi = true; req = el.webkitRequestFullscreen(); }
+        } catch (e) { req = null; }
+        if (req && typeof req.then === "function") {
+          req.then(() => {
+            try { const l = screen.orientation && screen.orientation.lock && screen.orientation.lock("landscape"); if (l && l.catch) l.catch(() => {}); } catch (e) {}
+          }).catch(() => setPseudo(true));   // rejected (e.g. iPhone Safari) -> pseudo-fullscreen fallback
+        } else if (hasApi) {
+          // legacy non-promise API: verify asynchronously, fall back when no fullscreen element appears
+          setTimeout(() => { if (!nativeFsOn() && !pseudoFs) setPseudo(true); }, 350);
+        } else {
+          setPseudo(true);   // no Fullscreen API at all -> pseudo-fullscreen fallback
+        }
       });
-      document.addEventListener("fullscreenchange", syncFs);
+      document.addEventListener("fullscreenchange", () => {
+        syncFs();
+        if (!nativeFsOn()) { try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {} }
+      });
       document.addEventListener("webkitfullscreenchange", syncFs);
+      window.addEventListener("resize", updateHint);
+      window.addEventListener("orientationchange", updateHint);
       syncFs();
     }
+    // v5.11.0: optional Screen Wake Lock while playing — acquired on play, released on pause/ended/
+    // visibilitychange; every call is wrapped so unsupported/denied wake locks stay silent.
+    let wakeLock = null;
+    const releaseWake = () => { if (wakeLock) { try { const p = wakeLock.release(); if (p && p.catch) p.catch(() => {}); } catch (e) {} wakeLock = null; } };
+    const acquireWake = () => {
+      if (wakeLock || !navigator.wakeLock || !navigator.wakeLock.request) return;
+      if (document.visibilityState && document.visibilityState !== "visible") return;
+      try {
+        navigator.wakeLock.request("screen").then((l) => {
+          wakeLock = l;
+          if (l.addEventListener) l.addEventListener("release", () => { wakeLock = null; });
+        }).catch(() => {});
+      } catch (e) {}
+    };
+    au.addEventListener("play", acquireWake);
+    au.addEventListener("pause", releaseWake);
+    au.addEventListener("ended", releaseWake);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") { if (!au.paused) acquireWake(); } else releaseWake();
+    });
     au.addEventListener("play", () => { playBtn.textContent = "❚❚"; playBtn.setAttribute("aria-label", T.pause); cancelAnimationFrame(raf); loop(); });
     au.addEventListener("pause", () => { playBtn.textContent = "▶"; playBtn.setAttribute("aria-label", T.play); render(clock()); });
     au.addEventListener("seeked", () => render(clock()));
@@ -1171,7 +1248,10 @@
         if (e.source !== window.parent || !e.data || !e.data.lessonCmd) return;
         if (e.data.lessonCmd === "play") play(); else if (e.data.lessonCmd === "pause") au.pause(); else if (e.data.lessonCmd === "seek") seek(+e.data.t || 0);
       });
-      const tell = () => post("height", { h: Math.ceil(document.documentElement.getBoundingClientRect().height) });
+      // v5.11.0: while pseudo-fullscreen is active the frame is viewport-locked by CSS up the chain —
+      // posting content heights would fight the fixed positioning, so height reports pause (they resume
+      // automatically on exit: the class removal resizes documentElement and the ResizeObserver re-fires).
+      const tell = () => { if (document.documentElement.classList.contains("pseudo-fs")) return; post("height", { h: Math.ceil(document.documentElement.getBoundingClientRect().height) }); };
       if (window.ResizeObserver) new ResizeObserver(tell).observe(document.documentElement);
       // v5.8: re-emit {ev:"height", h} on viewport / orientation changes too (rotation, mobile keyboard,
       // zoom), so a phone never keeps a stale frame height (zero double scrollbars)
