@@ -422,5 +422,44 @@ document.querySelectorAll("nav.langs a[data-lang]").forEach((a) =>
 </script>
 
   <script src="../quiz.js"></script>
+<script>
+/* Mobile-first upgrade (2026-12-22): dynamic iframe auto-height.
+   ResizeObserver on each frame's contentDocument + resize + orientationchange,
+   on top of the existing {ev:"height", h} postMessage listener. Zero double scrollbars. */
+(function () {
+  function sizeFrame(f) {
+    try {
+      var doc = f.contentDocument;
+      if (!doc || !doc.documentElement) return;
+      var h = Math.max(
+        doc.documentElement.scrollHeight,
+        doc.body ? doc.body.scrollHeight : 0
+      );
+      if (h > 0) f.style.height = Math.max(420, Math.ceil(h) + 8) + "px";
+    } catch (e) { /* cross-origin: skip */ }
+  }
+  function sizeAll() {
+    document.querySelectorAll("iframe").forEach(sizeFrame);
+  }
+  function watchFrame(f) {
+    f.addEventListener("load", function () {
+      try {
+        if (f.contentDocument && f.contentDocument.documentElement && typeof ResizeObserver !== "undefined") {
+          var ro = new ResizeObserver(function () { sizeFrame(f); });
+          ro.observe(f.contentDocument.documentElement);
+          if (f.contentDocument.body) ro.observe(f.contentDocument.body);
+        }
+      } catch (e) {}
+      sizeFrame(f);
+    });
+    sizeFrame(f);
+  }
+  document.querySelectorAll("iframe").forEach(watchFrame);
+  window.addEventListener("resize", sizeAll);
+  window.addEventListener("orientationchange", function () { setTimeout(sizeAll, 300); });
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", sizeAll);
+})();
+</script>
+
 </body>
 </html>

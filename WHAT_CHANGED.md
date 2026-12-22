@@ -213,3 +213,58 @@ Full record: `../tools/lab06-notes/compaction_GATE5_EXTRAS.md`. No commits/pushe
   Pause & Predict card scrolls internally (options reachable/tappable after scroll, not all visible at once);
   and this repo uses a non-canonical warm/teal palette (contrast-compliant) rather than the canonical blue
   tokens. See the report for details and remaining risks.
+
+---
+
+## Mobile-First UI/UX Upgrade (2026-12-22)
+
+UI/HTML/CSS/JS only. **Zero TTS regeneration** — no `.m4a` or timing files touched. Teacher clone untouched.
+
+### Audit findings (Playwright, 390x844 portrait + 844x390 landscape, Light+Dark, EN/FR/ZH)
+
+- **Shell horizontal overflow (Lab3 only):** 88px at 390x844 portrait, all languages/themes.
+  Root cause: inline `<code>` elements with long shell commands in the "Implement" section
+  (rendered markdown) did not wrap — `overflow-wrap: break-word` was missing on `.md code`.
+- **Shell header:** nav links + EN|FR|中文 pill + theme toggle crammed at ≤640px (all repos).
+- **Lab touch targets:** action buttons (Start/Check/etc.) were ~36px — below the 44px minimum.
+- **Lab canvas:** constrained by panel padding, not full-bleed on phones.
+- **Lab stack breakpoint:** `.tool-layout.split-wide` switched at 860px — too late for phones.
+
+### Fixes applied
+
+| Surface | Fix | File |
+|---|---|---|
+| Shell | `overflow-wrap: break-word` on `.md code`; `max-width:100%` + `overflow-x:auto` on `.md pre`/.md table | `site_src/page.css` |
+| Shell | `overflow-x: hidden` on `html, body` (safety net) | `site_src/page.css` |
+| Shell | Compact header at ≤640px: `flex-direction: column`, `position: static`, tightened padding | `site_src/page.css` |
+| Shell | CJK badge fix: `min-width: 2.6rem` + symmetric padding on `a[hreflang="zh"]` | `site_src/page.css` |
+| Shell | ≥44px touch targets on all interactive elements at ≤640px | `site_src/page.css` |
+| Shell | `touch-action: manipulation` on buttons/links | `site_src/page.css` |
+| Shell | Dynamic iframe auto-height: ResizeObserver on `contentDocument` + `resize` + `orientationchange` + `visualViewport` | `site_src/index.html.tmpl` |
+| Shell | Landscape phone (`max-width:900px` and `max-height:500px`) media query | `site_src/page.css` |
+| Lab | Single-column stack at ≤980px (was 860px for `.split-wide`) | `site_src/lab-mobile.css` |
+| Lab | Full-bleed fluid canvas: `width:100%`, `aspect-ratio:24/16`, `touch-action: manipulation` | `site_src/lab-mobile.css` |
+| Lab | ≥44px touch targets on `.btn`, `.tool-actions .btn`, `select` | `site_src/lab-mobile.css` |
+| Lab | Compact challenge panel + collapsible starter note on phones | `site_src/lab-mobile.css` |
+| Lab | Scrollable metrics readout (`max-height:40vh`) | `site_src/lab-mobile.css` |
+| Lab | Compact lab header at ≤640px | `site_src/lab-mobile.css` |
+| Lab | CJK badge fix in lab header nav | `site_src/lab-mobile.css` |
+| Build | `build_site.py` injects `site_src/lab-mobile.css` into every built lab page (reproducible) | `build_site.py` |
+
+### Verification (all green)
+
+- `tools/test_site.py`: **864 checks, 0 failed**
+- `tools/test_lab_site.py`: **221 PASS, 0 FAIL**
+- `check_lesson.py`: 15/15 lesson pages (5 parts × EN/FR/ZH), **0 errors, 0 warnings**
+- `test_last_question.py`: **PASS** × 3 (EN, FR `--prefix fr/`, ZH `--prefix zh/`)
+- Mobile audit (390x844 + 844x390, Light+Dark, EN/FR/ZH): **0 horizontal overflow** on shell, player, lab
+- Subpath switcher gate: **PASS** (included in test_site.py)
+- WCAG contrast: **PASS** (included in test_site.py geo probes)
+
+### Step 7 (skill feedback loop)
+
+Folded back into `~/.vibe/skills/` at commit `551d7ef0961e49d98985356048d66bddca4ffa17`:
+- `lesson-animator/reference/mobile-ui-reference.css` — 8 documented bug classes with proven fixes
+- `auto-lab/scripts/mobile_audit.py` + `find_overflow.py` — reusable Playwright audit scripts
+- `auto-lab/SKILL.md` — standing rules §7 updated; Gate 5 gained mandatory 844x390 landscape pass
+- `lesson-animator/CHANGELOG.md` — 5.9.3 entry (reference-only, engine unchanged at 5.9.1)

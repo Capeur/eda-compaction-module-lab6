@@ -138,3 +138,100 @@ details summary { cursor: pointer; font-weight: 600; }
 .transcript h3 { margin-top: 1.2rem; }
 
 footer { margin-top: 3rem; padding: 1.5rem 0 2.5rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.9rem; }
+
+/* =====================================================================
+   Mobile-first UI/UX upgrade (2026-12-22) — shell ergonomics
+   Applied to: eda-pattern_matching-module-lab3 / -lab4 / eda-compaction-module-lab6
+   UI/HTML/CSS/JS only. Zero TTS regeneration.
+   ===================================================================== */
+
+/* --- Safety net: the page never scrolls horizontally --- */
+html, body { overflow-x: hidden; max-width: 100%; }
+
+/* --- Inline code / pre / tables must wrap or scroll, never overflow the viewport --- */
+.md code { overflow-wrap: break-word; word-break: break-word; }
+.md pre { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.md pre code { overflow-wrap: normal; word-break: normal; white-space: pre; }
+.md table { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; display: block; }
+.files a { overflow-wrap: break-word; word-break: break-word; }
+
+/* --- CJK badge-width fix: the 中文 pill never overflows or clips --- */
+.langs a[hreflang="zh"], .langs a[lang="zh"],
+.toc nav.langs a[hreflang="zh"], nav.langs a[hreflang="zh"] {
+  min-width: 2.6rem;
+  text-align: center;
+  padding-left: 0.7rem;
+  padding-right: 0.7rem;
+  white-space: nowrap;
+}
+.langs, .toc nav.langs, nav.langs { max-width: 100%; flex-shrink: 0; }
+
+/* --- Touch targets: all interactive elements ≥ 44px at ≤640px --- */
+@media (max-width: 640px) {
+  .btn, .toc a, .langs a, nav.langs a, .theme-toggle, #theme-toggle,
+  .files a, details summary, .quiz label {
+    min-height: 44px;
+    touch-action: manipulation;
+  }
+  .btn, .toc a, .langs a, nav.langs a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .theme-toggle, #theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+  }
+}
+
+/* --- Compact wrapped mobile header at ≤640px --- */
+@media (max-width: 640px) {
+  .top { position: static; } /* sticky header eats too much vertical space on phones */
+  .top .wrap {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.4rem;
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+  }
+  .crumb { font-size: 0.82rem; }
+  .toc {
+    gap: 0.15rem 0.6rem;
+    font-size: 0.85rem;
+    align-items: center;
+  }
+  .toc a { padding: 0.2rem 0.3rem; }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  /* lang pill + theme toggle share a row, centered */
+  .langs, .toc nav.langs, nav.langs { flex-shrink: 0; }
+  .theme-toggle, #theme-toggle { flex-shrink: 0; }
+  .hero { padding: 1.2rem 0 0.4rem; }
+  h1 { font-size: clamp(1.5rem, 7vw, 2rem); }
+  .lead { font-size: 1rem; }
+  section { padding: 1.2rem 0 0.4rem; scroll-margin-top: 0.5rem; }
+  .card { padding: 0.9rem 1rem; }
+  .wrap { padding: 0 12px; }
+}
+
+/* --- Lesson player iframe: fluid on mobile, JS-sized (ResizeObserver) --- */
+.lesson-player { min-height: 420px; }
+@media (max-width: 640px) {
+  .lesson-player { min-height: 380px; }
+  .lessons-card { padding: 0.4rem; }
+  .lessons-head { padding: 0.8rem 1rem 0.9rem; }
+}
+
+/* --- Landscape phone (844x390): tighten vertical rhythm --- */
+@media (max-width: 900px) and (max-height: 500px) {
+  .top { position: static; }
+  .hero { padding: 0.8rem 0 0.3rem; }
+  section { padding: 0.8rem 0 0.3rem; }
+  h1 { font-size: clamp(1.3rem, 4vw, 1.8rem); }
+}

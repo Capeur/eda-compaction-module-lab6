@@ -315,6 +315,15 @@ def copy_lab(repo: Path, out: Path, lang: str, t: dict, docs_root: Path) -> None
     page = page.replace("</head>", THEME_BOOTSTRAP + LAB_DARK_CSS + "</head>")
     page = page.replace("</body>", SWITCHER_JS + THEME_TOGGLE_JS + "</body>")
     (dest_tool / "index.html").write_text(page, encoding="utf-8")
+    # Mobile-first UI upgrade (2026-12-22): inject lab-mobile.css into the built lab page.
+    # UI/CSS only — zero TTS, zero model/string changes. Reproducible on every build.
+    _mob = SRC / "lab-mobile.css"
+    if _mob.is_file():
+        _p = dest_tool / "index.html"
+        _t = _p.read_text(encoding="utf-8")
+        if "lab-mobile-css" not in _t:
+            _t = _t.replace("</head>", '<style id="lab-mobile-css">\n' + _mob.read_text(encoding="utf-8") + "\n</style>\n</head>")
+            _p.write_text(_t, encoding="utf-8")
 
 
 def translate_lab(out: Path, lang: str) -> None:
