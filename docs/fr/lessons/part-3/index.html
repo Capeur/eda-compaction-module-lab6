@@ -14,7 +14,7 @@ window.addEventListener("storage", function (e) { if (e.key === "site-theme") do
 <style>@font-face{font-family:'Fraunces';font-weight:700;font-style:normal;font-display:swap;src:url(fonts/fraunces-latin-700-normal.woff2) format('woff2')}@font-face{font-family:'IBM Plex Mono';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/ibm-plex-mono-latin-400-normal.woff2) format('woff2')}@font-face{font-family:'IBM Plex Mono';font-weight:500;font-style:normal;font-display:swap;src:url(fonts/ibm-plex-mono-latin-500-normal.woff2) format('woff2')}@font-face{font-family:'Source Sans 3';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/source-sans-3-latin-400-normal.woff2) format('woff2')}@font-face{font-family:'Source Sans 3';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/source-sans-3-latin-600-normal.woff2) format('woff2')}@font-face{font-family:'Source Sans 3';font-weight:700;font-style:normal;font-display:swap;src:url(fonts/source-sans-3-latin-700-normal.woff2) format('woff2')}</style>
 <meta name="lesson:title" content="Les écarts atterrissent sur le minimum">
 <meta name="lesson:duration" content="120.4">
-<meta name="lesson:engine" content="5.10.0">
+<meta name="lesson:engine" content="5.10.1">
 <style>
 /* lesson.css — styles for the animated lesson player (lesson-engine.js).
    Layout: one reading column. A 16:9 stage carries the lesson; captions and transport sit under it,
@@ -543,6 +543,60 @@ html.embedded .wrap > header h1 { font-size: clamp(20px, 2.6vw, 28px); margin-to
 @media (max-width: 640px) {
   html.embedded .wrap { padding-left: 0; padding-right: 0; }
   html.embedded .wrap > header { margin-left: 6px; margin-right: 6px; }
+}
+
+/* ===== v5.10.1 (2026-12-22): desktop transport regression fix =====
+   v5.10.0's desktop grid (`auto 1fr auto auto auto`, areas "play scrub seg opts fs" /
+   ". time . . .") crushed .scrub to ~30-48px at ~1280px (the auto columns — seg 240px,
+   opts ~518px max-content — took everything, leaving the 1fr scrub column almost nothing),
+   wrapped .time vertically into 3 lines (it sat in the crushed column, no nowrap), and
+   wrapped "Sounds" onto a stray second opts row (opts flex-wrap: wrap under pressure).
+   Measured on eda-pattern_matching-module-lab3 part-1 EN at 946px transport content:
+   scrub 48px, time 48x40px (3 lines).
+   Fix — desktop (>640px) becomes a clean 2-row FLEX layout (all rules below are inside
+   min-width:641px media queries appended at the END of the file, so the <=640px mobile
+   cascade is bit-for-bit unchanged):
+     Row 1: .scrub spans 100% width (flex: 0 0 100%).
+     Row 2: single line — [play] [time nowrap] on the left, .seg's margin-left:auto pushes
+            [seg] [opts nowrap] [fsbtn] to the right. Every row-2 item is flex-shrink:0 so
+            nothing squishes; .transport keeps flex-wrap:wrap as a safety valve so narrow
+            widths wrap controls to extra rows instead of clipping off the right edge.
+   Compaction (row 2 must fit ~880px of transport content — the shell->player->part width
+   at a 1280px desktop viewport): 12.5px fonts, 5px 7-8px button padding, 56px volume
+   slider, 4px opts gap, 8px column gap, 42px play / 36px fullscreen.
+   Intermediate tier (641-939px part-page width): hides the two intermediate speed pills
+   and the subtitles label text (same pattern as mobile) + smaller volume, so row 2 stays
+   one line down to ~700px of content width. */
+@media (min-width: 641px) {
+  .transport { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 10px 16px 12px; }
+  .scrub { flex: 0 0 100%; min-width: 0; align-self: auto; }
+  .scrub input { display: block; margin: 0; }   /* margin:0 — Chromium UA gives range inputs a 2px margin that overhangs the track */
+  .play { flex-shrink: 0; width: 42px; height: 42px; font-size: 17px; }
+  .time { flex-shrink: 0; white-space: nowrap; font-size: 12.5px; align-self: auto; }
+  .seg { margin-left: auto; flex-shrink: 0; align-self: auto; }
+  .seg button { flex-shrink: 0; font-size: 12.5px; padding: 5px 6px; }
+  .opts { flex-shrink: 0; flex-wrap: nowrap; gap: 3px; align-self: auto; }
+  .opts > * { flex-shrink: 0; }
+  .tbtn, .sbtn { font-size: 12.5px; padding: 5px 7px; }
+  .subsel { gap: 3px; font-size: 12.5px; }
+  .volbox { gap: 4px; padding: 2px 6px; }
+  .volbox .vol { width: 50px; }
+  .volval { font-size: 11px; min-width: 2ch; }
+  .fsbtn { flex-shrink: 0; width: 36px; height: 36px; font-size: 16px; align-self: auto; order: 1; }
+  /* order:1 — the DOM has .fsbtn BEFORE .opts (v5.10.0 grid placed it last via grid-area);
+     flex flows in DOM order, so pull .fsbtn after .opts to keep it at the far right. */
+}
+/* intermediate desktop (641-939px part-page width): same 2-row layout, compacted so
+   row 2 stays a single line — hide the 1.25x/1.75x pills and the subtitles label text
+   (the mobile pattern), shrink the volume slider, drop the numeric volume readout. */
+@media (min-width: 641px) and (max-width: 939px) {
+  .transport { gap: 6px 8px; padding: 8px 12px 10px; }
+  .seg button:nth-child(2), .seg button:nth-child(4) { display: none; }
+  .subsel span { display: none; }
+  .subsel select { max-width: 104px; }
+  .volbox .vol { width: 44px; }
+  .volval { display: none; }
+  .seg button, .tbtn, .sbtn { font-size: 12px; padding: 5px 7px; }
 }
 
 </style>

@@ -267,3 +267,70 @@ Folded into `~/.vibe/skills/` at commits `28f2f3f` (v5.10.0 engine) + `b2530b2d6
 - `lesson-animator/CHANGELOG.md` — 5.10.0 entry
 - `auto-lab/scripts/mobile_audit.py` — inside-iframe stage-width + clipped-controls assertions
 - `auto-lab/SKILL.md` — Gate 5 mandatory inside-iframe player assertions
+
+---
+
+## Desktop Transport Bar Regression Fix (2026-12-22) — lesson-animator v5.10.1
+
+UI/CSS only. **Zero TTS regeneration** — zero `.m4a` or timing files modified (verified via sha256
+before/after snapshots + `git status`: only `docs/{,fr,zh}/lessons/` part pages + players changed).
+Rebuilt from cached audio + timings via `build_lesson.py` + `build_player.py`
+(15 part pages + 3 players).
+
+### Problem (v5.10.0 regression, observed at ~1280px desktop)
+
+1. **Scrubber crushed to ~30–48px** — the v5.10.0 desktop grid (`auto 1fr auto auto auto`, areas
+   `"play scrub seg opts fs"` / `". time . . ."`) let the auto columns (seg 240px + opts ~518px
+   max-content) take everything, leaving the `1fr` scrub column ~3% of the player width.
+2. **Time readout wrapped vertically into 3 lines** ("0:00" / "/" / "1:47", measured 32×60px) — it
+   sat in the crushed column with no `white-space: nowrap`.
+3. **"Sounds" wrapped onto a stray second row** under the volume slider (`.opts` `flex-wrap: wrap`
+   under grid pressure).
+
+### Fix (lesson-animator v5.10.1, `engine/lesson.css` — additive only)
+
+All new rules live in `@media (min-width: 641px)` blocks appended at the END of the file, so the
+≤640px mobile cascade is bit-for-bit unchanged (verified: **0 differing pixels** vs v5.10.0 at
+390×844; identical stage/transport metrics).
+
+- Desktop (>640px) is now a **2-row flex layout**: row 1 = full-width `.scrub` (`flex: 0 0 100%`);
+  row 2 = single line — [play] + [.time `nowrap`, `flex-shrink: 0`] on the left, `.seg`'s
+  `margin-left: auto` pushing [seg] + [.opts `flex-wrap: nowrap`] + [.fsbtn `order: 1` — the DOM has
+  fsbtn before opts; the v5.10.0 grid placed it last via grid-area] to the right. Every row-2 item
+  is `flex-shrink: 0` (nothing squishes); `.transport` keeps `flex-wrap: wrap` as an anti-clipping
+  safety valve (narrow widths wrap controls to extra rows instead of clipping off the right edge).
+- Compact sizing fits the ~880px transport content of a 1280px desktop embedded via
+  shell→player→part: 12.5px fonts, 5px 6–7px button padding, 50px volume slider, 3px opts gap, 6px
+  column gap, 42px play / 36px fullscreen, `.scrub input { margin: 0 }` (Chromium UA gives range
+  inputs a 2px margin that overhangs the track).
+- Intermediate tier (641–939px part-page width) hides the 1.25×/1.75× pills + subtitles label text
+  (the mobile pattern) + smaller volume, so row 2 stays one line at 1024×768 and 844×390 landscape.
+
+### Measured results (1280×800 desktop, embedded via site shell → player → part)
+
+| Metric | Before (v5.10.0) | After (v5.10.1) |
+|---|---|---|
+| Scrub width | 32px (**3.4%** of player) | **882px (96.3%)** via shell / 914px (96.4%) via player |
+| Time readout | 32×60px (3 vertical lines) | **88×19px (single line)** |
+| Row-2 controls | multiple rows, "Sounds" wrapped | **5/5 on one row, opts one row, 0 clipped** |
+| Mobile 390×844 | stage 100% of iframe, 0 clipped | **unchanged — pixel-identical (0 diff px)** |
+
+### Verification (all green)
+
+- `check_lesson.py`: 15/15 part pages (5 parts × EN/FR/ZH), **0 errors, 0 warnings**
+- `tools/test_site.py`: **864 checks, 0 failed**
+- `tools/test_lab_site.py`: **221 PASS, 0 FAIL**
+- `test_last_question.py`: **PASS** × 4 (EN, FR `--prefix fr/`, ZH `--prefix zh/`, mobile)
+- Upgraded `mobile_audit.py` (with the new mandatory desktop transport gate): **108 checks, 0 failed** —
+  desktop 1280×800 (via player AND shell, EN/FR/ZH): scrub ≥70% of player, time ≤28px single line,
+  row 2 single row, opts single row, scrub own row, zero clipping + fresh desktop screenshots;
+  mobile 390×844 + 844×390 (Light+Dark, EN/FR/ZH): stage ≥85%, zero clipped controls, fsbtn present
+
+### Step 7 (skill feedback loop)
+
+Folded into `~/.vibe/skills/` at commit **`e1a2813d4523bf8da687b23b571fcdcaa4e0b32f`**:
+- `lesson-animator/engine/lesson.css` — v5.10.1 desktop 2-row flex transport (+ `VERSION = "5.10.1"` in `build_lesson.py`)
+- `lesson-animator/CHANGELOG.md` + `SKILL.md` — 5.10.1 entries
+- `auto-lab/scripts/mobile_audit.py` — mandatory desktop transport regression assertions at 1280×800
+  (validated: the gate FAILS on v5.10.0 builds — scrub 3.4%, time 60px, opts wrapped — and passes on v5.10.1)
+- `auto-lab/SKILL.md` — Gate 5 documents the mandatory desktop transport regression gate
