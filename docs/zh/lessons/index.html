@@ -52,11 +52,18 @@ h1 { font-family: var(--display); font-weight: 700; font-size: clamp(24px, 3.4vw
 .pl-next .grow { flex: 1 1 220px; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 /* v5.8 (2026-12-15): mobile shell — <= 640px the header stacks cleanly (title + links never overflow
-   horizontally), part buttons and nav buttons get >= 40px tap targets, the frame keeps a sane minimum */
+   horizontally), part buttons and nav buttons get >= 40px tap targets, the frame keeps a sane minimum.
+   v5.10 (2026-12-22): full-bleed when embedded — strip .pl-wrap padding so the framed lesson part page
+   (which itself goes full-bleed at <= 640px) reaches the shell iframe edges: stage >= 92% of viewport. */
 @media (max-width: 640px) {
   body { padding: 10px; padding-left: max(10px, env(safe-area-inset-left, 0px)); padding-right: max(10px, env(safe-area-inset-right, 0px)); font-size: 15px; }
   .pl-wrap { gap: 10px; }
-  html.embedded .pl-wrap { padding: 10px; }
+  html.embedded body { padding: 0; }
+  html.embedded .pl-wrap { padding: 0; gap: 6px; }
+  html.embedded .pl-top { margin: 6px 6px 0; padding: 6px 8px; }
+  html.embedded .pl-parts { margin: 0 6px; }
+  html.embedded .pl-bar { margin: 0 6px; }
+  html.embedded .pl-next { margin: 0 6px; }
   .pl-top { padding: 8px 10px; gap: 6px 10px; }
   h1 { font-size: clamp(21px, 6vw, 28px); }
   .pl-links a, .pl-btn { min-height: 40px; display: inline-flex; align-items: center; padding: 6px 12px; }
@@ -71,7 +78,7 @@ h1 { font-family: var(--display); font-weight: 700; font-size: clamp(24px, 3.4vw
 <div class="pl-wrap">
   <div class="pl-top">
     <div><div class="pl-eyebrow">实验六 · 动画课</div><h1>一维压实（X 轴过程）</h1></div>
-    <nav class="pl-links" aria-label="其他页面"><a href="../index.html#lessons" target="_top">← 返回实验页面</a><span class="lab">配音</span><a aria-current="true">中文</a><a data-lang="en" data-base="../../lessons/index.html" href="../../lessons/index.html" lang="en">English</a><a data-lang="fr" data-base="../../fr/lessons/index.html" href="../../fr/lessons/index.html" lang="fr">Français</a></nav>
+    <nav class="pl-links" aria-label="其他页面"><a href="../index.html#lessons" target="_top">← ← ← ← 返回实验页面</a><span class="lab">配音</span><a aria-current="true">中文</a><a data-lang="en" data-base="../../lessons/index.html" href="../../lessons/index.html" lang="en">English</a><a data-lang="fr" data-base="../../fr/lessons/index.html" href="../../fr/lessons/index.html" lang="fr">Français</a></nav>
   </div>
   <ol class="pl-parts" aria-label="课程各部分"></ol>
   <div class="pl-next" role="status"><span class="grow"></span><button class="pl-btn" type="button" data-act="now"></button><button class="pl-btn" type="button" data-act="stay"></button></div>

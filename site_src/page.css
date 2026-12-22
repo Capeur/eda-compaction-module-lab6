@@ -235,3 +235,14 @@ html, body { overflow-x: hidden; max-width: 100%; }
   section { padding: 0.8rem 0 0.3rem; }
   h1 { font-size: clamp(1.3rem, 4vw, 1.8rem); }
 }
+
+/* v5.10.0 (2026-12-22): full-bleed lessons player section at <=640px.
+   Strip .wrap-wide + .lessons-card padding/border so the embedded player
+   iframe reaches ~96% of the viewport width (stage inside is already
+   full-bleed via lesson-animator v5.10.0 engine CSS). */
+@media (max-width: 640px) {
+  #lessons .wrap-wide { padding-left: 4px; padding-right: 4px; }
+  .lessons-card { padding: 0; border-left: 0; border-right: 0; border-radius: 0; }
+  .lessons-head { margin-left: 4px; margin-right: 4px; }
+  .lesson-player { border-radius: 0; }
+}

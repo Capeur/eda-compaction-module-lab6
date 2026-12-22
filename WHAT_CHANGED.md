@@ -268,3 +268,60 @@ Folded back into `~/.vibe/skills/` at commit `551d7ef0961e49d98985356048d66bddca
 - `auto-lab/scripts/mobile_audit.py` + `find_overflow.py` — reusable Playwright audit scripts
 - `auto-lab/SKILL.md` — standing rules §7 updated; Gate 5 gained mandatory 844x390 landscape pass
 - `lesson-animator/CHANGELOG.md` — 5.9.3 entry (reference-only, engine unchanged at 5.9.1)
+
+---
+
+## Mobile Video Player Layout Fix (2026-12-22) — lesson-animator v5.10.0
+
+UI/HTML/CSS/JS only. **Zero TTS regeneration** — zero `.m4a` or timing files modified (verified via `git status`).
+Rebuilt from cached audio + timings via `build_lesson.py` + `build_player.py` + `build_site.py`.
+
+### Problems fixed (proven at 390x844 on real phone viewports)
+
+1. **Stage too small (~50–76% of viewport width)** — stacked horizontal padding/borders across
+   site shell `.lessons-card` → `player.html` `body`/`.pl-wrap` → lesson part `body`/`.wrap`
+   (including the v5.4 `html.embedded .wrap { padding: 14px 16px 6px; }` rule) → `.player` card
+   (1px border + 14px radius) squeezed the 16:9 stage.
+2. **Control bar clipped off the right edge** — the v5.8 ≤640px layout used
+   `grid-template-areas: "scrub scrub" "play opts"` with the 44px play button in a left column,
+   squeezing `.opts` so the 1.5× speed button, subtitles dropdown and volume slider were cut off.
+   Transport height was 283px.
+3. **No fullscreen button** — phone users had no way to enlarge the stage.
+
+### Fixes (lesson-animator v5.10.0 engine + repo shell CSS)
+
+| Surface | Fix |
+|---|---|
+| `engine/lesson.css` | Full-bleed at ≤640px: `body` padding 0, `.wrap` max-width 100%, `.player` border 0 + radius 0. Override `html.embedded .wrap` padding at END of file (specificity: v5.4 rule comes later). |
+| `engine/lesson.css` | Compact 2-row control bar: flat grid (`.time` out of `.scrub`, `.seg` out of `.opts`). Mobile areas: `"scrub scrub scrub scrub"` / `"play time seg fs"` / `"opts opts opts opts"`. Hide 1.25×/1.75× speed buttons on phones. Compact sizing: 12.5px font, 6px 10px padding, 38px min-height, `min-width: 0`. |
+| `engine/lesson.css` | Captions tightened: 15px font, 8px 10px padding, min-height 2.8em. |
+| `engine/lesson-engine.js` | Transport HTML flattened; new `.fsbtn` fullscreen button (Fullscreen API + webkit fallback + `fullscreenchange` sync); new I18N key `fullscreen` (en/fr/zh). |
+| `engine/player.html` | At ≤640px when embedded: `body`/`.pl-wrap` padding 0; `.pl-top`/`.pl-parts`/`.pl-bar` get 6px side margin. |
+| `site_src/page.css` | Full-bleed lessons section at ≤640px: `#lessons .wrap-wide` padding 4px, `.lessons-card` padding 0 + no side borders. |
+
+### Measured results (390x844 portrait, embedded via site shell)
+
+| Metric | Before | After |
+|---|---|---|
+| Stage width | ~297px (76% of 390px) | **382px (98% of 390px, 100% of iframe)** |
+| Transport height | 283px | **155px** |
+| Clipped controls | speed/subtitles/volume cut off | **0 clipped** |
+| Player border/radius | 1px / 14px | **0px / 0px** |
+| Fullscreen button | none | **⛶ present** |
+
+### Verification (all green)
+
+- `check_lesson.py`: 15/15 part pages (5 parts × EN/FR/ZH), **0 errors, 0 warnings**
+- `tools/test_site.py`: see per-repo counts in commit message
+- `tools/test_lab_site.py`: see per-repo counts in commit message
+- `test_last_question.py`: **PASS** × 3 (EN, FR, ZH)
+- Upgraded `mobile_audit.py` (inside-iframe assertions): **72 checks, 0 failed** per repo —
+  stage ≥85% of viewport, zero clipped controls, fullscreen button present, fresh screenshots
+
+### Step 7 (skill feedback loop)
+
+Folded into `~/.vibe/skills/` at commits `28f2f3f` (v5.10.0 engine) + `b2530b2d69af18141aafbe57bfea5890eb1d5f04` (specificity fix):
+- `lesson-animator/engine/lesson.css` + `lesson-engine.js` + `player.html` — v5.10.0 engine
+- `lesson-animator/CHANGELOG.md` — 5.10.0 entry
+- `auto-lab/scripts/mobile_audit.py` — inside-iframe stage-width + clipped-controls assertions
+- `auto-lab/SKILL.md` — Gate 5 mandatory inside-iframe player assertions
